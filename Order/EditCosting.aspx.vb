@@ -1,8 +1,6 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
 Imports System.Globalization
-Imports iTextSharp.text.pdf.AcroFields
-Imports MimeKit
 
 Partial Class Order_EditCosting
     Inherits Page

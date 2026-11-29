@@ -93,6 +93,64 @@ Partial Class Order_Detail
         End Try
     End Sub
 
+    Protected Sub btnDiscountPrice_Click(sender As Object, e As EventArgs)
+        MessageError(False, String.Empty)
+        Try
+            If String.IsNullOrEmpty(txtDiscountValue.Text) Then
+                url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
+                Response.Redirect(url, False)
+                Exit Sub
+            End If
+
+            Dim discType As String = ddlDiscountType.SelectedValue
+            Dim discValue As Integer = txtDiscountValue.Text
+
+            Dim itemData As DataTable = orderClass.GetDataTable("SELECT OrderDetails.Id FROM OrderDetails INNER JOIN Products ON OrderDetails.ProductId=Products.Id INNER JOIN Designs ON Products.DesignId=Designs.Id WHERE OrderDetails.HeaderId = '" & lblHeaderId.Text & "' AND OrderDetails.Active=1 AND Designs.Type IN ('Blinds', 'Shutters', 'Doors')")
+            If itemData.Rows.Count > 0 Then
+                For i As Integer = 0 To itemData.Rows.Count - 1
+                    Dim itemId As String = itemData.Rows(i)(0).ToString()
+
+                    Dim costingData As DataTable = orderClass.GetDataTable("SELECT * FROM OrderCostings WHERE ItemId='" & itemId & "' AND Type='Base'")
+                    If costingData.Rows.Count > 0 Then
+                        For iCosting As Integer = 0 To costingData.Rows.Count - 1
+                            Dim costingId As String = costingData.Rows(iCosting)("Id").ToString()
+                            Dim itemNumber As String = costingData.Rows(iCosting)("Number").ToString()
+                            Dim customerPrice As Decimal = CDec(costingData.Rows(iCosting)("CustomerPrice"))
+                            Dim sellPrice As Decimal = CDec(costingData.Rows(iCosting)("SellPrice"))
+                            Dim buyPrice As Decimal = CDec(costingData.Rows(iCosting)("BuyPrice"))
+                            Dim factoryPrice As Decimal = CDec(costingData.Rows(iCosting)("FactoryPrice"))
+
+                            Dim discCustomerPrice As Decimal = customerPrice - discValue
+                            Dim discSellPrice As Decimal = sellPrice - discValue
+                            Dim discBuyPrice As Decimal = buyPrice - discValue
+                            Dim discFactoryPrice As Decimal = factoryPrice - discValue
+                            If discType = "Percent" Then
+                                discCustomerPrice = customerPrice * discValue / 100
+                                discSellPrice = sellPrice * discValue / 100
+                                discBuyPrice = buyPrice * discValue / 100
+                                discFactoryPrice = factoryPrice * discValue / 100
+                            End If
+
+                            Dim costingArray As Object() = {lblHeaderId.Text, itemId, itemNumber, "Discount", "Discount Description", discCustomerPrice, discSellPrice, discBuyPrice, discFactoryPrice}
+                            orderClass.OrderCostings(costingArray)
+                        Next
+                    End If
+
+                    orderClass.FinalCostItem(lblHeaderId.Text, itemId)
+                Next
+
+                url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
+                Response.Redirect(url, False)
+                Exit Sub
+            End If
+        Catch ex As Exception
+            MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
+        End Try
+    End Sub
+
     Protected Sub btnAddNote_Click(sender As Object, e As EventArgs)
         MessageError_AddNote(False, String.Empty)
         Dim thisScript As String = "window.onload = function() { showAddNote(); };"
@@ -1742,6 +1800,8 @@ Partial Class Order_Detail
             ElseIf e.CommandName = "EditCosting" Then
                 MessageError(False, String.Empty)
                 Try
+                    'url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblHeaderId.Text, dataId)
+                    'Response.Redirect(url)
                     Dim queryString As String = String.Format("headerid={0}&itemid={1}", lblHeaderId.Text, dataId)
                     Dim contextId As String = InsertContext(queryString)
                     url = String.Format("~/order/editcosting?boos={0}", contextId)
@@ -2205,7 +2265,9 @@ Partial Class Order_Detail
             aFile.Visible = False
             aMoreDownloadBOE.Visible = False
             btnSuratJalan.Visible = False
+            btnFinancialAction.Visible = False
             aRePrice.Visible = False
+            aDiscountPrice.Visible = False
             aShipmentSchedule.Visible = False
 
             aLog.Visible = False : aLog.Attributes("data-id") = headerId
@@ -2237,7 +2299,9 @@ Partial Class Order_Detail
 
                 aFile.Visible = True
                 aLog.Visible = True
+                btnFinancialAction.Visible = True
                 aRePrice.Visible = True
+                aDiscountPrice.Visible = True
 
                 If lblCompanyId.Text = "3" Then btnSuratJalan.Visible = True
                 If lblOrderType.Text = "Builder" Then aBuilderData.Visible = True
@@ -2593,7 +2657,7 @@ Partial Class Order_Detail
                     If isReworkOrder = False Then aReworkOrder.Visible = True
                 End If
 
-                divDateAction.Attributes.Add("onclick", "showDateOrder()")
+                divDateAction.Attributes.Add("onclick", "showOrderDate()")
                 divDateAction.Style.Add("cursor", "pointer")
 
                 divShipmentAction.Attributes.Add("onclick", "showShippedOrder()")
@@ -2614,6 +2678,7 @@ Partial Class Order_Detail
                     btnEditOrder.Visible = True
                     aDeleteOrder.Visible = True
                     aSubmitOrder.Visible = True : chkSendEmail.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnQuoteAction.Visible = True
@@ -2628,6 +2693,7 @@ Partial Class Order_Detail
                 If lblOrderStatus.Text = "Quoted" Then
                     btnEditOrder.Visible = True
                     aSubmitOrder.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnQuoteAction.Visible = True
@@ -2639,6 +2705,7 @@ Partial Class Order_Detail
                 End If
                 If lblOrderStatus.Text = "Waiting Proforma" Then
                     btnEditOrder.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
@@ -2659,6 +2726,7 @@ Partial Class Order_Detail
                 End If
                 If lblOrderStatus.Text = "Proforma Sent" Then
                     btnEditOrder.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
@@ -2702,6 +2770,7 @@ Partial Class Order_Detail
                 End If
                 If lblOrderStatus.Text = "Pending Payment" Then
                     btnEditOrder.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
@@ -2716,6 +2785,7 @@ Partial Class Order_Detail
                 End If
                 If lblOrderStatus.Text = "New Order" Then
                     btnEditOrder.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
@@ -2742,6 +2812,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddProduct.Visible = True
                         aAddPart.Visible = True
@@ -2778,6 +2849,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddProduct.Visible = True
                         aAddPart.Visible = True
@@ -2813,6 +2885,7 @@ Partial Class Order_Detail
                     End If
 
                     If lblOrderPaid.Text = "" Then
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aSendInvoice.Visible = True
                         aAddProduct.Visible = True
@@ -2842,6 +2915,7 @@ Partial Class Order_Detail
                     End If
 
                     If lblOrderPaid.Text = "" Then
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aSendInvoice.Visible = True
                         liDividerInvoiceCustom.Visible = True
@@ -2875,7 +2949,7 @@ Partial Class Order_Detail
                 End If
                 divOrderFactory.Visible = True
 
-                divDateAction.Attributes.Add("onclick", "showDateOrder()")
+                divDateAction.Attributes.Add("onclick", "showOrderDate()")
                 divDateAction.Style.Add("cursor", "pointer")
             End If
             If Session("RoleName") = "Factory Office" Then
@@ -2895,6 +2969,7 @@ Partial Class Order_Detail
 
                         btnEditOrder.Visible = True
                         aDeleteOrder.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
 
                         btnQuoteAction.Visible = True
@@ -2908,6 +2983,7 @@ Partial Class Order_Detail
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
                         btnEditOrder.Visible = True
                         aSubmitOrder.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
 
                         btnQuoteAction.Visible = True
@@ -2920,6 +2996,7 @@ Partial Class Order_Detail
                 If lblOrderStatus.Text = "Waiting Proforma" Then
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
                         btnEditOrder.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
 
                         btnUpdateStatus.Visible = True
@@ -2939,6 +3016,7 @@ Partial Class Order_Detail
                 If lblOrderStatus.Text = "Proforma Sent" Then
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
                         btnEditOrder.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
 
                         btnUpdateStatus.Visible = True
@@ -2954,6 +3032,7 @@ Partial Class Order_Detail
                 If lblOrderStatus.Text = "Pending Payment" Then
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
                         btnEditOrder.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
 
                         btnUpdateStatus.Visible = True
@@ -3008,6 +3087,7 @@ Partial Class Order_Detail
 
                         If lblOrderPaid.Text = "" Then
                             aSendInvoice.Visible = True
+                            btnFinancialAction.Visible = True
                             aRePrice.Visible = True
                             aAddProduct.Visible = True
                             aAddPart.Visible = True
@@ -3044,6 +3124,7 @@ Partial Class Order_Detail
 
                         If lblOrderPaid.Text = "" Then
                             aSendInvoice.Visible = True
+                            btnFinancialAction.Visible = True
                             aRePrice.Visible = True
                             aAddProduct.Visible = True
                             aAddPart.Visible = True
@@ -3079,6 +3160,7 @@ Partial Class Order_Detail
 
                         If lblOrderPaid.Text = "" Then
                             aSendInvoice.Visible = True
+                            btnFinancialAction.Visible = True
                             aRePrice.Visible = True
                             aAddProduct.Visible = True
                             aAddPart.Visible = True
@@ -3273,6 +3355,7 @@ Partial Class Order_Detail
 
                 If lblOrderStatus.Text = "Unsubmitted" Then
                     btnEditOrder.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnQuoteAction.Visible = True
@@ -3283,6 +3366,7 @@ Partial Class Order_Detail
                     aAddService.Visible = True
                 End If
                 If lblOrderStatus.Text = "Quoted" Then
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnQuoteAction.Visible = True
@@ -3290,6 +3374,7 @@ Partial Class Order_Detail
                 End If
                 If lblOrderStatus.Text = "Waiting Proforma" Then
                     btnEditOrder.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
@@ -3310,6 +3395,7 @@ Partial Class Order_Detail
                 End If
                 If lblOrderStatus.Text = "Proforma Sent" Then
                     btnEditOrder.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
@@ -3326,6 +3412,7 @@ Partial Class Order_Detail
                 End If
                 If lblOrderStatus.Text = "Pending Payment" Then
                     btnEditOrder.Visible = True
+                    btnFinancialAction.Visible = True
                     aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
@@ -3360,6 +3447,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddProduct.Visible = True
                         aAddPart.Visible = True
@@ -3375,6 +3463,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddProduct.Visible = True
                         aAddPart.Visible = True
@@ -3390,6 +3479,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddProduct.Visible = True
                         aAddPart.Visible = True
@@ -3408,6 +3498,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddService.Visible = True
                         liDividerInvoiceCustom.Visible = True
@@ -3438,7 +3529,9 @@ Partial Class Order_Detail
                         If lblOrderType.Text = "Regular" Then aSubmitOrder.Visible = True
                     End If
                     If lblOrderType.Text = "Builder" Then
-                        aQuoteOrder.Visible = True : aRePrice.Visible = True
+                        aQuoteOrder.Visible = True
+                        btnFinancialAction.Visible = True
+                        aRePrice.Visible = True
                     End If
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -3449,6 +3542,7 @@ Partial Class Order_Detail
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     If lblOrderType.Text = "Builder" Then
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                     End If
                 End If
@@ -3578,6 +3672,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddService.Visible = True
                         liDividerInvoiceCustom.Visible = True
@@ -3596,6 +3691,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddService.Visible = True
                         liDividerInvoiceCustom.Visible = True
@@ -3616,6 +3712,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddService.Visible = True
                         liDividerInvoiceCustom.Visible = True
@@ -3634,6 +3731,7 @@ Partial Class Order_Detail
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aAddService.Visible = True
                         liDividerInvoiceCustom.Visible = True
@@ -4567,4 +4665,6 @@ Partial Class Order_Detail
             Return False
         End Try
     End Function
+
+
 End Class

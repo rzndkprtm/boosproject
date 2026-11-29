@@ -175,50 +175,99 @@ Public Class MailingClass
             Dim mailServer As String = mailData("Server").ToString()
             Dim mailHost As String = mailData("Host").ToString()
             Dim mailPort As Integer = mailData("Port")
-
             Dim mailAccount As String = mailData("Account").ToString()
             Dim mailPassword As String = mailData("Password").ToString()
             Dim mailAlias As String = mailData("Alias").ToString()
             Dim mailSubject As String = mailData("Subject").ToString()
-
             Dim mailTo As String = mailData("To").ToString()
             Dim mailCc As String = mailData("Cc").ToString()
             Dim mailBcc As String = mailData("Bcc").ToString()
-
             Dim mailNetworkCredentials As Boolean = mailData("NetworkCredentials")
             Dim mailDefaultCredentials As Boolean = mailData("DefaultCredentials")
             Dim mailEnableSSL As Boolean = mailData("EnableSSL")
 
             Dim mailBody As String = String.Empty
 
-            mailBody = "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<i>- THIS IS AN AUTOMATED EMAIL. -</i>"
-            mailBody &= "</span>"
+            mailBody &= "<!DOCTYPE html>"
+            mailBody &= "<html>"
+            mailBody &= "<body style='margin:0; padding:0; background-color:#f4f6f9; font-family:Arial,Helvetica,sans-serif; color:#333333;'>"
 
-            mailBody &= "<br /><br /><br />"
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#f4f6f9; padding:30px 15px;'>"
+            mailBody &= "<tr><td align='center'>"
 
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>We have detected a new password request from the system.</span>"
-            mailBody &= "<br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>Below is the new password we have generated for you.</span>"
-            mailBody &= "<br />"
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>Please log in to the system, and you will be required to change your password upon your first login.</span>"
+            mailBody &= "<table width='600' cellpadding='0' cellspacing='0' border='0' style='max-width:600px; width:100%; background-color:#ffffff; border:1px solid #e5e7eb; border-radius:8px;'>"
 
-            mailBody &= "<br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size: 18px;'>User : </span><span style='font-family: Cambria; font-size: 18px; font-weight: bold;'>" & userName & "</span>"
-            mailBody &= "<br />"
-            mailBody &= "<span style='font-family: Cambria; font-size: 18px;'>Password : </span><span style='font-family: Cambria; font-size: 18px; font-weight: bold;'>" & newPassword & "</span>"
+            ' HEADER
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:30px 35px; background-color:#263849; border-radius:8px 8px 0 0;'>"
+            mailBody &= "<div style='font-size:20px; font-weight:bold; color:#ffffff;'>" & companyName.ToUpper() & "</div>"
+            mailBody &= "<div style='font-size:12px; color:#cbd5e1; margin-top:6px;'>ACCOUNT SECURITY NOTIFICATION</div>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
 
-            mailBody &= "<br /><br /><br />"
+            ' CONTENT
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:35px;'>"
 
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>If you did not make this request, please disregard this message.</span>"
-            mailBody &= "<br />"
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>However, for security reasons, we recommend that you change your password as a precaution.</span>"
+            mailBody &= "<div style='font-size:22px; font-weight:bold; color:#263849; margin-bottom:20px;'>Password Reset Notification</div>"
 
-            mailBody &= "<br /><br /><br />"
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 15px 0;'>Dear " & fullName & ",</p>"
 
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;'>Kind Regards,</span>"
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px; font-weight: bold;'>" & companyName.ToUpper() & " </span>"
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 20px 0;'>A password reset request has been processed for your account. A temporary password has been generated and is provided below.</p>"
+
+            ' ACCOUNT DETAILS
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#f8fafc; border:1px solid #e5e7eb; border-radius:6px;'>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:20px 22px;'>"
+
+            mailBody &= "<div style='font-size:12px; color:#6b7280; text-transform:uppercase; margin-bottom:6px;'>Username</div>"
+            mailBody &= "<div style='font-size:16px; font-weight:bold; color:#263849; margin-bottom:18px;'>" & userName & "</div>"
+
+            mailBody &= "<div style='font-size:12px; color:#6b7280; text-transform:uppercase; margin-bottom:6px;'>Temporary Password</div>"
+            mailBody &= "<div style='font-size:18px; font-weight:bold; color:#2563eb;'>" & newPassword & "</div>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+            mailBody &= "</table>"
+
+            ' INSTRUCTIONS
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:22px 0 10px 0;'>Please use the credentials above to log in to the system.</p>"
+
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 22px 0;'>For security reasons, you will be required to create a new password upon your first login. Please do not share your temporary password with anyone.</p>"
+
+            ' SECURITY NOTICE
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#fff8e6; border-left:4px solid #eab308;'>"
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:15px 18px;'>"
+            mailBody &= "<div style='font-size:13px; font-weight:bold; color:#92400e; margin-bottom:5px;'>Security Notice</div>"
+            mailBody &= "<div style='font-size:13px; line-height:1.6; color:#78350f;'>If you did not request this password reset, please contact your system administrator immediately. We recommend changing your password as a precaution.</div>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:25px 0 0 0;'>Kind regards,</p>"
+            mailBody &= "<p style='font-size:15px; font-weight:bold; color:#263849; margin:5px 0 0 0;'>" & companyName.ToUpper() & "</p>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            ' FOOTER
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:20px 35px; background-color:#f8fafc; border-top:1px solid #e5e7eb; border-radius:0 0 8px 8px;'>"
+            mailBody &= "<div style='font-size:11px; line-height:1.6; color:#9ca3af; text-align:center;'>"
+            mailBody &= "This is an automatically generated email. Please do not reply to this message.<br />"
+            mailBody &= "&copy; " & DateTime.Now.Year.ToString() & " " & companyName & ". All rights reserved."
+            mailBody &= "</div>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "</table>"
+            mailBody &= "</td></tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "</body>"
+            mailBody &= "</html>"
 
             Dim myMail As New MailMessage()
             myMail.Subject = mailSubject

@@ -2501,10 +2501,12 @@ Public Class OrderClass
                 End Using
             End Using
 
-            Dim custPrice As Decimal = GetItemData_Decimal("SELECT SUM(CASE WHEN Type='Base' THEN CustomerPrice WHEN Type='Discount' THEN -CustomerPrice WHEN Type='Surcharge' THEN CustomerPrice ELSE 0 END) AS TotalPrice FROM OrderCostings WHERE ItemId='" & itemId & "'")
-            Dim sellPrice As Decimal = GetItemData_Decimal("SELECT SUM(CASE WHEN Type='Base' THEN SellPrice WHEN Type='Discount' THEN -SellPrice WHEN Type='Surcharge' THEN SellPrice ELSE 0 END) AS TotalPrice FROM OrderCostings WHERE ItemId='" & itemId & "'")
-            Dim buyPrice As Decimal = GetItemData_Decimal("SELECT SUM(CASE WHEN Type='Base' THEN BuyPrice WHEN Type='Discount' THEN -BuyPrice WHEN Type='Surcharge' THEN BuyPrice ELSE 0 END) AS TotalPrice FROM OrderCostings WHERE ItemId='" & itemId & "'")
-            Dim factoryPrice As Decimal = GetItemData_Decimal("SELECT SUM(CASE WHEN Type='Base' THEN FactoryPrice WHEN Type='Discount' THEN -FactoryPrice WHEN Type='Surcharge' THEN FactoryPrice ELSE 0 END) AS TotalPrice FROM OrderCostings WHERE ItemId='" & itemId & "'")
+            Dim costingRow As DataRow = GetDataRow("SELECT SUM(CASE WHEN Type IN ('Base','Surcharge') THEN CustomerPrice WHEN Type='Discount' THEN -CustomerPrice ELSE 0 END) AS CustomerPrice, SUM(CASE WHEN Type IN ('Base','Surcharge') THEN SellPrice WHEN Type='Discount' THEN -SellPrice ELSE 0 END) AS SellPrice, SUM(CASE WHEN Type IN ('Base','Surcharge') THEN BuyPrice WHEN Type='Discount' THEN -BuyPrice ELSE 0 END) AS BuyPrice, SUM(CASE WHEN Type IN ('Base','Surcharge') THEN FactoryPrice WHEN Type='Discount' THEN -FactoryPrice ELSE 0 END) AS FactoryPrice FROM OrderCostings WHERE ItemId='" & itemId & "'")
+
+            Dim custPrice As Decimal = If(costingRow IsNot Nothing AndAlso Not IsDBNull(costingRow("CustomerPrice")), Convert.ToDecimal(costingRow("CustomerPrice")), 0D)
+            Dim sellPrice As Decimal = If(costingRow IsNot Nothing AndAlso Not IsDBNull(costingRow("SellPrice")), Convert.ToDecimal(costingRow("SellPrice")), 0D)
+            Dim buyPrice As Decimal = If(costingRow IsNot Nothing AndAlso Not IsDBNull(costingRow("BuyPrice")), Convert.ToDecimal(costingRow("BuyPrice")), 0D)
+            Dim factoryPrice As Decimal = If(costingRow IsNot Nothing AndAlso Not IsDBNull(costingRow("FactoryPrice")), Convert.ToDecimal(costingRow("FactoryPrice")), 0D)
 
             Dim dataCosting As Object() = {headerId, itemId, 0, "Final", "Final Cost This Item", custPrice, sellPrice, buyPrice, factoryPrice}
             OrderCostings(dataCosting)
