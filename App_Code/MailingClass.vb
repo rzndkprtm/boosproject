@@ -197,7 +197,6 @@ Public Class MailingClass
 
             mailBody &= "<table width='600' cellpadding='0' cellspacing='0' border='0' style='max-width:600px; width:100%; background-color:#ffffff; border:1px solid #e5e7eb; border-radius:8px;'>"
 
-            ' HEADER
             mailBody &= "<tr>"
             mailBody &= "<td style='padding:30px 35px; background-color:#263849; border-radius:8px 8px 0 0;'>"
             mailBody &= "<div style='font-size:20px; font-weight:bold; color:#ffffff;'>" & companyName.ToUpper() & "</div>"
@@ -205,7 +204,6 @@ Public Class MailingClass
             mailBody &= "</td>"
             mailBody &= "</tr>"
 
-            ' CONTENT
             mailBody &= "<tr>"
             mailBody &= "<td style='padding:35px;'>"
 
@@ -215,7 +213,6 @@ Public Class MailingClass
 
             mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 20px 0;'>A password reset request has been processed for your account. A temporary password has been generated and is provided below.</p>"
 
-            ' ACCOUNT DETAILS
             mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#f8fafc; border:1px solid #e5e7eb; border-radius:6px;'>"
 
             mailBody &= "<tr>"
@@ -231,12 +228,10 @@ Public Class MailingClass
             mailBody &= "</tr>"
             mailBody &= "</table>"
 
-            ' INSTRUCTIONS
             mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:22px 0 10px 0;'>Please use the credentials above to log in to the system.</p>"
 
             mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 22px 0;'>For security reasons, you will be required to create a new password upon your first login. Please do not share your temporary password with anyone.</p>"
 
-            ' SECURITY NOTICE
             mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#fff8e6; border-left:4px solid #eab308;'>"
             mailBody &= "<tr>"
             mailBody &= "<td style='padding:15px 18px;'>"
@@ -246,13 +241,12 @@ Public Class MailingClass
             mailBody &= "</tr>"
             mailBody &= "</table>"
 
-            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:25px 0 0 0;'>Kind regards,</p>"
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:25px 0 0 0;'>Kind regards,</p><br /><br />"
             mailBody &= "<p style='font-size:15px; font-weight:bold; color:#263849; margin:5px 0 0 0;'>" & companyName.ToUpper() & "</p>"
 
             mailBody &= "</td>"
             mailBody &= "</tr>"
 
-            ' FOOTER
             mailBody &= "<tr>"
             mailBody &= "<td style='padding:20px 35px; background-color:#f8fafc; border-top:1px solid #e5e7eb; border-radius:0 0 8px 8px;'>"
             mailBody &= "<div style='font-size:11px; line-height:1.6; color:#9ca3af; text-align:center;'>"
@@ -308,15 +302,576 @@ Public Class MailingClass
         End Try
     End Sub
 
+    Public Sub CustomerWelcome(customerId As String, loginId As String, Optional attachments As List(Of Attachment) = Nothing)
+        Try
+            Dim settingClass As New SettingClass
+
+            If String.IsNullOrEmpty(customerId) OrElse String.IsNullOrEmpty(loginId) Then Exit Sub
+
+            Dim customerData As DataRow = GetDataRow("SELECT Customers.*, Companys.Name AS CompanyName FROM Customers LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE Customers.Id='" & customerId & "'")
+            If customerData Is Nothing Then Exit Sub
+
+            Dim companyId As String = customerData("CompanyId").ToString()
+            Dim customerName As String = customerData("Name").ToString()
+            Dim companyName As String = customerData("CompanyName").ToString()
+
+            Dim customerOperator As String = customerData("Operator").ToString()
+
+            Dim contactData As DataRow = GetDataRow("SELECT * FROM CustomerContacts WHERE CustomerId='" & customerId & "' AND [Primary]=1")
+            If contactData Is Nothing Then Exit Sub
+
+            Dim contactName As String = contactData("Name").ToString()
+            Dim contactEmail As String = contactData("Email").ToString()
+
+            Dim loginData As DataTable = GetDataTable("SELECT * FROM Logins WHERE CustomerId='" & customerId & "' AND Status IN ('Active', 'Inactive', 'Blocked') ORDER BY UserName ASC")
+            If loginData.Rows.Count = 0 Then Exit Sub
+
+            Dim actionData As DataRow = GetDataRow("SELECT Logins.*, LoginRoles.Name AS RoleName FROM Logins LEFT JOIN LoginRoles ON Logins.RoleId=LoginRoles.Id WHERE Logins.Id='" & loginId & "'")
+            If actionData Is Nothing Then Exit Sub
+
+            Dim actionName As String = actionData("FullName").ToString()
+            Dim actionEmail As String = actionData("Email").ToString()
+
+            Dim mailData As DataRow = GetDataRow("SELECT * FROM Mailings WHERE CompanyId='" & companyId & "' AND Name='Customer Welcome' AND Status='Active'")
+            If mailData Is Nothing Then Exit Sub
+
+            Dim mailServer As String = mailData("Server").ToString()
+            Dim mailHost As String = mailData("Host").ToString()
+            Dim mailPort As Integer = mailData("Port")
+            Dim mailAccount As String = mailData("Account").ToString()
+            Dim mailPassword As String = mailData("Password").ToString()
+            Dim mailAlias As String = mailData("Alias").ToString()
+            Dim mailSubject As String = mailData("Subject").ToString()
+            Dim mailTo As String = mailData("To").ToString()
+            Dim mailCc As String = mailData("Cc").ToString()
+            Dim mailBcc As String = mailData("Bcc").ToString()
+            Dim mailNetworkCredentials As Boolean = mailData("NetworkCredentials")
+            Dim mailDefaultCredentials As Boolean = mailData("DefaultCredentials")
+            Dim mailEnableSSL As Boolean = mailData("EnableSSL")
+
+            Dim mailBody As String = String.Empty
+
+            mailBody &= "<!DOCTYPE html>"
+            mailBody &= "<html>"
+            mailBody &= "<head>"
+            mailBody &= "<meta charset='UTF-8'>"
+            mailBody &= "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+            mailBody &= "</head>"
+
+            mailBody &= "<body style='margin:0;padding:0;background-color:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#344054;'>"
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background-color:#f3f5f8;padding:30px 15px;'>"
+            mailBody &= "<tr><td align='center'>"
+
+            mailBody &= "<table role='presentation' width='600' cellpadding='0' cellspacing='0' style='max-width:600px;width:100%;background-color:#ffffff;border:1px solid #e5eaf0;border-radius:8px;overflow:hidden;'>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='background-color:#263b5e;padding:30px 35px;'>"
+            mailBody &= "<h1 style='margin:0;color:#ffffff;font-size:23px;font-weight:600;'>Welcome Aboard!</h1>"
+            mailBody &= "<p style='margin:9px 0 0;color:#d5deeb;font-size:13px;'>Welcome to our online ordering system</p>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:35px;'>"
+
+            mailBody &= "<p style='margin:0 0 20px;color:#344054;font-size:15px;'>"
+            mailBody &= "Dear <strong>" & contactName & "</strong>,"
+            mailBody &= "</p>"
+
+            mailBody &= "<p style='margin:0 0 18px;color:#475467;font-size:14px;line-height:1.8;'>"
+            mailBody &= "Welcome and thank you for choosing us! We are delighted to have you as our new customer and look forward to working with you."
+            mailBody &= "</p>"
+
+            mailBody &= "<p style='margin:0 0 25px;color:#475467;font-size:14px;line-height:1.8;'>"
+            mailBody &= "Please find below your customer information and login details for accessing our online ordering system."
+            mailBody &= "</p>"
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #e5eaf0;border-radius:6px;'>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td colspan='2' style='padding:14px 16px;background-color:#f5f7fa;border-bottom:1px solid #e5eaf0;'>"
+            mailBody &= "<strong style='color:#263b5e;font-size:14px;'>Customer Information</strong>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='width:35%;padding:12px 16px;color:#667085;font-size:13px;border-bottom:1px solid #e5eaf0;'>Customer Name</td>"
+            mailBody &= "<td style='padding:12px 16px;color:#344054;font-size:13px;border-bottom:1px solid #e5eaf0;'><strong>" & customerName & "</strong></td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:12px 16px;color:#667085;font-size:13px;'>Company</td>"
+            mailBody &= "<td style='padding:12px 16px;color:#344054;font-size:13px;'><strong>" & companyName & "</strong></td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "</table>"
+
+            mailBody &= "<h3 style='margin:28px 0 12px;color:#263b5e;font-size:16px;'>Login Details</h3>"
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='border-collapse:collapse;font-size:13px;'>"
+
+            mailBody &= "<tr style='background-color:#263b5e;color:#ffffff;text-align:center;'>"
+            mailBody &= "<th style='padding:12px 8px;border:1px solid #e5eaf0;'>No.</th>"
+            mailBody &= "<th style='padding:12px 8px;border:1px solid #e5eaf0;'>Username</th>"
+            mailBody &= "<th style='padding:12px 8px;border:1px solid #e5eaf0;'>Password</th>"
+            mailBody &= "</tr>"
+
+            Dim no As Integer = 1
+            For i As Integer = 0 To loginData.Rows.Count - 1
+                mailBody &= "<tr>"
+                mailBody &= "<td style='padding:11px 8px;border:1px solid #e5eaf0;text-align:center;color:#475467;'>" & no & "</td>"
+                mailBody &= "<td style='padding:11px 10px;border:1px solid #e5eaf0;color:#344054;'>" & loginData.Rows(i)("UserName").ToString() & "</td>"
+                mailBody &= "<td style='padding:11px 10px;border:1px solid #e5eaf0;color:#344054;'>" & settingClass.Decrypt(loginData.Rows(i)("Password").ToString()) & "</td>"
+                mailBody &= "</tr>"
+                no += 1
+            Next
+
+            mailBody &= "</table>"
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:28px;'>"
+            mailBody &= "<tr>"
+            mailBody &= "<td align='center' style='padding:22px;background-color:#f5f7fa;border-radius:6px;'>"
+
+            mailBody &= "<p style='margin:0 0 16px;color:#475467;font-size:13px;line-height:1.6;'>"
+            mailBody &= "You can access your account through our online ordering system."
+            mailBody &= "</p>"
+
+            mailBody &= "<a href='https://ordersblindonline.com/' target='_blank' style='display:inline-block;padding:13px 28px;background-color:#263b5e;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;border-radius:5px;'>"
+            mailBody &= "Access Online Ordering"
+            mailBody &= "</a>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+            mailBody &= "</table>"
+
+            If companyId = "2" Then
+                mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:25px;'>"
+                mailBody &= "<tr>"
+                mailBody &= "<td style='padding:15px;background-color:#fff8e8;border-left:4px solid #e5a000;border-radius:4px;'>"
+                mailBody &= "<strong style='display:block;margin-bottom:6px;color:#8a5b00;font-size:13px;'>Important Security Notice</strong>"
+                mailBody &= "<p style='margin:0;color:#795b20;font-size:12px;line-height:1.7;'>"
+                mailBody &= "For security reasons, you will be required to change your password after your first login."
+                mailBody &= "</p>"
+                mailBody &= "</td>"
+                mailBody &= "</tr>"
+                mailBody &= "</table>"
+
+                mailBody &= "<h3 style='margin:28px 0 15px;color:#263b5e;font-size:16px;'>Who to Contact</h3>"
+                mailBody &= "<p style='margin:0 0 15px;color:#667085;font-size:13px;line-height:1.6;'>For assistance, please contact the appropriate team below based on your enquiry.</p>"
+
+                mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-bottom:15px;border:1px solid #e5eaf0;border-radius:6px;'>"
+                mailBody &= "<tr><td style='padding:12px 15px;background-color:#f5f7fa;border-bottom:1px solid #e5eaf0;'>"
+                mailBody &= "<strong style='color:#263b5e;font-size:13px;'>Sales / Orders</strong>"
+                mailBody &= "</td></tr>"
+
+                mailBody &= "<tr><td style='padding:12px 15px;color:#475467;font-size:13px;line-height:1.9;'>"
+                mailBody &= "<div>Matt McCamey - matt@jpmdirect.com.au</div>"
+
+                Dim operatorData As DataTable = GetDataTable("SELECT * FROM Logins WHERE Id IN (SELECT CAST(value AS INT) FROM STRING_SPLIT('" & customerOperator & "', ','))")
+
+                If operatorData.Rows.Count > 0 Then
+                    For i As Integer = 0 To operatorData.Rows.Count - 1
+                        Dim operatorName As String = operatorData.Rows(i)("FullName").ToString()
+                        Dim operatorEmail As String = operatorData.Rows(i)("Email").ToString()
+                        mailBody &= "<div>" & operatorName & " - " & operatorEmail & "</div>"
+                    Next
+                End If
+
+                mailBody &= "</td></tr>"
+                mailBody &= "</table>"
+
+                mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-bottom:15px;border:1px solid #e5eaf0;border-radius:6px;'>"
+                mailBody &= "<tr><td style='padding:12px 15px;background-color:#f5f7fa;border-bottom:1px solid #e5eaf0;'>"
+                mailBody &= "<strong style='color:#263b5e;font-size:13px;'>Customer Service / Order Status & Production Enquiries</strong>"
+                mailBody &= "</td></tr>"
+                mailBody &= "<tr><td style='padding:12px 15px;color:#475467;font-size:13px;'>Indra - order@jpmdirect.com.au</td></tr>"
+                mailBody &= "</table>"
+
+                mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-bottom:15px;border:1px solid #e5eaf0;border-radius:6px;'>"
+                mailBody &= "<tr><td style='padding:12px 15px;background-color:#f5f7fa;border-bottom:1px solid #e5eaf0;'>"
+                mailBody &= "<strong style='color:#263b5e;font-size:13px;'>Finance / Billing</strong>"
+                mailBody &= "</td></tr>"
+                mailBody &= "<tr><td style='padding:12px 15px;color:#475467;font-size:13px;line-height:1.9;'>"
+                mailBody &= "<div>Bella - invoice@jpmdirect.com.au</div>"
+                mailBody &= "<div>Fariz - fariz@jpmdirect.com.au</div>"
+                mailBody &= "<div>Rosye - accounts@jpmdirect.com.au</div>"
+                mailBody &= "</td></tr>"
+                mailBody &= "</table>"
+            End If
+
+            mailBody &= "<h3 style='margin:30px 0 12px;color:#263b5e;font-size:16px;'>Order Process & Important Notes</h3>"
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #e5eaf0;border-radius:6px;'>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:15px 16px;color:#475467;font-size:13px;line-height:1.8;'>"
+
+            mailBody &= "<div style='margin-bottom:12px;'><strong style='color:#263b5e;'>1.</strong>&nbsp; We will check and confirm each order within <strong>24 hours</strong>.</div>"
+
+            mailBody &= "<div style='margin-bottom:12px;'><strong style='color:#263b5e;'>2.</strong>&nbsp; If there are any questions regarding order details, we will contact you. Otherwise, the order will be put into production and shipped on the earliest available container.</div>"
+
+            mailBody &= "<div style='margin-bottom:12px;'><strong style='color:#263b5e;'>3.</strong>&nbsp; Once you have received and confirmed the order confirmation, the order <strong>cannot be cancelled</strong>.</div>"
+
+            mailBody &= "<div style='margin-bottom:12px;'><strong style='color:#263b5e;'>4.</strong>&nbsp; When placing future orders, our factory will make all deductions. You only need to provide <strong>pin-to-pin</strong> or <strong>bracket-to-bracket</strong> measurements.</div>"
+
+            mailBody &= "<div><strong style='color:#263b5e;'>5.</strong>&nbsp; If you have any questions about this procedure, please do not hesitate to ask.</div>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+            mailBody &= "</table>"
+
+            If attachments IsNot Nothing AndAlso attachments.Count > 0 Then
+                mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:25px;'>"
+                mailBody &= "<tr>"
+                mailBody &= "<td style='padding:15px;background-color:#eef5ff;border-left:4px solid #3975b9;border-radius:4px;'>"
+                mailBody &= "<strong style='display:block;margin-bottom:6px;color:#263b5e;font-size:13px;'>Additional Documents</strong>"
+                mailBody &= "<p style='margin:0;color:#475467;font-size:13px;line-height:1.6;'>"
+                mailBody &= "We have also attached the relevant documents for your reference."
+                mailBody &= "</p>"
+                mailBody &= "</td>"
+                mailBody &= "</tr>"
+                mailBody &= "</table>"
+
+            End If
+
+            mailBody &= "<p style='margin:28px 0 0;color:#475467;font-size:14px;line-height:1.8;'>"
+            mailBody &= "We look forward to building a long and prosperous relationship with you."
+            mailBody &= "</p>"
+
+            mailBody &= "<p style='margin:25px 0 0;color:#475467;font-size:13px;line-height:1.8;'>"
+            mailBody &= "Kind regards,<br/><br/><br/>"
+            mailBody &= "<strong style='color:#263b5e;font-size:14px;'>" & actionName & "</strong><br/>"
+            mailBody &= "<strong style='color:#263b5e;'>" & companyName.ToUpper() & "</strong>"
+            mailBody &= "</p>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:20px 35px;background-color:#f5f7fa;border-top:1px solid #e5eaf0;text-align:center;'>"
+            mailBody &= "<p style='margin:0;color:#98a2b3;font-size:11px;line-height:1.7;'>"
+            mailBody &= "This is an automated email. Please do not reply directly to this message."
+            mailBody &= "<br/>If you need assistance, please contact the relevant team listed above."
+            mailBody &= "<br/><br/>© " & DateTime.Now.Year.ToString() & " " & companyName & ". All rights reserved."
+            mailBody &= "</p>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "</table>"
+            mailBody &= "</td></tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "</body>"
+            mailBody &= "</html>"
+
+            Using myMail As New MailMessage()
+                myMail.Subject = mailSubject
+                myMail.From = New MailAddress(mailServer, mailAlias)
+                myMail.To.Add(contactEmail)
+
+                For Each thisMail In mailCc.Split(";"c)
+                    If Not String.IsNullOrEmpty(thisMail.Trim()) Then myMail.CC.Add(thisMail.Trim())
+                Next
+
+                If companyId = "2" Then
+                    Dim operatorEmail As String = GetItemData("SELECT ISNULL(STRING_AGG(Logins.Email, ';'), '') FROM Customers OUTER APPLY STRING_SPLIT(Customers.Operator, ',') operatorArray LEFT JOIN Logins ON Logins.Id=TRY_CAST(operatorArray.value AS INT) WHERE Customers.Id='" & customerId & "';")
+
+                    If Not String.IsNullOrEmpty(operatorEmail) Then
+                        For Each email As String In operatorEmail.Split(";"c)
+                            If Not String.IsNullOrWhiteSpace(email) Then myMail.CC.Add(email.Trim())
+                        Next
+                    End If
+                End If
+
+                If Not String.IsNullOrEmpty(mailBcc) Then
+                    For Each thisMail In mailBcc.Split(";"c)
+                        If Not String.IsNullOrEmpty(thisMail.Trim()) Then myMail.Bcc.Add(thisMail.Trim())
+                    Next
+                End If
+
+                If attachments IsNot Nothing Then
+                    For Each attachment As Attachment In attachments
+                        myMail.Attachments.Add(attachment)
+                    Next
+                End If
+
+                myMail.Body = mailBody
+                myMail.IsBodyHtml = True
+
+                Using smtpClient As New SmtpClient()
+                    smtpClient.Host = mailHost
+                    smtpClient.Port = mailPort
+                    smtpClient.EnableSsl = mailEnableSSL
+                    smtpClient.DeliveryMethod = SmtpDeliveryMethod.Network
+                    smtpClient.Timeout = 120000
+
+                    If mailNetworkCredentials Then
+                        smtpClient.UseDefaultCredentials = False
+                        smtpClient.Credentials = New NetworkCredential(mailAccount, mailPassword)
+                    Else
+                        smtpClient.UseDefaultCredentials = mailDefaultCredentials
+                    End If
+
+                    smtpClient.Send(myMail)
+                End Using
+            End Using
+        Catch ex As Exception
+        End Try
+    End Sub
+
+    Public Sub CustomerLogin(customerId As String, loginEmail As String, actionBy As String, Optional attachments As List(Of Attachment) = Nothing)
+        Try
+            If String.IsNullOrEmpty(customerId) OrElse String.IsNullOrEmpty(loginEmail) OrElse String.IsNullOrEmpty(actionBy) Then Exit Sub
+
+            Dim customerData As DataRow = GetDataRow("SELECT Customers.*, Companys.Name AS CompanyName FROM Customers LEFT JOIN Companys ON Customers.CompanyId=Coompanys.Id WHERE Customers.Id='" & customerId & "'")
+            If customerData Is Nothing Then Exit Sub
+
+            Dim customerName As String = customerData("Name").ToString()
+            Dim companyId As String = customerData("CompanyId").ToString()
+            Dim companyName As String = customerData("CompanyName").ToString()
+
+            Dim contactData As DataRow = GetDataRow("SELECT * FROM CustomerContacts WHERE CustomerId='" & customerId & "' AND [Primary]=1")
+            If contactData Is Nothing Then Exit Sub
+
+            Dim loginData As DataTable = GetDataTable("SELECT * FROM Logins WHERE CustomerId='" & customerId & "' AND Status IN ('Active', 'Inactive', 'Blocked') ORDER BY UserName ASC")
+            If loginData.Rows.Count = 0 Then Exit Sub
+
+            Dim actionData As DataRow = GetDataRow("SELECT FullName, Email FROM Logins WHERE Id='" & actionBy & "'")
+            If actionData Is Nothing Then Exit Sub
+
+            Dim actionName As String = actionData("FullName").ToString()
+            Dim actionEmail As String = actionData("Email").ToString()
+
+            Dim mailData As DataRow = GetDataRow("SELECT * FROM Mailings WHERE CompanyId='" & companyId & "' AND Name='Customer Login' AND Status='Active'")
+            If mailData Is Nothing Then Exit Sub
+
+            Dim mailServer As String = mailData("Server").ToString()
+            Dim mailHost As String = mailData("Host").ToString()
+            Dim mailPort As Integer = mailData("Port")
+            Dim mailAccount As String = mailData("Account").ToString()
+            Dim mailPassword As String = mailData("Password").ToString()
+            Dim mailAlias As String = mailData("Alias").ToString()
+            Dim mailSubject As String = mailData("Subject").ToString()
+            Dim mailTo As String = mailData("To").ToString()
+            Dim mailCc As String = mailData("Cc").ToString()
+            Dim mailBcc As String = mailData("Bcc").ToString()
+            Dim mailNetworkCredentials As Boolean = mailData("NetworkCredentials")
+            Dim mailDefaultCredentials As Boolean = mailData("DefaultCredentials")
+            Dim mailEnableSSL As Boolean = mailData("EnableSSL")
+
+            Dim mailBody As String = String.Empty
+            Dim attachmentInfo As String = String.Empty
+
+            If attachments IsNot Nothing AndAlso attachments.Count > 0 Then
+                Dim attachmentList As String = String.Empty
+
+                For Each thisAttachment As Attachment In attachments
+                    If thisAttachment IsNot Nothing Then
+                        attachmentList &= "<tr>"
+                        attachmentList &= "<td style='padding:10px 14px;border-bottom:1px solid #e9edf2;color:#344054;font-size:13px;'>"
+                        attachmentList &= "&#128206;&nbsp; " & HttpUtility.HtmlEncode(IO.Path.GetFileName(thisAttachment.Name))
+                        attachmentList &= "</td>"
+                        attachmentList &= "</tr>"
+                    End If
+                Next
+
+                If Not String.IsNullOrEmpty(attachmentList) Then
+                    attachmentInfo &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:25px;border:1px solid #e5eaf0;border-radius:6px;'>"
+                    attachmentInfo &= "<tr><td style='padding:15px 16px;background-color:#f5f7fa;border-bottom:1px solid #e5eaf0;'><strong style='color:#263b5e;font-size:14px;'>Additional Documents</strong></td></tr>"
+                    attachmentInfo &= "<tr><td style='padding:12px 16px 5px;color:#667085;font-size:13px;'>Please find the following documents attached for your reference:</td></tr>"
+                    attachmentInfo &= attachmentList
+                    attachmentInfo &= "</table>"
+                End If
+            End If
+
+            mailBody &= "<!DOCTYPE html>"
+            mailBody &= "<html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'></head>"
+            mailBody &= "<body style='margin:0;padding:0;background-color:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#344054;'>"
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background-color:#f3f5f8;padding:30px 15px;'>"
+            mailBody &= "<tr><td align='center'>"
+
+            mailBody &= "<table role='presentation' width='600' cellpadding='0' cellspacing='0' style='max-width:600px;width:100%;background-color:#ffffff;border:1px solid #e5eaf0;border-radius:8px;overflow:hidden;'>"
+
+            mailBody &= "<tr><td style='background-color:#263b5e;padding:28px 35px;'>"
+            mailBody &= "<h1 style='margin:0;color:#ffffff;font-size:22px;font-weight:600;'>Customer Login Details</h1>"
+            mailBody &= "<p style='margin:8px 0 0;color:#d5deeb;font-size:13px;'>Your account information and access details</p>"
+            mailBody &= "</td></tr>"
+
+            mailBody &= "<tr><td style='padding:35px;'>"
+
+            mailBody &= "<p style='margin:0 0 18px;font-size:15px;'>Dear <strong>" & HttpUtility.HtmlEncode(contactData("Name").ToString()) & "</strong>,</p>"
+
+            mailBody &= "<p style='margin:0 0 20px;line-height:1.7;font-size:14px;color:#475467;'>"
+            mailBody &= "This email provides a summary of your customer account login details for accessing our online ordering system."
+            mailBody &= "</p>"
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #e5eaf0;border-radius:6px;'>"
+
+            mailBody &= "<tr><td colspan='2' style='padding:14px 16px;background-color:#f5f7fa;border-bottom:1px solid #e5eaf0;'><strong style='color:#263b5e;font-size:14px;'>Account Information</strong></td></tr>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='width:35%;padding:12px 16px;color:#667085;font-size:13px;border-bottom:1px solid #e5eaf0;'>Customer</td>"
+            mailBody &= "<td style='padding:12px 16px;color:#344054;font-size:13px;border-bottom:1px solid #e5eaf0;'><strong>" & HttpUtility.HtmlEncode(customerName) & "</strong></td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:12px 16px;color:#667085;font-size:13px;'>Company</td>"
+            mailBody &= "<td style='padding:12px 16px;color:#344054;font-size:13px;'><strong>" & HttpUtility.HtmlEncode(companyName) & "</strong></td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "</table>"
+
+            mailBody &= "<h3 style='margin:28px 0 12px;color:#263b5e;font-size:15px;'>Login Credentials</h3>"
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='border-collapse:collapse;font-size:13px;'>"
+            mailBody &= "<tr style='background-color:#263b5e;color:#ffffff;text-align:center;'>"
+            mailBody &= "<th style='padding:11px 8px;border:1px solid #e5eaf0;'>No.</th>"
+            mailBody &= "<th style='padding:11px 8px;border:1px solid #e5eaf0;'>Username</th>"
+            mailBody &= "<th style='padding:11px 8px;border:1px solid #e5eaf0;'>Password</th>"
+            mailBody &= "<th style='padding:11px 8px;border:1px solid #e5eaf0;'>Status</th>"
+            mailBody &= "</tr>"
+
+            Dim no As Integer = 1
+
+            For i As Integer = 0 To loginData.Rows.Count - 1
+                mailBody &= "<tr>"
+                mailBody &= "<td style='padding:10px 8px;border:1px solid #e5eaf0;text-align:center;'>" & no & "</td>"
+                mailBody &= "<td style='padding:10px 8px;border:1px solid #e5eaf0;text-align:center;'>" & HttpUtility.HtmlEncode(loginData.Rows(i)("UserName").ToString()) & "</td>"
+                mailBody &= "<td style='padding:10px 8px;border:1px solid #e5eaf0;text-align:center;'>" & HttpUtility.HtmlEncode(Decrypt(loginData.Rows(i)("Password").ToString())) & "</td>"
+                mailBody &= "<td style='padding:10px 8px;border:1px solid #e5eaf0;text-align:center;'>" & HttpUtility.HtmlEncode(loginData.Rows(i)("Status").ToString()) & "</td>"
+                mailBody &= "</tr>"
+
+                no += 1
+            Next
+
+            mailBody &= "</table>"
+
+            mailBody &= attachmentInfo
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:28px;'>"
+            mailBody &= "<tr><td align='center' style='padding:20px;background-color:#f5f7fa;border-radius:6px;'>"
+            mailBody &= "<p style='margin:0 0 15px;color:#475467;font-size:13px;'>Access our online ordering system using the button below.</p>"
+            mailBody &= "<a href='https://ordersblindonline.com/' target='_blank' style='display:inline-block;padding:12px 28px;background-color:#263b5e;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;border-radius:5px;'>Access Online Ordering</a>"
+            mailBody &= "</td></tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:25px;'>"
+            mailBody &= "<tr><td style='padding:15px;background-color:#fff8e8;border-left:4px solid #e5a000;border-radius:4px;'>"
+            mailBody &= "<strong style='display:block;margin-bottom:6px;color:#8a5b00;font-size:13px;'>Security Notice</strong>"
+            mailBody &= "<p style='margin:0;color:#795b20;font-size:12px;line-height:1.6;'>Please keep your login credentials confidential and do not share your password with anyone. If you believe your account has been accessed without authorisation, please contact our team immediately.</p>"
+            mailBody &= "</td></tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "<p style='margin:28px 0 5px;color:#475467;font-size:13px;line-height:1.7;'>If you require any assistance, please do not hesitate to contact our team.</p>"
+
+            mailBody &= "<p style='margin:20px 0 0;color:#475467;font-size:13px;line-height:1.7;'>"
+            mailBody &= "Kind regards,<br/><br/><br/>"
+            mailBody &= "<strong style='color:#263b5e;'>" & HttpUtility.HtmlEncode(actionName) & "</strong><br/>"
+            mailBody &= HttpUtility.HtmlEncode(companyName)
+            mailBody &= "</p>"
+
+            mailBody &= "</td></tr>"
+
+            mailBody &= "<tr><td style='padding:18px 35px;background-color:#f5f7fa;border-top:1px solid #e5eaf0;text-align:center;'>"
+            mailBody &= "<p style='margin:0;color:#98a2b3;font-size:11px;line-height:1.6;'>"
+            mailBody &= "This is an automatically generated email. Please do not reply directly to this message."
+            mailBody &= "<br/>© " & DateTime.Now.Year.ToString() & " " & HttpUtility.HtmlEncode(companyName) & ". All rights reserved."
+            mailBody &= "</p>"
+            mailBody &= "</td></tr>"
+
+            mailBody &= "</table>"
+            mailBody &= "</td></tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "</body></html>"
+
+            Using myMail As New MailMessage()
+                myMail.Subject = mailSubject
+                myMail.From = New MailAddress(mailServer, mailAlias)
+                myMail.To.Add(loginEmail)
+
+                ' CC
+                For Each thisMail As String In mailCc.Split(";"c)
+                    If Not String.IsNullOrWhiteSpace(thisMail) Then
+                        myMail.CC.Add(thisMail.Trim())
+                    End If
+                Next
+
+                ' Operator Email
+                Dim operatorEmail As String = GetItemData("SELECT ISNULL(STRING_AGG(Logins.Email, ';'), '') FROM Customers OUTER APPLY STRING_SPLIT(Customers.Operator, ',') operatorArray LEFT JOIN Logins ON Logins.Id=TRY_CAST(operatorArray.value AS INT) WHERE Customers.Id='" & customerId & "';")
+
+                If Not String.IsNullOrWhiteSpace(operatorEmail) Then
+                    For Each email As String In operatorEmail.Split(";"c)
+                        email = email.Trim()
+
+                        If Not String.IsNullOrWhiteSpace(email) Then
+                            If Not myMail.CC.Cast(Of MailAddress)().Any(Function(x) x.Address.Equals(email, StringComparison.OrdinalIgnoreCase)) Then
+                                myMail.CC.Add(email)
+                            End If
+                        End If
+                    Next
+                End If
+
+                ' Action Email
+                If Not String.IsNullOrWhiteSpace(actionEmail) Then
+                    actionEmail = actionEmail.Trim()
+                    If Not myMail.CC.Cast(Of MailAddress)().Any(Function(x) x.Address.Equals(actionEmail, StringComparison.OrdinalIgnoreCase)) Then
+                        myMail.CC.Add(actionEmail)
+                    End If
+                End If
+
+                ' BCC
+                If Not String.IsNullOrEmpty(mailBcc) Then
+                    For Each thisMail As String In mailBcc.Split(";"c)
+                        If Not String.IsNullOrWhiteSpace(thisMail.Trim()) Then
+                            myMail.Bcc.Add(thisMail.Trim())
+                        End If
+                    Next
+                End If
+
+                ' Attachments
+                If attachments IsNot Nothing Then
+                    For Each thisAttachment As Attachment In attachments
+                        If thisAttachment IsNot Nothing Then
+                            myMail.Attachments.Add(thisAttachment)
+                        End If
+                    Next
+                End If
+
+                myMail.Body = mailBody
+                myMail.IsBodyHtml = True
+
+                Using smtpClient As New SmtpClient()
+                    smtpClient.Host = mailHost
+                    smtpClient.Port = mailPort
+                    smtpClient.EnableSsl = mailEnableSSL
+                    smtpClient.DeliveryMethod = SmtpDeliveryMethod.Network
+                    smtpClient.Timeout = 120000
+
+                    If mailNetworkCredentials Then
+                        smtpClient.UseDefaultCredentials = False
+                        smtpClient.Credentials = New NetworkCredential(mailAccount, mailPassword)
+                    Else
+                        smtpClient.UseDefaultCredentials = mailDefaultCredentials
+                    End If
+
+                    smtpClient.Send(myMail)
+                End Using
+            End Using
+        Catch ex As Exception
+            Throw
+        End Try
+    End Sub
+
     Public Sub PersonalLogin(loginId As String, loginEmail As String, actionBy As String)
         Try
             If String.IsNullOrEmpty(loginId) OrElse String.IsNullOrEmpty(loginEmail) OrElse String.IsNullOrEmpty(actionBy) Then Exit Sub
 
-            Dim dataLogin As DataRow = GetDataRow("SELECT Logins.Email, Logins.Password, Logins.CustomerId, Logins.UserName, Logins.FullName, Logins.CustomerId, Customers.CompanyId FROM Logins LEFT JOIN Customers ON Logins.CustomerId=Customers.Id WHERE Logins.Id='" & loginId & "'")
+            Dim dataLogin As DataRow = GetDataRow("SELECT Logins.Email, Logins.Password, Logins.CustomerId, Logins.UserName, Logins.FullName, Logins.CustomerId, Customers.CompanyId, Companys.Name AS CompanyName FROM Logins LEFT JOIN Customers ON Logins.CustomerId=Customers.Id LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE Logins.Id='" & loginId & "'")
 
-            Dim companyName As String = String.Empty
-            If dataLogin("CompanyId") = "2" Then companyName = "JPM Direct Pty Ltd"
-            If dataLogin("CompanyId") = "3" Then companyName = "PT Bumi Indah Global"
+            Dim companyName As String = dataLogin("CompanyName").ToString()
 
             Dim actionData As DataRow = GetDataRow("SELECT FullName, Email FROM Logins WHERE Id='" & actionBy & "'")
             If actionData Is Nothing Then Exit Sub
@@ -342,54 +897,89 @@ Public Class MailingClass
 
             Dim mailBody As String = String.Empty
 
-            mailBody = "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<i>- THIS IS AN AUTOMATED EMAIL. -</i>"
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "Dear <u>" & dataLogin("FullName") & "</u>,"
-            mailBody &= "</span>"
+            mailBody &= "<!DOCTYPE html>"
+            mailBody &= "<html>"
+            mailBody &= "<body style='margin:0; padding:0; background-color:#f4f6f9; font-family:Arial,Helvetica,sans-serif; color:#333333;'>"
 
-            mailBody &= "<br /><br />"
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#f4f6f9; padding:30px 15px;'>"
+            mailBody &= "<tr><td align='center'>"
 
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "This email serves as a reminder of your personal account login information."
-            mailBody &= "</span>"
+            mailBody &= "<table width='600' cellpadding='0' cellspacing='0' border='0' style='max-width:600px; width:100%; background-color:#ffffff; border:1px solid #e5e7eb; border-radius:8px;'>"
 
-            mailBody &= "<br /><br />"
-
-            mailBody &= "<table style='font-family: Cambria; font-size: 20px;'>"
             mailBody &= "<tr>"
-            mailBody &= "<td>User</td>"
-            mailBody &= "<td>:</td>"
-            mailBody &= "<td><b>" & dataLogin("UserName") & "</b></td>"
+            mailBody &= "<td style='padding:30px 35px; background-color:#263849; border-radius:8px 8px 0 0;'>"
+            mailBody &= "<div style='font-size:20px; font-weight:bold; color:#ffffff;'>" & companyName.ToUpper() & "</div>"
+            mailBody &= "<div style='font-size:12px; color:#cbd5e1; margin-top:6px;'>ACCOUNT INFORMATION</div>"
+            mailBody &= "</td>"
             mailBody &= "</tr>"
+
             mailBody &= "<tr>"
-            mailBody &= "<td>Password</td>"
-            mailBody &= "<td>:</td>"
-            mailBody &= "<td><b>" & Decrypt(dataLogin("Password")) & "</b></td>"
+            mailBody &= "<td style='padding:35px;'>"
+
+            mailBody &= "<div style='font-size:22px; font-weight:bold; color:#263849; margin-bottom:20px;'>Your Account Login Details</div>"
+
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 15px 0;'>Dear " & dataLogin("FullName").ToString() & ",</p>"
+
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 20px 0;'>Your personal account login details are provided below. You can use these credentials to access our online ordering system.</p>"
+
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#f8fafc; border:1px solid #e5e7eb;'>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:20px 22px;'>"
+
+            mailBody &= "<div style='font-size:12px; color:#6b7280; text-transform:uppercase; margin-bottom:6px;'>Username</div>"
+            mailBody &= "<div style='font-size:16px; font-weight:bold; color:#263849; margin-bottom:18px;'>" & dataLogin("UserName").ToString() & "</div>"
+
+            mailBody &= "<div style='font-size:12px; color:#6b7280; text-transform:uppercase; margin-bottom:6px;'>Password</div>"
+            mailBody &= "<div style='font-size:18px; font-weight:bold; color:#2563eb;'>" & Decrypt(dataLogin("Password").ToString()) & "</div>"
+
+            mailBody &= "</td>"
             mailBody &= "</tr>"
             mailBody &= "</table>"
 
-            mailBody &= "<br /><br />"
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:25px 0 15px 0;'>To access your account, please visit our online ordering system:</p>"
 
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "Please access your account using the following website:"
-            mailBody &= "<br />"
-            mailBody &= "https://ordersblindonline.com/"
-            mailBody &= "</span>"
+            mailBody &= "<table cellpadding='0' cellspacing='0' border='0' style='margin-bottom:20px;'>"
+            mailBody &= "<tr>"
+            mailBody &= "<td align='center' style='background-color:#2563eb; border-radius:5px;'>"
+            mailBody &= "<a href='https://ordersblindonline.com/' target='_blank' style='display:inline-block; padding:12px 25px; color:#ffffff; font-size:14px; font-weight:bold; text-decoration:none;'>Access Your Account</a>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+            mailBody &= "</table>"
 
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<br /><br />"
-            mailBody &= "Please ensure that your login credentials are kept confidential and stored securely."
-            mailBody &= "<br /><br />"
-            mailBody &= "If you encounter any issues accessing your account, please contact us for assistance."
-            mailBody &= "</span>"
-            mailBody &= "<br /><br /><br />"
+            mailBody &= "<p style='font-size:13px; line-height:1.7; color:#6b7280; margin:0 0 20px 0;'>Alternatively, you can copy and paste the following address into your browser:<br /><a href='https://ordersblindonline.com/' style='color:#2563eb; text-decoration:none;'>https://ordersblindonline.com/</a></p>"
 
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;'>Kind Regards,</span>"
-            mailBody &= "<br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;font-weight: bold;'>" & actionName & "</span>"
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px; font-weight: bold;'>" & companyName.ToUpper() & "</span>"
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#fff8e6; border-left:4px solid #eab308;'>"
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:15px 18px;'>"
+            mailBody &= "<div style='font-size:13px; font-weight:bold; color:#92400e; margin-bottom:5px;'>Security Notice</div>"
+            mailBody &= "<div style='font-size:13px; line-height:1.6; color:#78350f;'>Please keep your login credentials confidential and do not share them with anyone. If you experience any issues accessing your account, please contact us for assistance.</div>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:25px 0 5px 0;'>Kind regards,</p><br /><br />"
+            mailBody &= "<div style='font-size:15px; font-weight:bold; color:#263849;'>" & actionName & "</div>"
+            mailBody &= "<div style='font-size:13px; color:#6b7280; margin-top:3px;'>" & companyName & "</div>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:20px 35px; background-color:#f8fafc; border-top:1px solid #e5e7eb; border-radius:0 0 8px 8px;'>"
+            mailBody &= "<div style='font-size:11px; line-height:1.6; color:#9ca3af; text-align:center;'>"
+            mailBody &= "This is an automatically generated email. Please do not reply to this message.<br />"
+            mailBody &= "&copy; " & DateTime.Now.Year.ToString() & " " & companyName & ". All rights reserved."
+            mailBody &= "</div>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "</table>"
+            mailBody &= "</td></tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "</body>"
+            mailBody &= "</html>"
 
             Dim myMail As New MailMessage()
             myMail.Subject = mailSubject
@@ -448,408 +1038,11 @@ Public Class MailingClass
         End Try
     End Sub
 
-    Public Sub CustomerLogin(customerId As String, loginEmail As String, actionBy As String)
-        Try
-            If String.IsNullOrEmpty(customerId) OrElse String.IsNullOrEmpty(loginEmail) OrElse String.IsNullOrEmpty(actionBy) Then Exit Sub
-
-            Dim customerData As DataRow = GetDataRow("SELECT * FROM Customers WHERE Id='" & customerId & "'")
-            If customerData Is Nothing Then Exit Sub
-            Dim companyId As String = customerData("CompanyId").ToString()
-            Dim customerName As String = customerData("Name").ToString()
-
-            Dim companyName As String = String.Empty
-            If customerData("CompanyId") = "2" Then companyName = "JPM Direct Pty Ltd"
-            If customerData("CompanyId") = "3" Then companyName = "PT Bumi Indah Global"
-
-            Dim contactData As DataRow = GetDataRow("SELECT * FROM CustomerContacts WHERE CustomerId='" & customerId & "' AND [Primary]=1")
-            If contactData Is Nothing Then Exit Sub
-
-            Dim loginData As DataTable = GetDataTable("SELECT * FROM Logins WHERE CustomerId='" & customerId & "' AND Status IN ('Active', 'Inactive', 'Blocked') ORDER BY UserName ASC")
-            If loginData.Rows.Count = 0 Then Exit Sub
-
-            Dim actionData As DataRow = GetDataRow("SELECT FullName, Email FROM Logins WHERE Id='" & actionBy & "'")
-            If actionData Is Nothing Then Exit Sub
-            Dim actionName As String = actionData("FullName").ToString()
-            Dim actionEmail As String = actionData("Email").ToString()
-
-            Dim mailData As DataRow = GetDataRow("SELECT * FROM Mailings WHERE CompanyId='" & customerData("CompanyId").ToString() & "' AND Name='Customer Login' AND Status='Active'")
-            If mailData Is Nothing Then Exit Sub
-
-            Dim mailServer As String = mailData("Server").ToString()
-            Dim mailHost As String = mailData("Host").ToString()
-            Dim mailPort As Integer = mailData("Port")
-            Dim mailAccount As String = mailData("Account").ToString()
-            Dim mailPassword As String = mailData("Password").ToString()
-            Dim mailAlias As String = mailData("Alias").ToString()
-            Dim mailSubject As String = mailData("Subject").ToString()
-            Dim mailTo As String = mailData("To").ToString()
-            Dim mailCc As String = mailData("Cc").ToString()
-            Dim mailBcc As String = mailData("Bcc").ToString()
-            Dim mailNetworkCredentials As Boolean = mailData("NetworkCredentials")
-            Dim mailDefaultCredentials As Boolean = mailData("DefaultCredentials")
-            Dim mailEnableSSL As Boolean = mailData("EnableSSL")
-
-            Dim mailBody As String = String.Empty
-
-            mailBody = "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<i>- THIS IS AN AUTOMATED EMAIL. -</i>"
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "Dear <u>" & contactData("Name").ToString() & "</u>,"
-            mailBody &= "</span>"
-
-            mailBody &= "<br /><br />"
-
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "This email serves as a reminder of your all account login information."
-            mailBody &= "</span>"
-
-            mailBody &= "<br /><br />"
-
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<b>Account Information</b>"
-            mailBody &= "</span>"
-            mailBody &= "<br />"
-            mailBody &= "<table cellpadding='3' cellspacing='0' style='font-family:Cambria; font-size: 16px;'>"
-            mailBody &= "<tr><td valign='top'>Name</td><td valign='top'>:</td><td valign='top'>" & customerName & "</td></tr>"
-            mailBody &= "<tr><td valign='top'>Company</td><td valign='top'>:</td><td valign='top'>" & companyName & "</td></tr>"
-            mailBody &= "</table>"
-
-            mailBody &= "<br /><br />"
-
-            mailBody &= "<table style='border-collapse:collapse; width:60%; font-family:Cambria; font-size:16px;'>"
-            mailBody &= "<tr style='background-color:#00B0F0; color:black; font-weight:bold; text-align:center;'>"
-            mailBody &= "<th style='border:1px solid #000; padding:6px;'>No</th>"
-            mailBody &= "<th style='border:1px solid #000; padding:6px;'>User</th>"
-            mailBody &= "<th style='border:1px solid #000; padding:6px;'>Password</th>"
-            mailBody &= "<th style='border:1px solid #000; padding:6px;'>Status</th>"
-            mailBody &= "</tr>"
-
-            Dim no As Integer = 1
-            For i As Integer = 0 To loginData.Rows.Count - 1
-                mailBody &= "<tr>"
-                mailBody &= "<td style='border:1px solid #000; padding:6px; text-align:center;'>" & no & "</td>"
-                mailBody &= "<td style='border:1px solid #000; padding:6px; text-align:center;'>" & loginData.Rows(i)("UserName").ToString() & "</td>"
-                mailBody &= "<td style='border:1px solid #000; padding:6px; text-align:center;'>" & Decrypt(loginData.Rows(i)("Password").ToString()) & "</td>"
-                mailBody &= "<td style='border:1px solid #000; padding:6px; text-align:center;'>" & loginData.Rows(i)("Status").ToString() & "</td>"
-                mailBody &= "</tr>"
-                no += 1
-            Next
-            mailBody &= "</table>"
-
-            mailBody &= "<br /><br />"
-
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "Please access the account on the following website:"
-            mailBody &= "<br />"
-            mailBody &= "https://ordersblindonline.com/"
-            mailBody &= "</span>"
-
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<br /><br />"
-            mailBody &= "Please ensure that the login credentials are kept confidential and stored securely."
-            mailBody &= "<br /><br />"
-            mailBody &= "If you encounter any issues accessing the account, please contact us for assistance."
-            mailBody &= "</span>"
-            mailBody &= "<br /><br /><br />"
-
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;'>Kind Regards,</span>"
-            mailBody &= "<br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;font-weight: bold;'>" & actionName & "</span>"
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px; font-weight: bold;'>" & companyName.ToUpper() & "</span>"
-
-            Dim myMail As New MailMessage()
-            myMail.Subject = mailSubject
-            myMail.From = New MailAddress(mailServer, mailAlias)
-
-            myMail.To.Add(loginEmail)
-
-            For Each thisMail In mailCc.Split(";"c)
-                If Not String.IsNullOrWhiteSpace(thisMail) Then
-                    myMail.CC.Add(thisMail.Trim())
-                End If
-            Next
-
-            Dim operatorEmail As String = GetItemData("SELECT ISNULL(STRING_AGG(Logins.Email, ';'), '') FROM Customers OUTER APPLY STRING_SPLIT(Customers.Operator, ',') operatorArray LEFT JOIN Logins ON Logins.Id=TRY_CAST(operatorArray.value AS INT) WHERE Customers.Id='" & customerId & "';")
-            If Not String.IsNullOrWhiteSpace(operatorEmail) Then
-                For Each email As String In operatorEmail.Split(";"c)
-                    email = email.Trim()
-
-                    If Not String.IsNullOrWhiteSpace(email) Then
-                        If Not myMail.CC.Cast(Of MailAddress)().Any(Function(x) x.Address.Equals(email, StringComparison.OrdinalIgnoreCase)) Then
-
-                            myMail.CC.Add(email)
-                        End If
-                    End If
-                Next
-            End If
-
-            If Not String.IsNullOrWhiteSpace(actionEmail) Then
-                actionEmail = actionEmail.Trim()
-                If Not myMail.CC.Cast(Of MailAddress)().Any(Function(x) x.Address.Equals(actionEmail, StringComparison.OrdinalIgnoreCase)) Then
-
-                    myMail.CC.Add(actionEmail)
-                End If
-            End If
-
-            If Not String.IsNullOrEmpty(mailBcc) Then
-                For Each thisMail In mailBcc.Split(";"c)
-                    If Not String.IsNullOrEmpty(thisMail.Trim()) Then myMail.Bcc.Add(thisMail.Trim())
-                Next
-            End If
-
-            myMail.Body = mailBody
-            myMail.IsBodyHtml = True
-            Dim smtpClient As New SmtpClient()
-            smtpClient.Host = mailHost
-            smtpClient.Port = mailPort
-            smtpClient.EnableSsl = mailEnableSSL
-            smtpClient.DeliveryMethod = SmtpDeliveryMethod.Network
-            smtpClient.Timeout = 120000
-
-            If mailNetworkCredentials Then
-                smtpClient.UseDefaultCredentials = False
-                smtpClient.Credentials = New NetworkCredential(mailAccount, mailPassword)
-            Else
-                smtpClient.UseDefaultCredentials = mailDefaultCredentials
-            End If
-
-            smtpClient.Send(myMail)
-        Catch ex As Exception
-        End Try
-    End Sub
-
-    Public Sub CustomerWelcome(customerId As String, loginId As String, Optional attachments As List(Of Attachment) = Nothing)
-        Try
-            Dim settingClass As New SettingClass
-
-            If String.IsNullOrEmpty(customerId) OrElse String.IsNullOrEmpty(loginId) Then Exit Sub
-
-            Dim customerData As DataRow = GetDataRow("SELECT Customers.*, Companys.Name AS CompanyName FROM Customers LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE Customers.Id='" & customerId & "'")
-            If customerData Is Nothing Then Exit Sub
-
-            Dim companyId As String = customerData("CompanyId").ToString()
-            Dim customerName As String = customerData("Name").ToString()
-            Dim companyName As String = customerData("CompanyName").ToString()
-            If companyId = "3" Then companyName = "PT Bumi Indah Global"
-
-            Dim customerOperator As String = customerData("Operator").ToString()
-
-            Dim contactData As DataRow = GetDataRow("SELECT * FROM CustomerContacts WHERE CustomerId='" & customerId & "' AND [Primary]=1")
-            If contactData Is Nothing Then Exit Sub
-
-            Dim contactName As String = contactData("Name").ToString()
-            Dim contactEmail As String = contactData("Email").ToString()
-
-            Dim loginData As DataTable = GetDataTable("SELECT * FROM Logins WHERE CustomerId='" & customerId & "' AND Status IN ('Active', 'Inactive', 'Blocked') ORDER BY UserName ASC")
-            If loginData.Rows.Count = 0 Then Exit Sub
-
-            Dim actionData As DataRow = GetDataRow("SELECT Logins.*, LoginRoles.Name AS RoleName FROM Logins LEFT JOIN LoginRoles ON Logins.RoleId=LoginRoles.Id WHERE Logins.Id='" & loginId & "'")
-            If actionData Is Nothing Then Exit Sub
-
-            Dim actionName As String = actionData("FullName").ToString()
-            Dim actionEmail As String = actionData("Email").ToString()
-
-            Dim mailData As DataRow = GetDataRow("SELECT * FROM Mailings WHERE CompanyId='" & companyId & "' AND Name='Customer Welcome' AND Status='Active'")
-            If mailData Is Nothing Then Exit Sub
-
-            Dim mailServer As String = mailData("Server").ToString()
-            Dim mailHost As String = mailData("Host").ToString()
-            Dim mailPort As Integer = mailData("Port")
-            Dim mailAccount As String = mailData("Account").ToString()
-            Dim mailPassword As String = mailData("Password").ToString()
-            Dim mailAlias As String = mailData("Alias").ToString()
-            Dim mailSubject As String = mailData("Subject").ToString()
-
-            Dim mailTo As String = mailData("To").ToString()
-            Dim mailCc As String = mailData("Cc").ToString()
-            Dim mailBcc As String = mailData("Bcc").ToString()
-
-            Dim mailNetworkCredentials As Boolean = mailData("NetworkCredentials")
-            Dim mailDefaultCredentials As Boolean = mailData("DefaultCredentials")
-            Dim mailEnableSSL As Boolean = mailData("EnableSSL")
-
-            Dim mailBody As String = String.Empty
-
-            mailBody = "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<i>- THIS IS AN AUTOMATED EMAIL. KINDLY DO NOT REPLY WITHOUT COPYING OUR TEAM. -</i>"
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "Hi <b>" & contactName & "</b>,"
-            mailBody &= "<br /><br />"
-            mailBody &= "Welcome and thank you for choosing us! 🎉"
-            mailBody &= "<br />"
-            mailBody &= "We’re excited to have you as our new customer."
-            mailBody &= "<br /><br />"
-            mailBody &= "Below are your details and login access to our system:"
-            mailBody &= "<br /><br />"
-            mailBody &= "</span>"
-
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<b>Customer Information</b>"
-            mailBody &= "</span>"
-            mailBody &= "<br />"
-            mailBody &= "<table cellpadding='3' cellspacing='0' style='font-family:Cambria; font-size: 16px;'>"
-            mailBody &= "<tr><td valign='top'>Name</td><td valign='top'>:</td><td valign='top'>" & customerName & "</td></tr>"
-            mailBody &= "<tr><td valign='top'>Company</td><td valign='top'>:</td><td valign='top'>" & companyName & "</td></tr>"
-            mailBody &= "</table>"
-            mailBody &= "<br />"
-
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<b>Login Details</b>"
-            mailBody &= "</span>"
-            mailBody &= "<table style='border-collapse:collapse; width:60%; font-family:Cambria; font-size:16px;'>"
-            mailBody &= "<tr style='background-color:#00B0F0; color:black; font-weight:bold; text-align:center;'>"
-            mailBody &= "<th style='border:1px solid #000; padding:6px;'>No</th>"
-            mailBody &= "<th style='border:1px solid #000; padding:6px;'>User</th>"
-            mailBody &= "<th style='border:1px solid #000; padding:6px;'>Password</th>"
-            mailBody &= "</tr>"
-
-            Dim no As Integer = 1
-            For i As Integer = 0 To loginData.Rows.Count - 1
-                mailBody &= "<tr>"
-                mailBody &= "<td style='border:1px solid #000; padding:6px; text-align:center;'>" & no & "</td>"
-                mailBody &= "<td style='border:1px solid #000; padding:6px;'>" & loginData.Rows(i)("UserName").ToString() & "</td>"
-                mailBody &= "<td style='border:1px solid #000; padding:6px;'>" & settingClass.Decrypt(loginData.Rows(i)("Password").ToString()) & "</td>"
-                mailBody &= "</tr>"
-                no += 1
-            Next
-
-            mailBody &= "</table>"
-            mailBody &= "<br />"
-
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "Please access your account using the following website:"
-            mailBody &= "<br />"
-            mailBody &= "https://ordersblindonline.com/"
-            mailBody &= "</span>"
-
-            mailBody &= "<span style='font-family: Cambria; font-size: 16px;'>"
-
-            If companyId = "2" Then
-                mailBody &= "<br /><br />"
-                mailBody &= "For security reasons, you will be required to change your password after your first login."
-                mailBody &= "<br /><br />"
-
-                mailBody &= "<b>Who to Contact (Based on Your Needs):</b>"
-                mailBody &= "<br /><br />"
-
-                mailBody &= "<b>Sales / Orders:</b>"
-                mailBody &= "<ul>"
-                mailBody &= "<li>Matt McCamey - matt@jpmdirect.com.au</li>"
-
-                Dim operatorData As DataTable = GetDataTable("SELECT * FROM Logins WHERE Id IN (SELECT CAST(value AS INT) FROM STRING_SPLIT('" & customerOperator & "', ','))")
-
-                If operatorData.Rows.Count > 0 Then
-                    For i As Integer = 0 To operatorData.Rows.Count - 1
-                        Dim operatorName As String = operatorData.Rows(i)("FullName").ToString()
-                        Dim operatorEmail As String = operatorData.Rows(i)("Email").ToString()
-                        mailBody &= "<li>" & operatorName & " - " & operatorEmail & "</li>"
-                    Next
-                End If
-
-                mailBody &= "</ul>"
-                mailBody &= "<br />"
-
-                mailBody &= "<b>Customer Service / Order Status & Production Enquiries:</b>"
-                mailBody &= "<ul><li>Indra - order@jpmdirect.com.au</li></ul>"
-                mailBody &= "<br />"
-
-                mailBody &= "<b>Finance / Billing:</b>"
-                mailBody &= "<ul>"
-                mailBody &= "<li>Bella - invoice@jpmdirect.com.au</li>"
-                mailBody &= "<li>Fariz - fariz@jpmdirect.com.au</li>"
-                mailBody &= "<li>Rosye - accounts@jpmdirect.com.au</li>"
-                mailBody &= "</ul>"
-                mailBody &= "<br />"
-            End If
-
-            mailBody &= "Order Process & Important Notes:"
-            mailBody &= "<br /><br />"
-            mailBody &= "<ul>"
-            mailBody &= "<li>We will check and confirm each order within <b>24 hours</b>.</li>"
-            mailBody &= "<li>If there are any questions regarding order details, we will contact you. Otherwise, the order will be put into production and shipped on the earliest available container.</li>"
-            mailBody &= "<li>Once you have received and confirmed the order confirmation, the order <b>cannot be cancelled</b>.</li>"
-            mailBody &= "<li>When placing future orders, our factory will make all deductions. You only need to provide <b>pin-to-pin</b> or <b>bracket-to-bracket</b> measurements.</li>"
-            mailBody &= "<li>If you have any questions about this procedure, please do not hesitate to ask.</li>"
-            mailBody &= "</ul>"
-            mailBody &= "<br />"
-
-            If attachments IsNot Nothing AndAlso attachments.Count > 0 Then
-                mailBody &= "We have also attached the relevant documents for your reference."
-                mailBody &= "<br /><br /><br />"
-            End If
-
-            mailBody &= "We look forward to a long and prosperous relationship."
-            mailBody &= "</span>"
-
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;'>Kind Regards,</span>"
-            mailBody &= "<br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;font-weight: bold;'>" & actionName & "</span>"
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px; font-weight: bold;'>" & companyName.ToUpper() & "</span>"
-
-            Using myMail As New MailMessage()
-                myMail.Subject = mailSubject
-                myMail.From = New MailAddress(mailServer, mailAlias)
-                myMail.To.Add(contactEmail)
-
-                For Each thisMail In mailCc.Split(";"c)
-                    If Not String.IsNullOrEmpty(thisMail.Trim()) Then myMail.CC.Add(thisMail.Trim())
-                Next
-
-                If companyId = "2" Then
-                    Dim operatorEmail As String = GetItemData("SELECT ISNULL(STRING_AGG(Logins.Email, ';'), '') FROM Customers OUTER APPLY STRING_SPLIT(Customers.Operator, ',') operatorArray LEFT JOIN Logins ON Logins.Id=TRY_CAST(operatorArray.value AS INT) WHERE Customers.Id='" & customerId & "';")
-
-                    If Not String.IsNullOrEmpty(operatorEmail) Then
-                        For Each email As String In operatorEmail.Split(";"c)
-                            If Not String.IsNullOrWhiteSpace(email) Then myMail.CC.Add(email.Trim())
-                        Next
-                    End If
-                End If
-
-                If Not String.IsNullOrEmpty(mailBcc) Then
-                    For Each thisMail In mailBcc.Split(";"c)
-                        If Not String.IsNullOrEmpty(thisMail.Trim()) Then myMail.Bcc.Add(thisMail.Trim())
-                    Next
-                End If
-
-                ' Attach uploaded files directly without saving to server.
-                If attachments IsNot Nothing Then
-                    For Each attachment As Attachment In attachments
-                        myMail.Attachments.Add(attachment)
-                    Next
-                End If
-
-                myMail.Body = mailBody
-                myMail.IsBodyHtml = True
-
-                Using smtpClient As New SmtpClient()
-                    smtpClient.Host = mailHost
-                    smtpClient.Port = mailPort
-                    smtpClient.EnableSsl = mailEnableSSL
-                    smtpClient.DeliveryMethod = SmtpDeliveryMethod.Network
-                    smtpClient.Timeout = 120000
-
-                    If mailNetworkCredentials Then
-                        smtpClient.UseDefaultCredentials = False
-                        smtpClient.Credentials = New NetworkCredential(mailAccount, mailPassword)
-                    Else
-                        smtpClient.UseDefaultCredentials = mailDefaultCredentials
-                    End If
-
-                    smtpClient.Send(myMail)
-                End Using
-            End Using
-        Catch ex As Exception
-        End Try
-    End Sub
-
     Public Sub NewOrder(headerId As String)
         Try
             If String.IsNullOrEmpty(headerId) Then Exit Sub
 
-            Dim orderData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            Dim orderData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Companys.Name AS CompanyName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE OrderHeaders.Id='" & headerId & "'")
             If orderData Is Nothing Then Exit Sub
 
             Dim previewClass As New PreviewClass
@@ -868,8 +1061,7 @@ Public Class MailingClass
 
             Dim customerName As String = orderData("CustomerName").ToString()
             Dim companyId As String = orderData("CompanyId").ToString()
-            Dim companyName As String = GetItemData("SELECT Name FROM Companys WHERE Id='" & companyId & "'")
-            If companyId = "3" OrElse companyId = "4" Then companyName = "PT Bumi Indah Global"
+            Dim companyName As String = orderData("CompanyName").ToString()
 
             Dim mailData As DataRow = GetDataRow("SELECT * FROM Mailings WHERE CompanyId='" & companyId & "' AND Name='New Order' AND Status='Active'")
             If mailData Is Nothing Then Exit Sub
@@ -877,16 +1069,13 @@ Public Class MailingClass
             Dim mailServer As String = mailData("Server").ToString()
             Dim mailHost As String = mailData("Host").ToString()
             Dim mailPort As Integer = mailData("Port")
-
             Dim mailAccount As String = mailData("Account").ToString()
             Dim mailPassword As String = mailData("Password").ToString()
             Dim mailAlias As String = mailData("Alias").ToString()
             Dim mailSubject As String = mailData("Subject").ToString()
-
             Dim mailTo As String = mailData("To").ToString()
             Dim mailCc As String = mailData("Cc").ToString()
             Dim mailBcc As String = mailData("Bcc").ToString()
-
             Dim mailNetworkCredentials As Boolean = mailData("NetworkCredentials")
             Dim mailDefaultCredentials As Boolean = mailData("DefaultCredentials")
             Dim mailEnableSSL As Boolean = mailData("EnableSSL")
@@ -982,7 +1171,7 @@ Public Class MailingClass
             Dim previewClass As New PreviewClass
             Dim pdfBytes As Byte() = previewClass.BindContent(headerId)
 
-            Dim orderData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.Operator AS Operator FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            Dim orderData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.Operator AS Operator, Companys.Name AS CompanyName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE OrderHeaders.Id='" & headerId & "'")
             If orderData Is Nothing Then Exit Sub
 
             Dim customerId As String = orderData("CustomerId").ToString()
@@ -998,7 +1187,7 @@ Public Class MailingClass
             Dim customerName As String = orderData("CustomerName").ToString()
 
             Dim companyId As String = orderData("CompanyId").ToString()
-            Dim companyName As String = GetItemData("SELECT Name FROM Companys WHERE Id='" & companyId & "'")
+            Dim companyName As String = orderData("CompanyName").ToString()
 
             Dim mailData As DataRow = GetDataRow("SELECT * FROM Mailings WHERE CompanyId='" & companyId & "' AND Name='New Order | Proforma' AND Status='Active'")
             If mailData Is Nothing Then Exit Sub
@@ -1006,16 +1195,13 @@ Public Class MailingClass
             Dim mailServer As String = mailData("Server").ToString()
             Dim mailHost As String = mailData("Host").ToString()
             Dim mailPort As Integer = mailData("Port")
-
             Dim mailAccount As String = mailData("Account").ToString()
             Dim mailPassword As String = mailData("Password").ToString()
             Dim mailAlias As String = mailData("Alias").ToString()
             Dim mailSubject As String = mailData("Subject").ToString()
-
             Dim mailTo As String = mailData("To").ToString()
             Dim mailCc As String = mailData("Cc").ToString()
             Dim mailBcc As String = mailData("Bcc").ToString()
-
             Dim mailNetworkCredentials As Boolean = mailData("NetworkCredentials")
             Dim mailDefaultCredentials As Boolean = mailData("DefaultCredentials")
             Dim mailEnableSSL As Boolean = mailData("EnableSSL")
@@ -1124,7 +1310,7 @@ Public Class MailingClass
             Dim previewClass As New PreviewClass
             Dim pdfBytes As Byte() = previewClass.BindContent(headerId)
 
-            Dim orderData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            Dim orderData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Companys.Name AS CompanyName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE OrderHeaders.Id='" & headerId & "'")
             If orderData Is Nothing Then Exit Sub
 
             Dim customerId As String = orderData("CustomerId").ToString()
@@ -1136,8 +1322,7 @@ Public Class MailingClass
 
             Dim customerName As String = orderData("CustomerName").ToString()
             Dim companyId As String = orderData("CompanyId").ToString()
-            Dim companyName As String = GetItemData("SELECT Name FROM Companys WHERE Id='" & companyId & "'")
-            If companyId = "3" Then companyName = "PT Bumi Indah Global"
+            Dim companyName As String = orderData("CompanyName").ToString()
 
             Dim mailData As DataRow = GetDataRow("SELECT * FROM Mailings WHERE CompanyId='" & companyId & "' AND Name='Printing Fabric' AND Status='Active'")
             If mailData Is Nothing Then Exit Sub
@@ -1145,16 +1330,13 @@ Public Class MailingClass
             Dim mailServer As String = mailData("Server").ToString()
             Dim mailHost As String = mailData("Host").ToString()
             Dim mailPort As Integer = mailData("Port")
-
             Dim mailAccount As String = mailData("Account").ToString()
             Dim mailPassword As String = mailData("Password").ToString()
             Dim mailAlias As String = mailData("Alias").ToString()
             Dim mailSubject As String = mailData("Subject").ToString()
-
             Dim mailTo As String = mailData("To").ToString()
             Dim mailCc As String = mailData("Cc").ToString()
             Dim mailBcc As String = mailData("Bcc").ToString()
-
             Dim mailNetworkCredentials As Boolean = mailData("NetworkCredentials")
             Dim mailDefaultCredentials As Boolean = mailData("DefaultCredentials")
             Dim mailEnableSSL As Boolean = mailData("EnableSSL")

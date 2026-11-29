@@ -289,9 +289,11 @@ Partial Class Setting_Customer_Detail
 
     Protected Sub btnSendLogin_Click(sender As Object, e As EventArgs)
         MessageError_SendLogin(False, String.Empty)
+
         Dim thisScript As String = "window.onload = function() { showSendLogin(); };"
+
         Try
-            Dim thisEmail As String = txtSendLoginEmail.Text
+            Dim thisEmail As String = txtSendLoginEmail.Text.Trim()
 
             If String.IsNullOrEmpty(thisEmail) Then
                 MessageError_SendLogin(True, "EMAIL ADDRESS IS REQUIRED !")
@@ -300,12 +302,14 @@ Partial Class Setting_Customer_Detail
             End If
 
             Dim isValidEmail As Boolean = False
+
             Try
                 Dim addr As New Net.Mail.MailAddress(thisEmail)
                 isValidEmail = (addr.Address = thisEmail)
             Catch
                 isValidEmail = False
             End Try
+
             If Not isValidEmail Then
                 MessageError_SendLogin(True, "PLEASE ENTER A VALID EMAIL ADDRESS !")
                 ClientScript.RegisterStartupScript(Me.GetType(), "showSendLogin", thisScript, True)
@@ -318,8 +322,19 @@ Partial Class Setting_Customer_Detail
                 Exit Sub
             End If
 
+            Dim attachments As New List(Of Attachment)
+            If fuSendLogin.HasFiles Then
+                For Each uploadedFile As HttpPostedFile In fuSendLogin.PostedFiles
+                    If uploadedFile.ContentLength > 0 Then
+                        Dim fileName As String = IO.Path.GetFileName(uploadedFile.FileName)
+
+                        attachments.Add(New Attachment(uploadedFile.InputStream, fileName))
+                    End If
+                Next
+            End If
+
             Dim mailingClass As New MailingClass
-            mailingClass.CustomerLogin(lblId.Text, thisEmail, Session("LoginId"))
+            mailingClass.CustomerLogin(lblId.Text, thisEmail, Session("LoginId").ToString(), attachments)
 
             dataLog = {"Customers", lblId.Text, Session("LoginId").ToString(), "Send Login"}
             settingClass.Logs(dataLog)

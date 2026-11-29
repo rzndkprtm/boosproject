@@ -884,6 +884,11 @@
                             <asp:TextBox runat="server" ID="txtSendLoginEmail" CssClass="form-control" placeholder="Email Address ..." autocomplete="off"></asp:TextBox>
                         </div>
                     </div>
+                    <div class="col-12 form-group">
+                        <label class="form-label">Attachments <small class="text-muted">(Optional)</small></label>
+                        <asp:FileUpload runat="server" ID="fuSendLogin" CssClass="form-control" AllowMultiple="true" />
+                        <small class="text-muted">You can attach multiple files.</small>
+                    </div>
                     <div class="row" runat="server" id="divErrorSendLogin">
                         <div class="col-12">
                             <div class="alert alert-danger">
@@ -912,17 +917,6 @@
                         <table class="table table-vcenter card-table" id="tblLogs">
                             <tbody></tbody>
                         </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade text-center" id="modalWaiting" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-body text-center py-4">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Loading...</span>
                     </div>
                 </div>
             </div>
@@ -1396,6 +1390,17 @@
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
                     <asp:Button runat="server" ID="btnDeleteService" CssClass="btn btn-danger" Text="Confirm" OnClick="btnDeleteService_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade text-center" id="modalWaiting" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
                 </div>
             </div>
         </div>
