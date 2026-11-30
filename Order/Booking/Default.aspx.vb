@@ -22,7 +22,8 @@ Partial Class Order_Booking_Default
     End Sub
 
     Protected Sub btnAdd_Click(sender As Object, e As EventArgs)
-
+        Session("SearchBooking") = txtSearch.Text
+        Response.Redirect("~/order/booking/add", False)
     End Sub
 
     Protected Sub btnSearch_Click(sender As Object, e As EventArgs)
