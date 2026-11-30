@@ -27,6 +27,9 @@ Partial Class Order_Costing_Edit
         If Not String.IsNullOrEmpty(Request.QueryString("itemid")) Then
             itemId = Request.QueryString("itemid").ToString()
         End If
+        If Not String.IsNullOrEmpty(Request.QueryString("returnpage")) Then
+            lblReturnPage.Text = Request.QueryString("returnpage").ToString()
+        End If
         If Not IsPostBack Then
             MessageError(False, String.Empty)
             BindData(lblId.Text, itemId)
@@ -39,7 +42,11 @@ Partial Class Order_Costing_Edit
     End Sub
 
     Protected Sub btnFinish_Click(sender As Object, e As EventArgs)
-        Response.Redirect(String.Format("~/order/detail?orderid={0}", lblId.Text), False)
+        url = "~/order/costing/"
+        If lblReturnPage.Text = "detail" Then
+            url = String.Format("~/order/detail?orderid={0}", lblId.Text)
+        End If
+        Response.Redirect(url, False)
     End Sub
 
     Protected Sub btnAddSurcharge_Click(sender As Object, e As EventArgs)
@@ -61,8 +68,11 @@ Partial Class Order_Costing_Edit
             orderClass.CalculateSurcharge_ById(surchargeArray)
             orderClass.FinalCostItem(lblId.Text, ddlItemId.SelectedValue)
 
-            Response.Redirect(String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue), False)
-            Exit Sub
+            url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue)
+            If lblReturnPage.Text = "detail" Then
+                url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblId.Text, ddlItemId.SelectedValue)
+            End If
+            Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -163,7 +173,11 @@ Partial Class Order_Costing_Edit
 
             orderClass.FinalCostItem(lblId.Text, ddlItemId.SelectedValue)
 
-            Response.Redirect(String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue), False)
+            url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue)
+            If lblReturnPage.Text = "detail" Then
+                url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblId.Text, ddlItemId.SelectedValue)
+            End If
+            Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -182,7 +196,11 @@ Partial Class Order_Costing_Edit
             dataLog = {"OrderDetails", ddlItemId.SelectedValue, Session("LoginId"), "Update Price | Add Note"}
             orderClass.Logs(dataLog)
 
-            Response.Redirect(String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue), False)
+            url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue)
+            If lblReturnPage.Text = "detail" Then
+                url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblId.Text, ddlItemId.SelectedValue)
+            End If
+            Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -198,7 +216,11 @@ Partial Class Order_Costing_Edit
             orderClass.CalculatePrice(lblId.Text, ddlItemId.SelectedValue)
             orderClass.FinalCostItem(lblId.Text, ddlItemId.SelectedValue)
 
-            Response.Redirect(String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue), False)
+            url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue)
+            If lblReturnPage.Text = "detail" Then
+                url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblId.Text, ddlItemId.SelectedValue)
+            End If
+            Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -280,7 +302,11 @@ Partial Class Order_Costing_Edit
                 End Using
             End Using
 
-            Response.Redirect(String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue), False)
+            url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue)
+            If lblReturnPage.Text = "detail" Then
+                url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblId.Text, ddlItemId.SelectedValue)
+            End If
+            Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -398,7 +424,11 @@ Partial Class Order_Costing_Edit
 
                 orderClass.FinalCostItem(lblId.Text, ddlItemId.SelectedValue)
             End If
-            Response.Redirect(String.Format("~/order/costingedit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue), False)
+            url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue)
+            If lblReturnPage.Text = "detail" Then
+                url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblId.Text, ddlItemId.SelectedValue)
+            End If
+            Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -424,7 +454,11 @@ Partial Class Order_Costing_Edit
             dataLog = {"OrderDetails", ddlItemId.SelectedValue, Session("LoginId"), "Update Price"}
             orderClass.Logs(dataLog)
 
-            Response.Redirect(String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue), False)
+            url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblId.Text, ddlItemId.SelectedValue)
+            If lblReturnPage.Text = "detail" Then
+                url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblId.Text, ddlItemId.SelectedValue)
+            End If
+            Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -436,8 +470,17 @@ Partial Class Order_Costing_Edit
     Protected Sub BindData(headerId As String, itemId As String)
         Try
             Dim thisQuery As String = "SELECT OrderHeaders.OrderId, Customers.CompanyId, Customers.PriceGroupId, Customers.ShutterPriceGroupId, Customers.DoorPriceGroupId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "' AND OrderHeaders.Active=1"
+            If Session("RoleName") = "IT" Then
+                thisQuery = "SELECT OrderHeaders.OrderId, Customers.CompanyId, Customers.PriceGroupId, Customers.ShutterPriceGroupId, Customers.DoorPriceGroupId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "' AND OrderHeaders.Payment=0 AND OrderHeaders.Status<>'Canceled' AND OrderHeaders.Active=1"
+            End If
+            If Session("RoleName") = "Factory Office" AndAlso (Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member") Then
+                thisQuery = "SELECT OrderHeaders.OrderId, Customers.CompanyId, Customers.PriceGroupId, Customers.ShutterPriceGroupId, Customers.DoorPriceGroupId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "' AND OrderHeaders.Payment=0 AND OrderHeaders.Status<>'Canceled' AND OrderHeaders.Active=1"
+            End If
+            If Session("RoleName") = "Account" Then
+                thisQuery = "SELECT OrderHeaders.OrderId, Customers.CompanyId, Customers.PriceGroupId, Customers.ShutterPriceGroupId, Customers.DoorPriceGroupId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "' AND OrderHeaders.Payment=0 AND OrderHeaders.Status<>'Canceled' AND OrderHeaders.Active=1 AND Customers.CompanyId='" & Session("CompanyId").ToString() & "'"
+            End If
             If Session("RoleName") = "Sales" OrElse Session("RoleName") = "Account" Then
-                thisQuery = "SELECT OrderHeaders.OrderId, Customers.CompanyId, Customers.PriceGroupId, Customers.ShutterPriceGroupId, Customers.DoorPriceGroupId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "' AND OrderHeaders.Active=1 AND Customers.CompanyId='" & Session("CompanyId").ToString() & "'"
+                thisQuery = "SELECT OrderHeaders.OrderId, Customers.CompanyId, Customers.PriceGroupId, Customers.ShutterPriceGroupId, Customers.DoorPriceGroupId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "' AND OrderHeaders.Active=1 AND Customers.CompanyId='" & Session("CompanyId").ToString() & "' AND (OrderHeaders.Status='Unsubmitted' OR OrderHeaders.Status='Quoted' OR OrderHeaders.Status='Waiting Proforma')"
             End If
             Dim orderData As DataRow = orderClass.GetDataRow(thisQuery)
             If orderData Is Nothing Then
@@ -448,11 +491,11 @@ Partial Class Order_Costing_Edit
             hTitle.InnerText = "Order # : " & orderData("OrderId").ToString()
             lblCompanyId.Text = orderData("CompanyId").ToString()
 
-            ddlItemId.DataSource = orderClass.GetDataTable("SELECT OrderDetails.Id, OrderDetails.Room FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Designs ON Products.DesignId=Designs.Id WHERE OrderDetails.HeaderId='" & headerId & "' AND OrderDetails.Active=1 AND Designs.Type IN ('Blinds', 'Shutters', 'Doors', 'Samples', 'Parts') ORDER BY OrderDetails.Id ASC")
-            ddlItemId.DataTextField = "Room"
+            thisQuery = "SELECT OrderDetails.Id, 'Item ' + CAST(ROW_NUMBER() OVER (ORDER BY CASE WHEN Designs.Type = 'Services' THEN 2 ELSE 1 END, OrderDetails.Id ASC) AS VARCHAR(10)) + ' - ' + ISNULL(Products.Name, '') AS ItemDescription FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Designs ON Products.DesignId=Designs.Id WHERE OrderDetails.HeaderId='" & headerId & "' AND OrderDetails.Active=1 ORDER BY CASE WHEN Designs.Type = 'Services' THEN 2 ELSE 1 END, OrderDetails.Id ASC"
+            ddlItemId.DataSource = orderClass.GetDataTable(thisQuery)
+            ddlItemId.DataTextField = "ItemDescription"
             ddlItemId.DataValueField = "Id"
             ddlItemId.DataBind()
-
 
             If Not String.IsNullOrEmpty(itemId) Then
                 ddlItemId.SelectedValue = itemId

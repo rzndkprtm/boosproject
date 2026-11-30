@@ -275,6 +275,7 @@
         <asp:Label runat="server" ID="lblCompanyId"></asp:Label> 
         <asp:Label runat="server" ID="lblDesignId"></asp:Label>  
         <asp:Label runat="server" ID="lblPriceGroupId"></asp:Label>  
+        <asp:Label runat="server" ID="lblReturnPage"></asp:Label>  
     </div>
     <script type="text/javascript">
         function initCostingChangeDetection() {

@@ -50,6 +50,7 @@
                 <button class="btn btn-info dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Mailing</button>
                 <ul class="dropdown-menu">
                     <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendLogin">Send Login</a></li>
+                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendFile">Send File</a></li>
                 </ul>
                 <a href="javascript:void(0);" class="btn btn-secondary" onclick="showLog('Customers', '<%= lblId.Text %>')">Log</a>
             </div>
@@ -904,6 +905,33 @@
             </div>
         </div>
     </div>
+    <div class="modal modal-blur fade" id="modalSendFile" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Send File</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12 form-group">
+                            <label class="form-label">Email Address</label>
+                            <asp:TextBox runat="server" ID="txtSendFileEmail" CssClass="form-control" placeholder="Email Address ..." autocomplete="off"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="col-12 form-group">
+                        <label class="form-label">Attachments</label>
+                        <asp:FileUpload runat="server" ID="fuSendFile" CssClass="form-control" AllowMultiple="true" />
+                        <small class="text-muted">You can attach multiple files.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnSendFile" Text="Submit" CssClass="btn btn-info" OnClick="btnSendFile_Click" OnClientClick="return showWaiting();" />
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal modal-blur fade" id="modalLog" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
@@ -1665,7 +1693,7 @@
         [
             "modalDelete", "modalWelcome", "modalRecalculate",
             "modalOnStop", "modalCashSale", "modalNewsletter",
-            "modalSendLogin",
+            "modalSendLogin", "modalSendFile",
             "modalWaiting", , "modalLog",
             "modalDeleteContact", "modalPrimaryContact",
             "modalCopyAddress", "modalDeleteAddress", "modalPrimaryAddress",

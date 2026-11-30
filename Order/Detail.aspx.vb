@@ -1687,21 +1687,18 @@ Partial Class Order_Detail
                         itemAction = "edit"
                         If lblOrderStatus.Text = "Canceled" OrElse lblOrderStatus.Text = "Shipped Out" OrElse lblOrderStatus.Text = "Completed" Then itemAction = "view"
                     End If
-
                     If Session("RoleName") = "Factory Office" Then
                         itemAction = "edit"
                         If lblOrderStatus.Text = "Canceled" OrElse lblOrderStatus.Text = "Completed" OrElse lblOrderStatus.Text = "Shipped Out" Then
                             itemAction = "view"
                         End If
                     End If
-
                     If Session("RoleName") = "Sales" Then
                         itemAction = "view"
                         If lblOrderStatus.Text = "Unsubmitted" OrElse lblOrderStatus.Text = "Quoted" OrElse lblOrderStatus.Text = "Waiting Proforma" Then
                             itemAction = "edit"
                         End If
                     End If
-
                     If Session("RoleName") = "Account" Then
                         itemAction = "view"
                         If lblOrderStatus.Text = "Unsubmitted" OrElse lblOrderStatus.Text = "Quoted" OrElse lblOrderStatus.Text = "Waiting Proforma" OrElse lblOrderStatus.Text = "Proforma Sent" OrElse lblOrderStatus.Text = "Payment Received" Then
@@ -1709,23 +1706,19 @@ Partial Class Order_Detail
                         End If
                         If designId = "16" Then itemAction = "edit"
                     End If
-
                     If Session("RoleName") = "Data Entry" Then
                         itemAction = "view"
                         If lblOrderStatus.Text = "Unsubmitted" OrElse lblOrderStatus.Text = "Quoted" OrElse lblOrderStatus.Text = "Waiting Proforma" OrElse lblOrderStatus.Text = "Proforma Sent" OrElse lblOrderStatus.Text = "Payment Received" Then
                             itemAction = "edit"
                         End If
                     End If
-
                     If Session("RoleName") = "Installer" Then
                         itemAction = "view"
                         If lblOrderStatus.Text = "Quoted" Then itemAction = "edit"
                     End If
-
                     If Session("RoleName") = "Export" Then
                         itemAction = "view"
                     End If
-
                     If Session("RoleName") = "Customer" Then
                         itemAction = "view"
                         If lblOrderStatus.Text = "Unsubmitted" Then itemAction = "edit"
@@ -1800,12 +1793,12 @@ Partial Class Order_Detail
             ElseIf e.CommandName = "EditCosting" Then
                 MessageError(False, String.Empty)
                 Try
-                    'url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}", lblHeaderId.Text, dataId)
-                    'Response.Redirect(url)
+                    'url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblHeaderId.Text, dataId)
+                    'Response.Redirect(url, False)
                     Dim queryString As String = String.Format("headerid={0}&itemid={1}", lblHeaderId.Text, dataId)
                     Dim contextId As String = InsertContext(queryString)
                     url = String.Format("~/order/editcosting?boos={0}", contextId)
-                    Response.Redirect(url)
+                    Response.Redirect(url, False)
                 Catch ex As Exception
                     MessageError(True, ex.ToString())
                     If Not Session("RoleName") = "Developer" Then
@@ -3809,7 +3802,7 @@ Partial Class Order_Detail
             gvListItem.Columns(6).Visible = False
             gvListItem.Columns(7).Visible = False
             gvListItem.Columns(8).Visible = False
-            gvListItem.Columns(9).Visible = False ' Mark Up
+            gvListItem.Columns(9).Visible = False ' MARK UP
 
             If Session("PriceAccess") = "Yes" Then
                 gvListItem.Columns(5).Visible = LoginAccess("Visible Price")

@@ -289,9 +289,7 @@ Partial Class Setting_Customer_Detail
 
     Protected Sub btnSendLogin_Click(sender As Object, e As EventArgs)
         MessageError_SendLogin(False, String.Empty)
-
         Dim thisScript As String = "window.onload = function() { showSendLogin(); };"
-
         Try
             Dim thisEmail As String = txtSendLoginEmail.Text.Trim()
 
@@ -304,7 +302,7 @@ Partial Class Setting_Customer_Detail
             Dim isValidEmail As Boolean = False
 
             Try
-                Dim addr As New Net.Mail.MailAddress(thisEmail)
+                Dim addr As New MailAddress(thisEmail)
                 isValidEmail = (addr.Address = thisEmail)
             Catch
                 isValidEmail = False
@@ -347,6 +345,62 @@ Partial Class Setting_Customer_Detail
                 MessageError_SendLogin(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
             End If
             ClientScript.RegisterStartupScript(Me.GetType(), "showSendLogin", thisScript, True)
+        End Try
+    End Sub
+
+    Protected Sub btnSendFile_Click(sender As Object, e As EventArgs)
+        MessageError(False, String.Empty)
+        Try
+            Dim thisEmail As String = txtSendFileEmail.Text.Trim()
+
+            If String.IsNullOrEmpty(thisEmail) Then
+                MessageError(True, "EMAIL ADDRESS IS REQUIRED !")
+                Exit Sub
+            End If
+
+            Dim isValidEmail As Boolean = False
+
+            Try
+                Dim addr As New MailAddress(thisEmail)
+                isValidEmail = (addr.Address = thisEmail)
+            Catch
+                isValidEmail = False
+            End Try
+
+            If Not isValidEmail Then
+                MessageError(True, "PLEASE ENTER A VALID EMAIL ADDRESS !")
+                Exit Sub
+            End If
+
+            If thisEmail = Session("PersonalEmail") Then
+                MessageError(True, "YOU DO NOT HAVE THE AUTHORITY TO HAVE THESE LOGIN CREDENTIALS SENT TO YOUR EMAIL ADDRESS !")
+                Exit Sub
+            End If
+
+            Dim attachments As New List(Of Attachment)
+            If fuSendFile.HasFiles Then
+                For Each uploadedFile As HttpPostedFile In fuSendFile.PostedFiles
+                    If uploadedFile.ContentLength > 0 Then
+                        Dim fileName As String = IO.Path.GetFileName(uploadedFile.FileName)
+
+                        attachments.Add(New Attachment(uploadedFile.InputStream, fileName))
+                    End If
+                Next
+            End If
+
+            Dim mailingClass As New MailingClass
+            mailingClass.CustomerFile(lblId.Text, thisEmail, Session("LoginId").ToString(), attachments)
+
+            dataLog = {"Customers", lblId.Text, Session("LoginId").ToString(), "Send File"}
+            settingClass.Logs(dataLog)
+
+            url = String.Format("~/setting/customer/detail?customerid={0}", lblId.Text)
+            Response.Redirect(url, False)
+        Catch ex As Exception
+            MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
         End Try
     End Sub
 
@@ -422,6 +476,7 @@ Partial Class Setting_Customer_Detail
 
             Dim primaryContact As String = settingClass.GetItemData("SELECT Email FROM CustomerContacts WHERE CustomerId='" & customerId & "' AND [Primary]=1")
             txtSendLoginEmail.Text = primaryContact
+            txtSendFileEmail.Text = primaryContact
 
             '  DETAIL
 
@@ -908,7 +963,7 @@ Partial Class Setting_Customer_Detail
 
             Dim isValidEmail As Boolean = False
             Try
-                Dim addr As New Net.Mail.MailAddress(thisEmail)
+                Dim addr As New MailAddress(thisEmail)
                 isValidEmail = (addr.Address = thisEmail)
             Catch
                 isValidEmail = False
