@@ -7,24 +7,36 @@ Partial Class Order_Booking_Add
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
-        Dim pageAccess As Boolean = LoginAccess("Load")
-        If pageAccess = False Then
-            Response.Redirect("~/order/booking", False)
-            Exit Sub
-        End If
+        'Dim pageAccess As Boolean = LoginAccess("Load")
+        'If pageAccess = False Then
+        '    Response.Redirect("~/order/booking", False)
+        '    Exit Sub
+        'End If
 
         If Not IsPostBack Then
             MessageError(False, String.Empty)
-            BindFabricColour()
+            BindDataBooking(ddlType.SelectedValue)
         End If
+    End Sub
+
+    Protected Sub ddlType_SelectedIndexChanged(sender As Object, e As EventArgs)
+
     End Sub
 
     Protected Sub btnSubmit_Click(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
         Try
-            Dim dataIdText As String = String.Empty
-            If Not lbFabricColour.SelectedValue = "" Then
-                dataIdText = String.Join(",", lbFabricColour.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
+            If ddlType.SelectedValue = "" Then
+                MessageError(True, "TYPE BOOKING IS REQUIRED !")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(ddlDataId.SelectedValue) Then
+                MessageError(True, "DATA BOOKING IS REQUIRED !")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(txtDescription.Text) Then
+                MessageError(True, "DESCRIPTION IS REQUIRED !")
+                Exit Sub
             End If
 
             If msgError.InnerText = "" Then
@@ -33,10 +45,12 @@ Partial Class Order_Booking_Add
                 Dim thisId As String = bookingClass.CreateId("SELECT TOP 1 Id FROM Bookings ORDER BY Id DESC")
 
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO Bookings VALUES (@Id, @CreatedBy, GETDATE(), 'FabricColours', @DataId, @Description, 'Active')", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO Bookings VALUES (@Id, @CreatedBy, GETDATE(), @Type, @DataId, @Roll, @Description, 'Active')", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
                         thisCmd.Parameters.AddWithValue("@CreatedBy", Session("LoginId").ToString())
-                        thisCmd.Parameters.AddWithValue("@DataId", dataIdText)
+                        thisCmd.Parameters.AddWithValue("@Type", ddlType.SelectedValue)
+                        thisCmd.Parameters.AddWithValue("@DataId", ddlDataId.SelectedValue)
+                        thisCmd.Parameters.AddWithValue("@Roll", txtRoll.Text)
                         thisCmd.Parameters.AddWithValue("@Description", txtDescription.Text)
                         thisConn.Open()
                         thisCmd.ExecuteNonQuery()
@@ -46,7 +60,7 @@ Partial Class Order_Booking_Add
                 Dim dataLog As Object() = {"Bookings", thisId, Session("LoginId").ToString(), "Booking Created"}
                 bookingClass.Logs(dataLog)
 
-                Response.Redirect("~/booking", False)
+                Response.Redirect("~/order/booking", False)
             End If
         Catch ex As Exception
             MessageError(True, ex.ToString())
@@ -60,16 +74,20 @@ Partial Class Order_Booking_Add
         Response.Redirect("~/setting/general/company", False)
     End Sub
 
-    Protected Sub BindFabricColour()
-        lbFabricColour.Items.Clear()
+    Protected Sub BindDataBooking(type As String)
+        ddlDataId.Items.Clear()
         Try
-            lbFabricColour.DataSource = bookingClass.GetDataTable("")
-            lbFabricColour.DataTextField = "Name"
-            lbFabricColour.DataValueField = "Id"
-            lbFabricColour.DataBind()
+            If Not String.IsNullOrEmpty(type) Then
+                If type = "FabricColours" Then
+                    ddlDataId.DataSource = bookingClass.GetDataTable("SELECT Id, Name FROM FabricColours CROSS APPLY STRING_SPLIT(CompanyDetailId, ',') AS companyDetailArray WHERE companyDetailArray.VALUE='5' AND (Status='In Stock' OR Status='Limited Stock')")
+                    ddlDataId.DataTextField = "Name"
+                    ddlDataId.DataValueField = "Id"
+                    ddlDataId.DataBind()
 
-            If lbFabricColour.Items.Count > 0 Then
-                lbFabricColour.Items.Insert(0, New ListItem("", ""))
+                    If ddlDataId.Items.Count > 0 Then
+                        ddlDataId.Items.Insert(0, New ListItem("", ""))
+                    End If
+                End If
             End If
         Catch ex As Exception
             MessageError(True, ex.ToString())

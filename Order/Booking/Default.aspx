@@ -71,6 +71,7 @@
                                             <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" />
                                             <asp:BoundField DataField="CreatedDate" HeaderText="Created Date" DataFormatString="{0:dd MMM yyyy}" />
                                             <asp:BoundField DataField="FabricColourNames" HeaderText="Fabric Colour" />
+                                            <asp:BoundField DataField="Roll" HeaderText="Roll Fabric" />
                                             <asp:BoundField DataField="Description" HeaderText="Description" />
                                             <asp:BoundField DataField="Status" HeaderText="Status" />
                                             <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="100px">

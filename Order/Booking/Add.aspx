@@ -33,15 +33,28 @@
                         <div class="form form-vertical">
                             <div class="form-body">
                                 <div class="row">
-                                    <div class="col-12 form-group">
-                                        <label class="form-label">Name</label>
-                                        <asp:ListBox runat="server" ID="lbFabricColour" CssClass="choices form-select multiple-remove" SelectionMode="Multiple" data-search-limit="50"></asp:ListBox>
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Type</label>
+                                        <asp:DropDownList runat="server" ID="ddlType" CssClass="choices form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlType_SelectedIndexChanged">
+                                            <%--<asp:ListItem Value="" Text=""></asp:ListItem>--%>
+                                            <asp:ListItem Value="FabricColours" Text="Fabric Colour"></asp:ListItem>
+                                        </asp:DropDownList>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-lg-8 form-group">
+                                        <label class="form-label">Type</label>
+                                        <asp:DropDownList runat="server" ID="ddlDataId" CssClass="choices form-select" data-search-limit="50"></asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Roll</label>
+                                        <asp:TextBox runat="server" TextMode="Number" ID="txtRoll" CssClass="form-control" placeholder="Roll ..." autocomplete="off"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-12 form-group">
                                         <label class="form-label">Description</label>
-                                        <asp:TextBox runat="server" TextMode="MultiLine" ID="txtDescription" Height="100px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
+                                        <asp:TextBox runat="server" TextMode="MultiLine" ID="txtDescription" Height="120px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="row" runat="server" id="divError">
