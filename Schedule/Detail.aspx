@@ -241,7 +241,7 @@
                         searchEnabled: true,
                         itemSelectText: '',
                         shouldSort: false,
-                        searchResultLimit: 10
+                        searchResultLimit: 50
                     });
                 }
             });
