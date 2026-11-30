@@ -134,8 +134,8 @@ Partial Class Setting_Specification_Product_Copy
     Protected Sub BindTubeType()
         ddlTubeType.Items.Clear()
         Try
-            ddlTubeType.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM ProductTubes ORDER BY Name ASC")
-            ddlTubeType.DataTextField = "Name"
+            ddlTubeType.DataSource = settingClass.GetDataTable("SELECT Id, Alias FROM ProductTubes ORDER BY Name ASC")
+            ddlTubeType.DataTextField = "Alias"
             ddlTubeType.DataValueField = "Id"
             ddlTubeType.DataBind()
 
