@@ -70,7 +70,7 @@ Partial Class Order_Booking_Default
             bookingClass.Logs(dataLog)
 
             Session("SearchBooking") = txtSearch.Text
-            Response.Redirect("~/setting/general/company", False)
+            Response.Redirect("~/order/booking", False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
