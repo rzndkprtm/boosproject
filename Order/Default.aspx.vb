@@ -728,7 +728,14 @@ Partial Class Order_Default
                 If onStop = True Then btnAdd.Visible = True
             End If
 
-            btnBooking.Visible = LoginAccess("Booking Order")
+            Dim booking As Boolean = LoginAccess("Booking Order")
+            If booking = True Then
+                If Session("RoleName") = "Customer" AndAlso Session("CompanyId") = "2" Then
+                    booking = False
+                End If
+            End If
+
+            btnBooking.Visible = booking
             btnAnotherOrder.Visible = LoginAccess("Another Order")
             btnRework.Visible = LoginAccess("Rework")
             btnArchive.Visible = LoginAccess("Archive")
