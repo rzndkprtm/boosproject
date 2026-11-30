@@ -1,6 +1,6 @@
 ﻿Imports System.Data.SqlClient
 
-Partial Class Booking_Default
+Partial Class Order_Booking_Default
     Inherits Page
 
     Dim bookingClass As New BookingClass
@@ -10,7 +10,7 @@ Partial Class Booking_Default
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
         If pageAccess = False Then
-            Response.Redirect("~/", False)
+            Response.Redirect("~/order", False)
             Exit Sub
         End If
 

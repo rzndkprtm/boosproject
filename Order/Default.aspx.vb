@@ -53,6 +53,17 @@ Partial Class Order_Default
         Response.Redirect("~/order/add", False)
     End Sub
 
+    Protected Sub btnBooking_Click(sender As Object, e As EventArgs)
+        Session("OrderCompany") = ddlCompany.SelectedValue
+        Session("OrderState") = ddlState.SelectedValue
+        Session("OrderType") = ddlType.SelectedValue
+        Session("OrderStatus") = ddlStatus.SelectedValue
+        Session("OrderSearch") = txtSearch.Text
+        Session("OrderActive") = ddlActive.SelectedValue
+
+        Response.Redirect("~/order/booking", False)
+    End Sub
+
     Protected Sub btnInsert_Click(sender As Object, e As EventArgs)
         Session("OrderCompany") = ddlCompany.SelectedValue
         Session("OrderState") = ddlState.SelectedValue
@@ -717,6 +728,7 @@ Partial Class Order_Default
                 If onStop = True Then btnAdd.Visible = True
             End If
 
+            btnBooking.Visible = LoginAccess("Booking Order")
             btnAnotherOrder.Visible = LoginAccess("Another Order")
             btnRework.Visible = LoginAccess("Rework")
             btnArchive.Visible = LoginAccess("Archive")
