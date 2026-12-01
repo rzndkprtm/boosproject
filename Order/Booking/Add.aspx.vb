@@ -15,6 +15,7 @@ Partial Class Order_Booking_Add
 
         If Not IsPostBack Then
             MessageError(False, String.Empty)
+            BindDataCustomer()
             BindDataBooking(ddlType.SelectedValue)
         End If
     End Sub
@@ -39,14 +40,21 @@ Partial Class Order_Booking_Add
                 Exit Sub
             End If
 
+            Dim checkData As Integer = bookingClass.GetItemData_Integer("SELECT COUNT(*) FROM Bookings WHERE CustomerId='" & ddlCustomer.SelectedValue & "' AND DataId='" & ddlDataId.SelectedValue & "' AND Active=1")
+            If checkData > 0 Then
+                MessageError(True, "THE DATA YOU ARE TRYING TO BOOK IS STILL ACTIVE AND CANNOT BE ADDED AT THIS TIME !")
+                Exit Sub
+            End If
+
             If msgError.InnerText = "" Then
                 Dim descText As String = txtDescription.Text.Replace(vbCrLf, "").Replace(vbCr, "").Replace(vbLf, "")
 
                 Dim thisId As String = bookingClass.CreateId("SELECT TOP 1 Id FROM Bookings ORDER BY Id DESC")
 
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO Bookings VALUES (@Id, @CreatedBy, GETDATE(), @Type, @DataId, @Roll, @Description, 'Active')", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO Bookings VALUES (@Id, @CustomerId, @CreatedBy, GETDATE(), @Type, @DataId, @Roll, @Description, 'Active')", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
+                        thisCmd.Parameters.AddWithValue("@CustomerId", ddlCustomer.SelectedValue)
                         thisCmd.Parameters.AddWithValue("@CreatedBy", Session("LoginId").ToString())
                         thisCmd.Parameters.AddWithValue("@Type", ddlType.SelectedValue)
                         thisCmd.Parameters.AddWithValue("@DataId", ddlDataId.SelectedValue)
@@ -60,6 +68,9 @@ Partial Class Order_Booking_Add
                 Dim dataLog As Object() = {"Bookings", thisId, Session("LoginId").ToString(), "Booking Created"}
                 bookingClass.Logs(dataLog)
 
+                Dim mailingClass As New MailingClass
+                mailingClass.NewBooking(thisId)
+
                 Response.Redirect("~/order/booking", False)
             End If
         Catch ex As Exception
@@ -72,6 +83,29 @@ Partial Class Order_Booking_Add
 
     Protected Sub btnCancel_Click(sender As Object, e As EventArgs)
         Response.Redirect("~/setting/general/company", False)
+    End Sub
+
+    Protected Sub BindDataCustomer()
+        ddlCustomer.Items.Clear()
+        Try
+            Dim thisString As String = "SELECT Id, Name FROM Customers WHERE CompanyId='3' AND Active=1"
+            If Session("RoleName") = "Customer" Then
+                thisString = "SELECT Id, Name FROM Customers WHERE Id='" & Session("CustomerId").ToString() & "'"
+            End If
+            ddlCustomer.DataSource = bookingClass.GetDataTable(thisString)
+            ddlCustomer.DataTextField = "Name"
+            ddlCustomer.DataValueField = "Id"
+            ddlCustomer.DataBind()
+
+            If ddlCustomer.Items.Count > 1 Then
+                ddlCustomer.Items.Insert(0, New ListItem("", ""))
+            End If
+        Catch ex As Exception
+            ddlCustomer.Items.Clear()
+            If Session("RoleName") = "Developer" Then
+                MessageError(True, ex.ToString())
+            End If
+        End Try
     End Sub
 
     Protected Sub BindDataBooking(type As String)

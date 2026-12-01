@@ -56,18 +56,21 @@ Partial Class Order_Booking_Default
     Protected Sub btnDelete_Click(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
         Try
-            Dim companyId As String = txtDeleteId.Text
+            Dim thisId As String = txtDeleteId.Text
 
             Using thisConn As New SqlConnection(myConn)
                 Using thisCmd As New SqlCommand("UPDATE Bookings SET Status='Deleted' WHERE Id=@Id;", thisConn)
-                    thisCmd.Parameters.AddWithValue("@Id", companyId)
+                    thisCmd.Parameters.AddWithValue("@Id", thisId)
                     thisConn.Open()
                     thisCmd.ExecuteNonQuery()
                 End Using
             End Using
 
-            dataLog = {"Bookings", companyId, Session("LoginId").ToString(), "Booking Deleted"}
+            dataLog = {"Bookings", thisId, Session("LoginId").ToString(), "Booking Deleted"}
             bookingClass.Logs(dataLog)
+
+            Dim mailingClass As New MailingClass
+            mailingClass.DeleteBooking(thisId)
 
             Session("SearchBooking") = txtSearch.Text
             Response.Redirect("~/order/booking", False)

@@ -33,6 +33,12 @@
                         <div class="form form-vertical">
                             <div class="form-body">
                                 <div class="row">
+                                    <div class="col-12 form-group">
+                                        <label class="form-label">Customer</label>
+                                        <asp:DropDownList runat="server" ID="ddlCustomer" CssClass="choices form-select" data-search-limit="50"></asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="row">
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
                                         <label class="form-label">Type</label>
                                         <asp:DropDownList runat="server" ID="ddlType" CssClass="choices form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlType_SelectedIndexChanged">

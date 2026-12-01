@@ -70,6 +70,7 @@
                                             <asp:BoundField DataField="Id" HeaderText="ID" />
                                             <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" />
                                             <asp:BoundField DataField="CreatedDate" HeaderText="Created Date" DataFormatString="{0:dd MMM yyyy}" />
+                                            <asp:BoundField DataField="ExpiredDate" HeaderText="Expired" DataFormatString="{0:dd MMM yyyy}" />
                                             <asp:BoundField DataField="FabricColourNames" HeaderText="Fabric Colour" />
                                             <asp:BoundField DataField="Roll" HeaderText="Roll Fabric" />
                                             <asp:BoundField DataField="Description" HeaderText="Description" />
@@ -78,7 +79,7 @@
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                     <ul class="dropdown-menu">
-                                                        <li runat="server" visible='<%# (If(Eval("Status"), "").ToString() = "Active" OrElse If(Eval("Status"), "").ToString() = "Inactive") AndAlso LoginAccess("Delete") %>'>
+                                                        <li runat="server" visible='<%# (If(Eval("Status"), "").ToString() = "Active" OrElse If(Eval("Status"), "").ToString() = "Inactive") AndAlso LoginAccess("Delete") AndAlso Convert.ToDateTime(Eval("ExpiredDate")).Date > DateTime.Today %>'>
                                                             <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDelete" onclick='<%# String.Format("return dataDelete(`{0}`);", Eval("Id").ToString()) %>'>Delete</a>
                                                         </li>
                                                         <li>
