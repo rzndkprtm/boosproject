@@ -738,6 +738,7 @@ Partial Class Order_Default
             btnBooking.Visible = booking
             btnAnotherOrder.Visible = LoginAccess("Another Order")
             btnRework.Visible = LoginAccess("Rework")
+            btnCosting.Visible = LoginAccess("Costing")
             btnArchive.Visible = LoginAccess("Archive")
             btnArchive.Visible = LoginAccess("Costing")
             btnShipment.Visible = LoginAccess("Shipment Schedule")
