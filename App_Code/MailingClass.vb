@@ -241,8 +241,8 @@ Public Class MailingClass
             mailBody &= "</tr>"
             mailBody &= "</table>"
 
-            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:25px 0 0 0;'>Kind regards,</p>"
-            mailBody &= "<p style='font-size:15px; font-weight:bold; color:#263849; margin:5px 0 0 0;'>" & companyName.ToUpper() & "</p>"
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:25px 0 0 0;'>Kind Regards,</p>"
+            mailBody &= "<p style='font-size:15px; font-weight:bold; color:#263849; margin:12px 0 0 0;'>" & companyName.ToUpper() & "</p>"
 
             mailBody &= "</td>"
             mailBody &= "</tr>"
@@ -1241,9 +1241,6 @@ Public Class MailingClass
             Dim orderCreated As String = orderData("CreatedBy").ToString()
             Dim orderFactory As String = orderData("OrderFactory").ToString()
 
-            Dim safeNote As String = HttpUtility.HtmlEncode(orderNote)
-            safeNote = safeNote.Replace(vbCrLf, "<br>").Replace(vbLf, "<br>")
-
             Dim customerName As String = orderData("CustomerName").ToString()
             Dim companyId As String = orderData("CompanyId").ToString()
             Dim companyName As String = orderData("CompanyName").ToString()
@@ -1267,27 +1264,120 @@ Public Class MailingClass
 
             Dim mailBody As String = String.Empty
 
-            mailBody = "<span style='font-family: Cambria; font-size: 16px;'>"
-            mailBody &= "<i>- THIS IS AN AUTOMATED EMAIL. KINDLY DO NOT REPLY WITHOUT COPYING OUR TEAM. -</i>"
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "Thank you for your order."
-            mailBody &= "<br /><br />"
-            mailBody &= "The order below has been successfully registered and has been forwarded directly to our production system for processing."
-            mailBody &= "<br /><br />"
-            mailBody &= "Please note that due to this streamlined process, we regret to inform you that we are unable to accept cancellations or modifications for this order."
-            mailBody &= "<br /><br />"
-            mailBody &= "For any inquiries or assistance, kindly contact our office."
-            mailBody &= "<br /><br />"
-            mailBody &= "We appreciate your understanding and trust in our products & services."
-            mailBody &= "</span>"
+            mailBody &= "<!DOCTYPE html>"
+            mailBody &= "<html>"
+            mailBody &= "<body style='margin:0; padding:0; background-color:#f4f6f9; font-family:Arial,Helvetica,sans-serif; color:#333333;'>"
 
-            mailBody &= "<br /><br /><br />"
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#f4f6f9; padding:30px 15px;'>"
+            mailBody &= "<tr><td align='center'>"
 
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;'>Kind Regards,</span>"
-            mailBody &= "<br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px; font-weight: bold;'>" & companyName.ToUpper() & "</span>"
+            mailBody &= "<table width='800' cellpadding='0' cellspacing='0' border='0' style='max-width:800px; width:100%; background-color:#ffffff; border:1px solid #e5e7eb; border-radius:8px;'>"
 
-            Dim subject As String = String.Format("{0} - {1} - {2} - New Order # {3}", customerName, orderNumber, orderName, orderId)
+            ' HEADER
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:30px 35px; background-color:#263849; border-radius:8px 8px 0 0;'>"
+            mailBody &= "<div style='font-size:20px; font-weight:bold; color:#ffffff;'>" & HttpUtility.HtmlEncode(companyName.ToUpper()) & "</div>"
+            mailBody &= "<div style='font-size:12px; color:#cbd5e1; margin-top:6px;'>ORDER MANAGEMENT NOTIFICATION</div>"
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            ' BODY
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:35px;'>"
+
+            mailBody &= "<div style='font-size:22px; font-weight:bold; color:#263849; margin-bottom:20px;'>Order Confirmation</div>"
+
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 15px 0;'>Dear <b>" & HttpUtility.HtmlEncode(customerName) & "</b>,</p>"
+
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 15px 0;'>Thank you for placing your order with us. We sincerely appreciate your continued trust and support.</p>"
+
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 25px 0;'>We are pleased to confirm that your order has been successfully received and registered in our system. It has also been automatically forwarded to our production team for processing.</p>"
+
+            ' ORDER DETAILS
+            mailBody &= "<div style='font-size:15px; font-weight:bold; color:#263849; margin-bottom:12px;'>Order Details</div>"
+
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#f8fafc; border:1px solid #e5e7eb; border-radius:6px;'>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:20px 22px;'>"
+
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0'>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td width='35%' style='padding:7px 0; font-size:13px; color:#6b7280;'>Order ID</td>"
+            mailBody &= "<td style='padding:7px 0; font-size:14px; font-weight:bold; color:#263849;'>" & HttpUtility.HtmlEncode(orderId) & "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td width='35%' style='padding:7px 0; font-size:13px; color:#6b7280;'>Order Number</td>"
+            mailBody &= "<td style='padding:7px 0; font-size:14px; font-weight:bold; color:#263849;'>" & HttpUtility.HtmlEncode(orderNumber) & "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td width='35%' style='padding:7px 0; font-size:13px; color:#6b7280;'>Order Name</td>"
+            mailBody &= "<td style='padding:7px 0; font-size:14px; color:#263849;'>" & HttpUtility.HtmlEncode(orderName) & "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "</table>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+            mailBody &= "</table>"
+
+            ' IMPORTANT NOTICE
+            mailBody &= "<div style='font-size:15px; font-weight:bold; color:#263849; margin:25px 0 12px 0;'>Important Notice</div>"
+
+            mailBody &= "<table width='100%' cellpadding='0' cellspacing='0' border='0' style='background-color:#fff8e6; border-left:4px solid #eab308;'>"
+
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:16px 18px;'>"
+
+            mailBody &= "<div style='font-size:13px; line-height:1.7; color:#78350f;'>"
+            mailBody &= "Once submitted, your order is automatically forwarded to our production system. Therefore, cancellations or modifications cannot be accommodated after submission."
+            mailBody &= "</div>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+            mailBody &= "</table>"
+
+            ' CLOSING
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:25px 0 15px 0;'>Should you have any questions or require further assistance, please contact our office. Our team will be happy to assist you.</p>"
+
+            mailBody &= "<p style='font-size:14px; line-height:1.7; color:#4b5563; margin:0 0 22px 0;'>Thank you for your understanding and continued business. We truly value your trust in our products and services.</p>"
+
+            mailBody &= "<table cellpadding='0' cellspacing='0' border='0' style='margin-top:25px;'>"
+            mailBody &= "<tr>"
+            mailBody &= "<td style='font-size:14px; line-height:1.7; color:#4b5563;'>Kind Regards,</td>"
+            mailBody &= "</tr>"
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding-top:12px; font-size:15px; font-weight:bold; color:#263849;'>" & HttpUtility.HtmlEncode(companyName.ToUpper()) & "</td>"
+            mailBody &= "</tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            ' FOOTER
+            mailBody &= "<tr>"
+            mailBody &= "<td style='padding:20px 35px; background-color:#f8fafc; border-top:1px solid #e5e7eb; border-radius:0 0 8px 8px;'>"
+
+            mailBody &= "<div style='font-size:11px; line-height:1.6; color:#9ca3af; text-align:center;'>"
+            mailBody &= "This is an automatically generated email. Please do not reply directly to this message. For any correspondence, kindly contact our team through the usual communication channels."
+            mailBody &= "<br />"
+            mailBody &= "&copy; " & DateTime.Now.Year.ToString() & " " & HttpUtility.HtmlEncode(companyName) & ". All rights reserved."
+            mailBody &= "</div>"
+
+            mailBody &= "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "</table>"
+            mailBody &= "</td></tr>"
+            mailBody &= "</table>"
+
+            mailBody &= "</body>"
+            mailBody &= "</html>"
+
+            Dim subject As String = String.Format("Order Confirmation - {0} - {1} - #{2}", customerName, orderNumber, orderId)
 
             Dim myMail As New MailMessage
             myMail.Subject = subject
