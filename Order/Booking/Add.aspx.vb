@@ -25,6 +25,14 @@ Partial Class Order_Booking_Add
     End Sub
 
     Protected Sub btnSubmit_Click(sender As Object, e As EventArgs)
+        Process(True)
+    End Sub
+
+    Protected Sub btnSubmitFinish_Click(sender As Object, e As EventArgs)
+        Process()
+    End Sub
+
+    Protected Sub Process(Optional again As Boolean = False)
         MessageError(False, String.Empty)
         Try
             If ddlType.SelectedValue = "" Then
@@ -71,6 +79,10 @@ Partial Class Order_Booking_Add
                 Dim mailingClass As New MailingClass
                 mailingClass.NewBooking(thisId)
 
+                If again = True Then
+                    Response.Redirect("~/order/booking/add", False)
+                    Exit Sub
+                End If
                 Response.Redirect("~/order/booking", False)
             End If
         Catch ex As Exception
