@@ -1320,7 +1320,7 @@ Public Class MailingClass
             Next
 
             If orderFactory.Contains("CHINA") Then
-                myMail.CC.Add("no-reply@ordersblindonline.com")
+                myMail.Bcc.Add("no-reply@ordersblindonline.com")
             End If
 
             myMail.Body = mailBody
@@ -1439,7 +1439,7 @@ Public Class MailingClass
             End If
 
             If orderFactory.Contains("CHINA") Then
-                myMail.CC.Add("no-reply@ordersblindonline.com")
+                myMail.Bcc.Add("no-reply@ordersblindonline.com")
             End If
             Dim checkTeguh As Integer = GetItemData_Integer("SELECT COUNT(OrderDetails.Id) FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.HeaderId='" & headerId & "' AND OrderDetails.Active=1 AND Products.DesignId='21'")
             If checkTeguh > 0 Then
