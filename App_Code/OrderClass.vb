@@ -1618,7 +1618,7 @@ Public Class OrderClass
             If designName = "Aluminium Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
-            If designName = "Venetian Part" Then
+            If designName = "Cellular Shades Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
             If designName = "Roller Part" Then
@@ -1634,6 +1634,9 @@ Public Class OrderClass
                 result = String.Format("{0} - {1}", designName, productName)
             End If
             If designName = "Evolve Part Ocean" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
+            If designName = "Venetian Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
             If designName = "Vertical Part" Then

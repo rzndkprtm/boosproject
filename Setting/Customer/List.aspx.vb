@@ -18,21 +18,22 @@ Partial Class Setting_Customer_List
 
         If Not IsPostBack Then
             MessageError(False, String.Empty)
-            txtSearch.Text = Session("SearchCustomer")
+            txtSearch.Text = Session("CustomerSearch")
             BindCompany()
+            ddlCompany.SelectedValue = Session("CustomerCompany")
             BindData(txtSearch.Text, ddlCompany.SelectedValue, ddlStatus.SelectedValue)
         End If
     End Sub
 
     Protected Sub btnAdd_Click(sender As Object, e As EventArgs)
-        Session("SearchCustomer") = txtSearch.Text
-        Session("CompanyCustomer") = ddlCompany.SelectedValue
+        Session("CustomerSearch") = txtSearch.Text
+        Session("CustomerCompany") = ddlCompany.SelectedValue
         Response.Redirect("~/setting/customer/add", False)
     End Sub
 
     Protected Sub btnMultiple_Click(sender As Object, e As EventArgs)
-        Session("SearchCustomer") = txtSearch.Text
-        Session("CompanyCustomer") = ddlCompany.SelectedValue
+        Session("CustomerSearch") = txtSearch.Text
+        Session("CustomerCompany") = ddlCompany.SelectedValue
         Response.Redirect("~/setting/customer/multiple", False)
     End Sub
 
@@ -42,8 +43,8 @@ Partial Class Setting_Customer_List
         MessageError(False, String.Empty)
         BindData(txtSearch.Text, ddlCompany.SelectedValue, ddlStatus.SelectedValue)
 
-        Session("SearchCustomer") = txtSearch.Text
-        Session("CompanyCustomer") = ddlCompany.SelectedValue
+        Session("CustomerSearch") = txtSearch.Text
+        Session("CustomerCompany") = ddlCompany.SelectedValue
     End Sub
 
     Protected Sub ddlCompany_SelectedIndexChanged(sender As Object, e As EventArgs)
@@ -52,8 +53,8 @@ Partial Class Setting_Customer_List
         MessageError(False, String.Empty)
         BindData(txtSearch.Text, ddlCompany.SelectedValue, ddlStatus.SelectedValue)
 
-        Session("SearchCustomer") = txtSearch.Text
-        Session("CompanyCustomer") = ddlCompany.SelectedValue
+        Session("CustomerSearch") = txtSearch.Text
+        Session("CustomerCompany") = ddlCompany.SelectedValue
     End Sub
 
     Protected Sub ddlStatus_SelectedIndexChanged(sender As Object, e As EventArgs)
@@ -62,8 +63,8 @@ Partial Class Setting_Customer_List
         MessageError(False, String.Empty)
         BindData(txtSearch.Text, ddlCompany.SelectedValue, ddlStatus.SelectedValue)
 
-        Session("SearchCustomer") = txtSearch.Text
-        Session("CompanyCustomer") = ddlCompany.SelectedValue
+        Session("CustomerSearch") = txtSearch.Text
+        Session("CustomerCompany") = ddlCompany.SelectedValue
     End Sub
 
     Protected Sub rptPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs)
@@ -103,7 +104,7 @@ Partial Class Setting_Customer_List
             dataLog = {"Customers", thisId, Session("LoginId").ToString(), changeDesc}
             settingClass.Logs(dataLog)
 
-            Session("SearchCustomer") = txtSearch.Text
+            Session("CustomerSearch") = txtSearch.Text
             Response.Redirect("~/setting/customer/list", False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
@@ -133,7 +134,7 @@ Partial Class Setting_Customer_List
             dataLog = {"Customers", thisId, Session("LoginId").ToString(), changeDesc}
             settingClass.Logs(dataLog)
 
-            Session("SearchCustomer") = txtSearch.Text
+            Session("CustomerSearch") = txtSearch.Text
             Response.Redirect("~/setting/customer/list", False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
@@ -160,7 +161,7 @@ Partial Class Setting_Customer_List
             settingClass.Logs(dataLog)
 
 
-            Session("SearchCustomer") = txtSearch.Text
+            Session("CustomerSearch") = txtSearch.Text
             Response.Redirect("~/setting/customer/list", False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
@@ -171,7 +172,7 @@ Partial Class Setting_Customer_List
     End Sub
 
     Protected Sub BindData(searchText As String, companyText As String, activeText As String)
-        Session("SearchCustomer") = String.Empty
+        Session("CustomerSearch") = String.Empty
         Try
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@Status", ddlStatus.SelectedValue),

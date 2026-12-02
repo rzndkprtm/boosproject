@@ -608,7 +608,7 @@ function submitProcess() {
 
     $.ajax({
         type: "POST",
-        url: "Method.aspx/CelluarShadesPartProcess",
+        url: "Method.aspx/CellularShadesPartProcess",
         data: JSON.stringify({ data: formData }),
         contentType: "application/json; charset=utf-8",
         dataType: "json",

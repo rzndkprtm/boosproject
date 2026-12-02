@@ -590,6 +590,9 @@ Public Class InvoiceClass
                 If designName = "Aluminium Part" Then
                     itemDescription = invoiceName
                 End If
+                If designName = "Cellular Shades Part" Then
+                    itemDescription = invoiceName
+                End If
                 If designName = "Evolve Part Express" Then
                     itemDescription = invoiceName
                 End If
@@ -774,7 +777,6 @@ Public Class InvoiceClass
                     itemDescription = String.Format("{0} {1}", invoiceName, size)
                     namaBarang = "Aluminium Venetian Blind"
                 End If
-
                 If designName = "Cellular Shades" Then
                     Dim fabricColourName As String = GetFabricColourName(fabricColourId)
                     itemDescription = String.Format("{0} {1}", invoiceName, size)
@@ -914,6 +916,10 @@ Public Class InvoiceClass
                 End If
 
                 If designName = "Aluminium Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
+                If designName = "Cellular Shades Part" Then
                     itemDescription = invoiceName
                     namaBarang = designName
                 End If
