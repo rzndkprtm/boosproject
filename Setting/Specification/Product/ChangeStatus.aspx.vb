@@ -59,6 +59,9 @@ Partial Class Setting_Specification_Product_ChangeStatus
                 Dim thisString As String = String.Format("SELECT Id FROM Products WHERE DesignId={0} AND (Status='In Stock' OR Status='Limited Stock' OR Status='Out of Stock') {1} {2} {3} {4} ORDER BY Id ASC", ddlDesignType.SelectedValue, blindString, tubeString, controlString, colourString)
                 Dim thisData As DataTable = settingClass.GetDataTable(thisString)
 
+                MessageError(True, thisString)
+                Exit Sub
+
                 If Not thisData.Rows.Count = 0 Then
                     For i As Integer = 0 To thisData.Rows.Count - 1
                         Dim productId As String = thisData.Rows(i)("Id").ToString()
@@ -130,7 +133,7 @@ Partial Class Setting_Specification_Product_ChangeStatus
         ddlBlindType.Items.Clear()
         Try
             If Not String.IsNullOrEmpty(designId) Then
-                ddlBlindType.DataSource = settingClass.GetDataTable("SELECT * FROM Blinds WHERE DesignId='" & designId & "' ORDER BY Name ASC")
+                ddlBlindType.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Blinds WHERE DesignId='" & designId & "' ORDER BY Name ASC")
                 ddlBlindType.DataTextField = "Name"
                 ddlBlindType.DataValueField = "Id"
                 ddlBlindType.DataBind()
@@ -147,8 +150,8 @@ Partial Class Setting_Specification_Product_ChangeStatus
     Protected Sub BindTubeType()
         ddlTubeType.Items.Clear()
         Try
-            ddlTubeType.DataSource = settingClass.GetDataTable("SELECT * FROM ProductTubes ORDER BY Name ASC")
-            ddlTubeType.DataTextField = "Name"
+            ddlTubeType.DataSource = settingClass.GetDataTable("SELECT Id, Alias FROM ProductTubes ORDER BY Name ASC")
+            ddlTubeType.DataTextField = "Alias"
             ddlTubeType.DataValueField = "Id"
             ddlTubeType.DataBind()
 
@@ -163,7 +166,7 @@ Partial Class Setting_Specification_Product_ChangeStatus
     Protected Sub BindControlType()
         ddlControlType.Items.Clear()
         Try
-            ddlControlType.DataSource = settingClass.GetDataTable("SELECT * FROM ProductControls ORDER BY Name ASC")
+            ddlControlType.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM ProductControls ORDER BY Name ASC")
             ddlControlType.DataTextField = "Name"
             ddlControlType.DataValueField = "Id"
             ddlControlType.DataBind()
@@ -179,7 +182,7 @@ Partial Class Setting_Specification_Product_ChangeStatus
     Protected Sub BindColourType()
         ddlColourType.Items.Clear()
         Try
-            ddlColourType.DataSource = settingClass.GetDataTable("SELECT * FROM ProductColours ORDER BY Name ASC")
+            ddlColourType.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM ProductColours ORDER BY Name ASC")
             ddlColourType.DataTextField = "Name"
             ddlColourType.DataValueField = "Id"
             ddlColourType.DataBind()

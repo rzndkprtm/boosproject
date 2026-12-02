@@ -474,8 +474,8 @@ Partial Class Order_Method
         End If
 
         If type = "ValanceRoman" Then
-            Dim controlName As String = orderClass.GetControlName(controltype)
-            If Not String.IsNullOrEmpty(controlName) Then
+            Dim controlTypeName As String = orderClass.GetControlType(controltype)
+            If Not String.IsNullOrEmpty(controlTypeName) Then
                 'result.Add(New With {.Value = "Facade", .Text = "Facade"})
                 'result.Add(New With {.Value = "Retrousse", .Text = "Retrousse"})
                 'If controlName = "Chain" Then
@@ -490,9 +490,15 @@ Partial Class Order_Method
                 '    result.Add(New With {.Value = "Back", .Text = "Back"})
                 'End If
 
-                result.Add(New With {.Value = "Cover Valance and Cord at Front", .Text = "Cover Valance & Cord at Front"})
-                result.Add(New With {.Value = "No Cover Valance and Cord at Back", .Text = "No Cover Valance & Cord at Back"})
-                If controlName = "Chain" Then
+                If controlTypeName = "Cord" Then
+                    result.Add(New With {.Value = "Cover Valance and Cord at Front", .Text = "Cover Valance & Cord at Front"})
+                    result.Add(New With {.Value = "No Cover Valance and Cord at Back", .Text = "No Cover Valance & Cord at Back"})
+                End If
+                If controlTypeName = "Motorised" Then
+                    result.Add(New With {.Value = "Cover Valance", .Text = "Cover Valance"})
+                    result.Add(New With {.Value = "No Cover Valance", .Text = "No Cover Valance"})
+                End If
+                If controlTypeName = "Chain" Then
                     result.Clear()
                     result.Add(New With {.Value = "No Cover Valance", .Text = "No Cover Valance"})
                 End If
@@ -9024,12 +9030,16 @@ Partial Class Order_Method
             If controltype = "Chain" Then Return "CHAIN COLOUR IS REQUIRED !"
             Return "REMOTE TYPE IS REQUIRED !"
         End If
-        If controlname.Contains("Cord Lock") AndAlso String.IsNullOrEmpty(data.controlcolour) Then Return "CORD COLOUR IS REQUIRED !"
-        If String.IsNullOrEmpty(data.acorncolour) Then Return "ACORN COLOUR IS REQUIRED !"
-        If controlname = "Chain" OrElse controlname = "Reg Cord Lock" Then
+        If controlname = "Cord" Then
+            If String.IsNullOrEmpty(data.controlcolour) Then
+                Return "CORD COLOUR IS REQUIRED !"
+            End If
+            If String.IsNullOrEmpty(data.acorncolour) Then Return "ACORN COLOUR IS REQUIRED !"
+        End If
+        If controlname = "Chain" OrElse controlname = "Cord" Then
             If String.IsNullOrEmpty(data.controllength) Then
                 If controlname = "Chain" Then Return "CHAIN LENGTH IS REQUIRED !"
-                If controlname.Contains("Cord Lock") Then Return "CORD LENGTH IS REQUIRED !"
+                If controlname = "Cord" Then Return "CORD LENGTH IS REQUIRED !"
             End If
             If data.controllength = "Custom" Then
                 If controlname = "Chain" Then
@@ -9042,7 +9052,7 @@ Partial Class Order_Method
                         If Not Integer.TryParse(data.cordlengthvalue, controllengthvalue) OrElse controllengthvalue <= 0 Then Return "PLEASE CHECK YOUR CHAIN LENGTH VALUE !"
                     End If
                 End If
-                If controlname = "Reg Cord Lock" Then
+                If controlname = "Cord" Then
                     If String.IsNullOrEmpty(data.cordlengthvalue) Then Return "CORD LENGTH VALUE IS REQUIRED !"
                     If Not Integer.TryParse(data.cordlengthvalue, controllengthvalue) OrElse controllengthvalue <= 0 Then Return "PLEASE CHECK YOUR CORD LENGTH VALUE !"
                 End If
@@ -9063,19 +9073,20 @@ Partial Class Order_Method
 
         If controltype = "Chain" OrElse controltype = "Motorised" Then
             data.controlcolour = String.Empty
-        End If
-        If controlname = "Reg Cord Lock" OrElse controlname = "Cord Lock" Then
-            data.chaincolour = Nothing
-        End If
-        If controlname = "Chain" OrElse controlname = "Reg Cord Lock" OrElse controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy LS40 3/30" Then
-            data.charger = String.Empty
+            data.acorncolour = String.Empty
         End If
         If controltype = "Motorised" Then
             data.controllength = String.Empty
             controllengthvalue = 0
         End If
 
-        If controlname = "Chain" OrElse controlname = "Reg Cord Lock" OrElse controlname = "Somfy LS40 3/30" OrElse controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy Sonesse 30 WF 2/20 RTS" Then
+        If controlname = "Cord" Then data.chaincolour = String.Empty
+
+        If controlname = "Chain" OrElse controlname = "Cord" OrElse controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy LS40 3/30" Then
+            data.charger = String.Empty
+        End If
+
+        If controlname = "Chain" OrElse controlname = "Cord" OrElse controlname = "Somfy LS40 3/30" OrElse controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy Sonesse 30 WF 2/20 RTS" Then
             data.extensioncable = String.Empty : data.supply = String.Empty
         End If
 
@@ -9091,7 +9102,7 @@ Partial Class Order_Method
         Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
 
         If data.controllength = "Standard" Then
-            If controlname = "Reg Cord Lock" OrElse controlname = "Cord Lock" Then
+            If controlname = "Cord" Then
                 controllengthvalue = Math.Ceiling(drop * 2 / 3)
             End If
             If controlname = "Chain" Then
@@ -10425,11 +10436,11 @@ Partial Class Order_Method
             If controltype = "Chain" Then Return "CHAIN COLOUR IS REQUIRED !"
             Return "REMOTE TYPE IS REQUIRED !"
         End If
-        If controlname.Contains("Cord Lock") Then
+        If controlname = "Cord" Then
             If String.IsNullOrEmpty(data.controlcolour) Then Return "CORD COLOUR IS REQUIRED !"
+            If String.IsNullOrEmpty(data.acorncolour) Then Return "ACORN COLOUR IS REQUIRED !"
         End If
-        If String.IsNullOrEmpty(data.acorncolour) Then Return "ACORN COLOUR IS REQUIRED !"
-        If controlname = "Chain" OrElse controlname = "Reg Cord Lock" Then
+        If controlname = "Chain" OrElse controlname = "Cord" Then
             If String.IsNullOrEmpty(data.controllength) Then
                 If controlname = "Chain" Then Return "CHAIN LENGTH IS REQUIRED !"
                 If controlname.Contains("Cord Lock") Then Return "CORD LENGTH IS REQUIRED !"
@@ -10439,7 +10450,7 @@ Partial Class Order_Method
                     If String.IsNullOrEmpty(data.chainlengthvalue) Then Return "CHAIN LENGTH VALUE IS REQUIRED !"
                     If Not Integer.TryParse(data.chainlengthvalue, controllengthvalue) OrElse controllengthvalue <= 0 Then Return "PLEASE CHECK YOUR CHAIN LENGTH VALUE !"
                 End If
-                If controlname = "Reg Cord Lock" Then
+                If controlname = "Cord" Then
                     If String.IsNullOrEmpty(data.cordlengthvalue) Then Return "CORD LENGTH VALUE IS REQUIRED !"
                     If Not Integer.TryParse(data.cordlengthvalue, controllengthvalue) OrElse controllengthvalue <= 0 Then Return "PLEASE CHECK YOUR CORD LENGTH VALUE !"
                 End If
@@ -10457,20 +10468,20 @@ Partial Class Order_Method
         End If
 
         If tubename = "Classic" OrElse tubename = "Sewless" Then data.batten = String.Empty
-        If controltype = "Chain" OrElse controltype = "Motorised" Then data.controlcolour = String.Empty
-        If controlname = "Reg Cord Lock" OrElse controlname = "Regular Cord Lock" OrElse controlname = "Cord Lock" Then
-            data.chaincolour = Nothing
-        End If
 
-        If controlname = "Chain" OrElse controlname = "Reg Cord Lock" OrElse controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy LS40 3/30" Then
-            data.charger = String.Empty
-        End If
+        If controltype = "Chain" OrElse controltype = "Motorised" Then data.controlcolour = String.Empty
         If controltype = "Motorised" Then
             data.controllength = String.Empty
             controllengthvalue = 0
         End If
 
-        If controlname = "Chain" OrElse controlname = "Reg Cord Lock" OrElse controlname = "Somfy LS40 3/30" OrElse controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy Sonesse 30 WF 2/20 RTS" Then
+        If controlname = "Cord" Then data.chaincolour = Nothing
+
+        If controlname = "Chain" OrElse controlname = "Cord" OrElse controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy LS40 3/30" Then
+            data.charger = String.Empty
+        End If
+
+        If controlname = "Chain" OrElse controlname = "Cord" OrElse controlname = "Somfy LS40 3/30" OrElse controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy Sonesse 30 WF 2/20 RTS" Then
             data.extensioncable = String.Empty : data.supply = String.Empty
         End If
 
@@ -10486,7 +10497,7 @@ Partial Class Order_Method
         Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
 
         If data.controllength = "Standard" Then
-            If controlname = "Reg Cord Lock" OrElse controlname = "Cord Lock" Then controllengthvalue = Math.Ceiling(drop * 2 / 3)
+            If controlname = "Cord" Then controllengthvalue = Math.Ceiling(drop * 2 / 3)
             If controlname = "Chain" Then
                 controllengthvalue = 550
                 Dim thisFormula As Integer = Math.Ceiling(drop * 2 / 3)
@@ -11975,6 +11986,8 @@ Partial Class Order_Method
         Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
     End Function
 
+    ' PART
+
     <WebMethod()>
     Public Shared Function AluminiumPartProcess(data As ProccessData) As String
         Dim designname As String = String.Empty
@@ -12103,7 +12116,7 @@ Partial Class Order_Method
     End Function
 
     <WebMethod()>
-    Public Shared Function VenetianPartProcess(data As ProccessData) As String
+    Public Shared Function CellularShadesPartProcess(data As ProccessData) As String
         Dim designname As String = String.Empty
         Dim blindname As String = String.Empty
         Dim productname As String = String.Empty
@@ -12120,11 +12133,6 @@ Partial Class Order_Method
 
         Dim qty As Integer
         Dim width As Integer
-        Dim drop As Integer = 0
-
-        Dim valancesizevalue As Integer
-        Dim returnlengthvalue As Integer
-
         Dim markup As Integer
 
         Dim linearmetre As Decimal = 0
@@ -12135,18 +12143,12 @@ Partial Class Order_Method
         If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
 
         If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
-        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "PRODUCT IS REQUIRED !"
         If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
-        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY ORDER !"
-        If blindname = "Basswood Valance" OrElse blindname = "Econo Valance" OrElse blindname = "Ultraslat Valance" Then
-            If String.IsNullOrEmpty(data.mounting) Then Return "MOUNTING IS REQUIRED !"
-            If String.IsNullOrEmpty(data.valancetype) Then Return "VALANCE TYPE IS REQUIRED !"
-            If String.IsNullOrEmpty(data.valancesizevalue) Then Return "VALANCE SIZE VALUE IS REQUIRED !"
-            If Not Integer.TryParse(data.valancesizevalue, valancesizevalue) OrElse valancesizevalue <= 0 Then Return "PLEASE CHECK YOUR VALANCE SIZE VALUE !"
-            If Not String.IsNullOrEmpty(data.returnposition) Then
-                If String.IsNullOrEmpty(data.returnlengthvalue) Then Return "VALANCE RETURN LENGTH VALUE IS REQUIRED !"
-                If Not Integer.TryParse(data.returnlengthvalue, returnlengthvalue) OrElse returnlengthvalue <= 0 Then Return "PLEASE CHECK YOUR VALANCE RETURN LENGTH VALUE !"
-            End If
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
+        If blindname = "Bottom Rail" Then
+            If String.IsNullOrEmpty(data.width) Then Return "WIDTH IS REQUIRED !"
+            If Not Integer.TryParse(data.width, width) OrElse width <= 0 Then Return "PLEASE CHECK YOUR WIDTH !"
         End If
         If Not String.IsNullOrEmpty(data.notes) Then
             If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
@@ -12158,62 +12160,21 @@ Partial Class Order_Method
             If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
         End If
 
-        If blindname = "Basswood Valance" OrElse blindname = "Econo Valance" OrElse blindname = "Ultraslat Valance" Then
-            width = data.valancesizevalue
-            data.valancesize = "Custom"
-            If Not String.IsNullOrEmpty(data.returnlength) Then
-                data.returnlength = "Custom"
-            End If
-        End If
-        If blindname = "Metal Accorn" OrElse blindname = "Other" Then
-            width = 0
-            data.mounting = String.Empty
-            data.valancetype = String.Empty
-            data.valancesize = String.Empty
-            valancesizevalue = 0
-            data.returnposition = String.Empty
-            data.returnlength = String.Empty
-            returnlengthvalue = 0
-        End If
-        If blindname = "Hold Down Clip" Then
-            width = 0
-            data.mounting = String.Empty
-            data.valancetype = String.Empty
-            data.valancesize = String.Empty
-            valancesizevalue = 0
-            data.returnposition = String.Empty
-            data.returnlength = String.Empty
-            returnlengthvalue = 0
-        End If
-
-        Dim groupname As String = String.Format("{0} - {1}", designname, blindname)
-        If blindname = "Metal Accorn" Then
-            groupname = String.Format("{0} - {1}", designname, blindname)
-        End If
-        If blindname = "Other" Then
-            groupname = String.Format("{0} - {1}", designname, productname)
-        End If
+        Dim groupname As String = String.Format("{0} - {1}", designname, productname)
         Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
 
         If data.itemaction = "create" OrElse data.itemaction = "copy" Then
             For i As Integer = 1 To qty
                 Dim itemid As String = orderClass.GetNewOrderItemId()
                 Using thisConn As SqlConnection = New SqlConnection(myConn)
-                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_VenetianPart", thisConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_CellularShadesPart", thisConn)
                         thisCmd.CommandType = CommandType.StoredProcedure
                         thisCmd.Parameters.AddWithValue("@Id", itemid)
                         thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
                         thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
                         thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
-                        thisCmd.Parameters.AddWithValue("@Mounting", data.mounting)
                         thisCmd.Parameters.AddWithValue("@Width", width)
-                        thisCmd.Parameters.AddWithValue("@Drop", drop)
-                        thisCmd.Parameters.AddWithValue("@ValanceType", data.valancetype)
-                        thisCmd.Parameters.AddWithValue("@ValanceSize", data.valancesize)
-                        thisCmd.Parameters.AddWithValue("@ValanceSizeValue", valancesizevalue)
-                        thisCmd.Parameters.AddWithValue("@ReturnPosition", data.returnposition)
-                        thisCmd.Parameters.AddWithValue("@ReturnLength", data.returnlength)
-                        thisCmd.Parameters.AddWithValue("@ReturnLengthValue", returnlengthvalue)
+                        thisCmd.Parameters.AddWithValue("@Drop", 0)
                         thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
                         thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
                         thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
@@ -12238,20 +12199,13 @@ Partial Class Order_Method
         If data.itemaction = "edit" OrElse data.itemaction = "view" Then
             Dim itemid As String = data.itemid
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_VenetianPart", thisConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_CellularShadesPart", thisConn)
                     thisCmd.CommandType = CommandType.StoredProcedure
                     thisCmd.Parameters.AddWithValue("@Id", itemid)
                     thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
                     thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
-                    thisCmd.Parameters.AddWithValue("@Mounting", data.mounting)
                     thisCmd.Parameters.AddWithValue("@Width", width)
-                    thisCmd.Parameters.AddWithValue("@Drop", drop)
-                    thisCmd.Parameters.AddWithValue("@ValanceType", data.valancetype)
-                    thisCmd.Parameters.AddWithValue("@ValanceSize", data.valancesize)
-                    thisCmd.Parameters.AddWithValue("@ValanceSizeValue", valancesizevalue)
-                    thisCmd.Parameters.AddWithValue("@ReturnPosition", data.returnposition)
-                    thisCmd.Parameters.AddWithValue("@ReturnLength", data.returnlength)
-                    thisCmd.Parameters.AddWithValue("@ReturnLengthValue", returnlengthvalue)
+                    thisCmd.Parameters.AddWithValue("@Drop", 0)
                     thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
                     thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
                     thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
@@ -12513,6 +12467,187 @@ Partial Class Order_Method
                 orderClass.FinalCostItem(data.headerid, itemid)
             End If
             If ordertype = "Builder" AndAlso ordertype = "Unsubmitted" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Updated"}
+            orderClass.Logs(dataLog)
+
+            Return "Success"
+        End If
+
+        Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
+    End Function
+
+    <WebMethod()>
+    Public Shared Function VenetianPartProcess(data As ProccessData) As String
+        Dim designname As String = String.Empty
+        Dim blindname As String = String.Empty
+        Dim productname As String = String.Empty
+        Dim pricegroupid As String = String.Empty
+        Dim ordertype As String = String.Empty
+        Dim orderstatus As String = String.Empty
+
+        If Not String.IsNullOrEmpty(data.designid) Then designname = orderClass.GetDesignName(data.designid)
+        If Not String.IsNullOrEmpty(data.blindtype) Then blindname = orderClass.GetBlindName(data.blindtype)
+        If Not String.IsNullOrEmpty(data.colourtype) Then productname = orderClass.GetProductName(data.colourtype)
+        If Not String.IsNullOrEmpty(data.headerid) Then pricegroupid = orderClass.GetPriceGroupByOrder(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then ordertype = orderClass.GetOrderType(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
+
+        Dim qty As Integer
+        Dim width As Integer
+        Dim drop As Integer = 0
+
+        Dim valancesizevalue As Integer
+        Dim returnlengthvalue As Integer
+
+        Dim markup As Integer
+
+        Dim linearmetre As Decimal = 0
+        Dim squaremetre As Decimal = 0
+
+        Dim totalitems As Integer = 1
+
+        If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
+
+        If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
+        If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY ORDER !"
+        If blindname = "Basswood Valance" OrElse blindname = "Econo Valance" OrElse blindname = "Ultraslat Valance" Then
+            If String.IsNullOrEmpty(data.mounting) Then Return "MOUNTING IS REQUIRED !"
+            If String.IsNullOrEmpty(data.valancetype) Then Return "VALANCE TYPE IS REQUIRED !"
+            If String.IsNullOrEmpty(data.valancesizevalue) Then Return "VALANCE SIZE VALUE IS REQUIRED !"
+            If Not Integer.TryParse(data.valancesizevalue, valancesizevalue) OrElse valancesizevalue <= 0 Then Return "PLEASE CHECK YOUR VALANCE SIZE VALUE !"
+            If Not String.IsNullOrEmpty(data.returnposition) Then
+                If String.IsNullOrEmpty(data.returnlengthvalue) Then Return "VALANCE RETURN LENGTH VALUE IS REQUIRED !"
+                If Not Integer.TryParse(data.returnlengthvalue, returnlengthvalue) OrElse returnlengthvalue <= 0 Then Return "PLEASE CHECK YOUR VALANCE RETURN LENGTH VALUE !"
+            End If
+        End If
+        If Not String.IsNullOrEmpty(data.notes) Then
+            If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
+                Return "SPECIAL INFORMATION MUST NOT CONTAIN: , & ` ' &= &+"
+            End If
+            If data.notes.Trim().Length > 1000 Then Return "MAXIMUM 1000 CHARACTERS !"
+        End If
+        If Not String.IsNullOrEmpty(data.markup) Then
+            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
+        End If
+
+        If blindname = "Basswood Valance" OrElse blindname = "Econo Valance" OrElse blindname = "Ultraslat Valance" Then
+            width = data.valancesizevalue
+            data.valancesize = "Custom"
+            If Not String.IsNullOrEmpty(data.returnlength) Then
+                data.returnlength = "Custom"
+            End If
+        End If
+        If blindname = "Metal Accorn" OrElse blindname = "Other" Then
+            width = 0
+            data.mounting = String.Empty
+            data.valancetype = String.Empty
+            data.valancesize = String.Empty
+            valancesizevalue = 0
+            data.returnposition = String.Empty
+            data.returnlength = String.Empty
+            returnlengthvalue = 0
+        End If
+        If blindname = "Hold Down Clip" Then
+            width = 0
+            data.mounting = String.Empty
+            data.valancetype = String.Empty
+            data.valancesize = String.Empty
+            valancesizevalue = 0
+            data.returnposition = String.Empty
+            data.returnlength = String.Empty
+            returnlengthvalue = 0
+        End If
+
+        Dim groupname As String = String.Format("{0} - {1}", designname, blindname)
+        If blindname = "Metal Accorn" Then
+            groupname = String.Format("{0} - {1}", designname, blindname)
+        End If
+        If blindname = "Other" Then
+            groupname = String.Format("{0} - {1}", designname, productname)
+        End If
+        Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
+
+        If data.itemaction = "create" OrElse data.itemaction = "copy" Then
+            For i As Integer = 1 To qty
+                Dim itemid As String = orderClass.GetNewOrderItemId()
+                Using thisConn As SqlConnection = New SqlConnection(myConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_VenetianPart", thisConn)
+                        thisCmd.CommandType = CommandType.StoredProcedure
+                        thisCmd.Parameters.AddWithValue("@Id", itemid)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
+                        thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                        thisCmd.Parameters.AddWithValue("@Mounting", data.mounting)
+                        thisCmd.Parameters.AddWithValue("@Width", width)
+                        thisCmd.Parameters.AddWithValue("@Drop", drop)
+                        thisCmd.Parameters.AddWithValue("@ValanceType", data.valancetype)
+                        thisCmd.Parameters.AddWithValue("@ValanceSize", data.valancesize)
+                        thisCmd.Parameters.AddWithValue("@ValanceSizeValue", valancesizevalue)
+                        thisCmd.Parameters.AddWithValue("@ReturnPosition", data.returnposition)
+                        thisCmd.Parameters.AddWithValue("@ReturnLength", data.returnlength)
+                        thisCmd.Parameters.AddWithValue("@ReturnLengthValue", returnlengthvalue)
+                        thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                        thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                        thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                        thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                        thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                        thisConn.Open()
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+                End Using
+
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+
+                Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Added"}
+                orderClass.Logs(dataLog)
+            Next
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Return "Success"
+        End If
+        If data.itemaction = "edit" OrElse data.itemaction = "view" Then
+            Dim itemid As String = data.itemid
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_VenetianPart", thisConn)
+                    thisCmd.CommandType = CommandType.StoredProcedure
+                    thisCmd.Parameters.AddWithValue("@Id", itemid)
+                    thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                    thisCmd.Parameters.AddWithValue("@Mounting", data.mounting)
+                    thisCmd.Parameters.AddWithValue("@Width", width)
+                    thisCmd.Parameters.AddWithValue("@Drop", drop)
+                    thisCmd.Parameters.AddWithValue("@ValanceType", data.valancetype)
+                    thisCmd.Parameters.AddWithValue("@ValanceSize", data.valancesize)
+                    thisCmd.Parameters.AddWithValue("@ValanceSizeValue", valancesizevalue)
+                    thisCmd.Parameters.AddWithValue("@ReturnPosition", data.returnposition)
+                    thisCmd.Parameters.AddWithValue("@ReturnLength", data.returnlength)
+                    thisCmd.Parameters.AddWithValue("@ReturnLengthValue", returnlengthvalue)
+                    thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                    thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                    thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                    thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                    thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            If ordertype = "Regular" OrElse ordertype = "Rework" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            If ordertype = "Builder" AndAlso orderstatus = "Unsubmitted" Then
                 orderClass.ResetPriceDetail(data.headerid, itemid)
                 orderClass.CalculatePrice(data.headerid, itemid)
                 orderClass.FinalCostItem(data.headerid, itemid)
@@ -13857,6 +13992,31 @@ Partial Class Order_Method
         Return result
     End Function
 
+    <WebMethod()>
+    Public Shared Function CellularShadesPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
+        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
+        If detailData Is Nothing Then Return Nothing
+
+        Dim designId As String = detailData("DesignId").ToString()
+        Dim blindId As String = detailData("BlindType").ToString()
+        Dim tubeId As String = detailData("TubeType").ToString()
+        Dim controlId As String = detailData("ControlType").ToString()
+
+        Dim itemDetail As New Dictionary(Of String, Object)
+        For Each col As DataColumn In detailData.Table.Columns
+            itemDetail(col.ColumnName) = detailData(col.ColumnName)
+        Next
+
+        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+        Dim result = New With {
+            .ItemData = itemDetail,
+            .BlindTypes = ListData(blindReq),
+            .ColourTypes = ListData(colourReq)
+        }
+        Return result
+    End Function
     ' OTHER
 
     <WebMethod()>

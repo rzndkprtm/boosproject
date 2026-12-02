@@ -2570,8 +2570,7 @@ Partial Class Order_Upload
                                         End If
 
                                         Dim controlName As String = controlType
-                                        If controlType = "Cord" Then controlName = "Reg Cord Lock"
-                                        If controlType = "Cord Lock" Then controlName = "Reg Cord Lock"
+
                                         Dim controlId As String = orderClass.GetItemData("SELECT Id FROM ProductControls WHERE Name='" & controlName & "'")
                                         If String.IsNullOrEmpty(controlId) Then
                                             Dim thisAlert As String = String.Format("PLEASE CHECK THE MECHANISM TYPE FOR ITEM {0} !", itemNumber)
@@ -2601,10 +2600,10 @@ Partial Class Order_Upload
 
                                         Dim chainId As String = String.Empty
                                         Dim chainName As String = String.Empty
-                                        If controlType = "Chain" OrElse controlType = "Motorised" Then
+                                        If controlName = "Chain" OrElse controlName = "Motorised" Then
                                             chainName = String.Format("Cont Plastic {0}", controlColour)
                                             If controlColour = "Stainless Steel" Then chainName = String.Format("Cont {0}", controlColour)
-                                            If controlType = "Motorised" Then chainName = "No Remote"
+                                            If controlName = "Motorised" Then chainName = "No Remote"
 
                                             chainId = orderClass.GetItemData("SELECT Id FROM Chains CROSS APPLY STRING_SPLIT(DesignId, ',') AS designArray CROSS APPLY STRING_SPLIT(ControlTypeId, ',') AS controlArray CROSS APPLY STRING_SPLIT(CompanyDetailId, ',') AS companyArray WHERE Name='" & chainName & "' AND designArray.VALUE='" & designId & "' AND controlArray.VALUE='" & controlId & "' AND companyArray.VALUE='" & companyDetailId & "' AND (Status='In Stock' OR Status='Limited Stock')")
                                             If String.IsNullOrEmpty(chainId) Then
@@ -2613,10 +2612,10 @@ Partial Class Order_Upload
                                             End If
                                         End If
 
-                                        If controlType = "Reg Cord Lock" Then controlColour = "White"
+                                        If controlName = "Cord" Then controlColour = "White"
                                         Dim controlLength As String = String.Empty
                                         Dim controlLengthValue As Integer = 0
-                                        If controlType = "Cord" Then
+                                        If controlName = "Cord" Then
                                             controlLength = "Standard"
                                             controlLengthValue = Math.Ceiling(drop * 2 / 3)
 
@@ -2630,7 +2629,7 @@ Partial Class Order_Upload
                                             End If
                                         End If
 
-                                        If controlType = "Chain" Then
+                                        If controlName = "Chain" Then
                                             controlLength = "Standard"
                                             controlLengthValue = 500
                                             Dim thisFormula As Integer = Math.Ceiling(drop * 2 / 3)
@@ -2649,7 +2648,7 @@ Partial Class Order_Upload
                                             End If
                                         End If
 
-                                        If controlType = "Chain" Then valanceOption = "Retrousse"
+                                        If controlName = "Chain" Then valanceOption = "Retrousse"
                                         If String.IsNullOrEmpty(valanceOption) Then
                                             MessageError(True, "VALANCE OPTION IS REQUIRED !")
                                             Exit For
@@ -2661,7 +2660,7 @@ Partial Class Order_Upload
                                             Exit For
                                         End If
 
-                                        If controlType = "Chain" AndAlso Not valanceOption = "Retrousse" Then
+                                        If controlName = "Chain" AndAlso Not valanceOption = "Retrousse" Then
                                             MessageError(True, "VALANCE OPTION MUST BE RETROUSSE !")
                                             Exit For
                                         End If
@@ -2676,12 +2675,16 @@ Partial Class Order_Upload
                                             If batten = "Earth" Then battenColour = "Brown"
                                             If batten = "Midnight" Then battenColour = "Black"
 
-                                            If controlType = "Chain" Then
+                                            If controlName = "Chain" Then
                                                 If valanceOption = "Retrousse" Then valanceOption = "No Cover Valance"
                                             End If
-                                            If controlType = "Cord" Then
+                                            If controlName = "Cord" Then
                                                 If valanceOption = "Retrousse" Then valanceOption = "No Cover Valance and Cord at Back"
                                                 If valanceOption = "Facade" Then valanceOption = "Cover Valance and Cord at Front"
+                                            End If
+                                            If controlName = "Motorised" Then
+                                                If valanceOption = "Retrousse" Then valanceOption = "No Cover Valance"
+                                                If valanceOption = "Facade" Then valanceOption = "Cover Valance"
                                             End If
 
                                             Dim linearMetre As Decimal = width / 1000
@@ -2694,7 +2697,7 @@ Partial Class Order_Upload
                                             Dim itemId As String = orderClass.GetNewOrderItemId()
 
                                             Using thisConn As SqlConnection = New SqlConnection(myConn)
-                                                Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderDetails(Id, HeaderId, ProductId, FabricId, FabricColourId, ChainId, PriceProductGroupId, Qty, Room, Mounting, Width, [Drop], ControlPosition, ControlColour, ControlLength, ControlLengthValue, ValanceOption, Batten, LinearMetre, SquareMetre, TotalItems, Notes, MarkUp, Active) VALUES(@Id, @HeaderId, @ProductId, @FabricId, @FabricColourId, @ChainId, @PriceProductGroupId, @Qty, @Room, @Mounting, @Width, @Drop, @ControlPosition, @ControlColour, @ControlLength, @ControlLengthValue, @ValanceOption, @Batten, @LinearMetre, @SquareMetre, 1, @Notes, 0, 1)", thisConn)
+                                                Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderDetails(Id, HeaderId, ProductId, FabricId, FabricColourId, ChainId, PriceProductGroupId, Qty, Room, Mounting, Width, [Drop], ControlPosition, ControlColour, AcornColour=@AcornColour, ControlLength, ControlLengthValue, ValanceOption, Batten, LinearMetre, SquareMetre, TotalItems, Notes, MarkUp, Active) VALUES(@Id, @HeaderId, @ProductId, @FabricId, @FabricColourId, @ChainId, @PriceProductGroupId, @Qty, @Room, @Mounting, @Width, @Drop, @ControlPosition, @ControlColour, @ControlLength, @ControlLengthValue, @ValanceOption, @Batten, @LinearMetre, @SquareMetre, 1, @Notes, 0, 1)", thisConn)
                                                     thisCmd.Parameters.AddWithValue("@Id", itemId)
                                                     thisCmd.Parameters.AddWithValue("@HeaderId", headerId)
                                                     thisCmd.Parameters.AddWithValue("@ProductId", productId)
@@ -2709,6 +2712,7 @@ Partial Class Order_Upload
                                                     thisCmd.Parameters.AddWithValue("@Drop", drop)
                                                     thisCmd.Parameters.AddWithValue("@ControlPosition", controlPosition)
                                                     thisCmd.Parameters.AddWithValue("@ControlColour", controlColour)
+                                                    thisCmd.Parameters.AddWithValue("@AcornColour", If(String.IsNullOrEmpty(controlColour), CType(DBNull.Value, Object), controlColour))
                                                     thisCmd.Parameters.AddWithValue("@ControlLength", controlLength)
                                                     thisCmd.Parameters.AddWithValue("@ControlLengthValue", controlLengthValue)
                                                     thisCmd.Parameters.AddWithValue("@ValanceOption", valanceOption)

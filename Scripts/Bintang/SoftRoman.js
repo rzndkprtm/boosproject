@@ -907,7 +907,7 @@ function visiblePageDetail(tubeType, controlType, colourType) {
 
                 $("#controlcolourtitle").text("Chain Colour");
                 $("#controllengthtitle").text("Chain Length");
-            } else if (controlName === "Cord Lock" || controlName === "Reg Cord Lock" || controlName === "Regular Cord Lock") {
+            } else if (controlName === "Cord") {
                 toggleDisplay(cordcolour, true);
                 toggleDisplay(acorncolour, true);
                 toggleDisplay(controllength, true);
@@ -950,7 +950,7 @@ function visibleCustomChainCordLength(controlType, text) {
         getControlName(controlType).then(controlName => {
             if (controlName === "Chain") {
                 toggleDisplay(chainlength, text === "Custom");
-            } else if (controlName === "Cord Lock" || controlName === "Reg Cord Lock" || controlName === "Regular Cord Lock") {
+            } else if (controlName === "Cord") {
                 toggleDisplay(cordlength, text === "Custom");
             }
             resolve();

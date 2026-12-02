@@ -55,7 +55,7 @@ Partial Class Setting_Specification_Product_Default
         Response.Redirect("~/setting/specification/product/add", False)
     End Sub
 
-    Protected Sub btnMultipleStatusChange_Click(sender As Object, e As EventArgs)
+    Protected Sub btnMultipleChangeStatus_Click(sender As Object, e As EventArgs)
         Session("DesignProduct") = ddlDesignSort.SelectedValue
         Session("BlindProduct") = ddlBlindSort.SelectedValue
         Session("CompanyDetailProduct") = ddlCompanyDetailSort.SelectedValue

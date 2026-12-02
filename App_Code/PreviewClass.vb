@@ -1845,7 +1845,7 @@ Public Class PreviewClass
                         Dim remoteType As String = String.Empty
 
                         If controlName = "Chain" Then controlColour = chainName
-                        If controlName = "Reg Cord Lock" Then
+                        If controlName = "Cord" Then
                             controlColour = romanData.Rows(i)("ControlColour").ToString()
                         End If
                         If controlName.Contains("Alpha DC Motor") OrElse controlName.Contains("Somfy") OrElse controlName = "Motorised" Then
@@ -2478,7 +2478,7 @@ Public Class PreviewClass
                         Dim remoteType As String = String.Empty
 
                         If controlName = "Chain" Then controlColour = chainName
-                        If controlName = "Reg Cord Lock" Then
+                        If controlName = "Cord" Then
                             controlColour = softRomanData.Rows(i)("ControlColour").ToString()
                         End If
                         If controlName.Contains("Alpha DC Motor") OrElse controlName.Contains("Somfy") OrElse controlName = "Motorised" Then

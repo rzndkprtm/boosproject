@@ -1314,6 +1314,11 @@ Public Class MailingClass
             mailBody &= "</tr>"
 
             mailBody &= "<tr>"
+            mailBody &= "<td width='35%' style='padding:7px 0; font-size:13px; color:#6b7280;'>Order Note</td>"
+            mailBody &= "<td style='padding:7px 0; font-size:14px; font-weight:bold; color:#263849;'>" & HttpUtility.HtmlEncode(orderNote) & "</td>"
+            mailBody &= "</tr>"
+
+            mailBody &= "<tr>"
             mailBody &= "<td width='35%' style='padding:7px 0; font-size:13px; color:#6b7280;'>Order Name</td>"
             mailBody &= "<td style='padding:7px 0; font-size:14px; color:#263849;'>" & HttpUtility.HtmlEncode(orderName) & "</td>"
             mailBody &= "</tr>"

@@ -205,6 +205,11 @@
                                                     <select id="controlcolour" class="form-select">
                                                         <option value=""></option>
                                                         <option value="White">White</option>
+                                                        <option value="Alabaster">Alabaster</option>
+                                                        <option value="Black">Black</option>
+                                                        <option value="Grey">Grey</option>
+                                                        <option value="Mahogany">Mahogany</option>
+                                                        <option value="Teak">Teak</option>
                                                     </select>
                                                 </div>
                                             </div>
@@ -420,5 +425,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/SoftRoman.js?v=1.0.2"></script>
+    <script src="/Scripts/Bintang/SoftRoman.js?v=1.0.4"></script>
 </asp:Content>
