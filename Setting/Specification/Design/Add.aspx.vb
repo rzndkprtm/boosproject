@@ -71,7 +71,7 @@ Partial Class Setting_Specification_Design_Add
                     Dim customerId As String = row("Id").ToString()
 
                     Using thisConn As New SqlConnection(myConn)
-                        Dim sql As String = "UPDATE CustomerProductAccess SET DesignId=CASE WHEN ISNULL(DesignId, '') = '' THEN @NewDesignId WHEN ',' + DesignId + ',' NOT LIKE '%,' + @NewDesignId + ',%' THEN DesignId + ',' + @NewDesignId ELSE DesignId END WHERE Id=@CustomerId"
+                        Dim sql As String = "UPDATE CustomerProductAccess SET DesignId=CASE WHEN ISNULL(DesignId, '') = '' THEN @NewDesignId WHEN ',' + DesignId + ',' NOT LIKE '%,' + @NewDesignId + ',%' THEN CASE WHEN LEFT(DesignId, 1) = ',' THEN STUFF(DesignId, 1, 1, '') + ',' + @NewDesignId ELSE DesignId + ',' + @NewDesignId END ELSE CASE WHEN LEFT(DesignId, 1) = ',' THEN STUFF(DesignId, 1, 1, '') ELSE DesignId END END WHERE Id=@CustomerId"
                         Using thisCmd As New SqlCommand(sql, thisConn)
                             thisCmd.Parameters.AddWithValue("@NewDesignId", thisId)
                             thisCmd.Parameters.AddWithValue("@CustomerId", customerId)
