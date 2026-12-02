@@ -593,13 +593,34 @@ Public Class InvoiceClass
                 If designName = "Cellular Shades Part" Then
                     itemDescription = invoiceName
                 End If
+                If designName = "Curtain Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Design Shades Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Door Part" Then
+                    itemDescription = invoiceName
+                End If
                 If designName = "Evolve Part Express" Then
                     itemDescription = invoiceName
                 End If
                 If designName = "Evolve Part Ocean" Then
                     itemDescription = invoiceName
                 End If
+                If designName = "Outdoor Ocean" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Panel Glide Ocean" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Privacy Part" Then
+                    itemDescription = invoiceName
+                End If
                 If designName = "Roller Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Roman Part" Then
                     itemDescription = invoiceName
                 End If
                 If designName = "Saphora Drape Part" Then
@@ -611,10 +632,16 @@ Public Class InvoiceClass
                 If designName = "Skyline Part Ocean" Then
                     itemDescription = invoiceName
                 End If
+                If designName = "Soft Roman Part" Then
+                    itemDescription = invoiceName
+                End If
                 If designName = "Venetian Part" Then
                     itemDescription = invoiceName
                 End If
                 If designName = "Vertical Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Window Part" Then
                     itemDescription = invoiceName
                 End If
 
@@ -920,6 +947,14 @@ Public Class InvoiceClass
                     namaBarang = designName
                 End If
                 If designName = "Cellular Shades Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
+                If designName = "Curtain Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
+                If designName = "Design Shades Part" Then
                     itemDescription = invoiceName
                     namaBarang = designName
                 End If

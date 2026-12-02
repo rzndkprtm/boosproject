@@ -1621,13 +1621,13 @@ Public Class OrderClass
             If designName = "Cellular Shades Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
-            If designName = "Roller Part" Then
+            If designName = "Curtain Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
-            If designName = "Skyline Part Express" Then
+            If designName = "Design Shades Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
-            If designName = "Skyline Part Ocean" Then
+            If designName = "Door Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
             If designName = "Evolve Part Express" Then
@@ -1636,13 +1636,40 @@ Public Class OrderClass
             If designName = "Evolve Part Ocean" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
+            If designName = "Outdoor Ocean" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
+            If designName = "Panel Glide Part" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
+            If designName = "Privacy Part" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
+            If designName = "Roller Part" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
+            If designName = "Roman Part" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
+            If designName = "Saphora Drape Part" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
+            If designName = "Skyline Part Express" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
+            If designName = "Skyline Part Ocean" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
+            If designName = "Soft Roman Part" Then
+                result = String.Format("{0} - {1}", designName, productName)
+            End If
             If designName = "Venetian Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
             If designName = "Vertical Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
-            If designName = "Saphora Drape Part" Then
+            If designName = "Window Part" Then
                 result = String.Format("{0} - {1}", designName, productName)
             End If
 
