@@ -774,9 +774,7 @@ Partial Class Setting_Customer_Detail
 
     Protected Function VisiblePrimaryAddress(type As String, primary As Boolean) As Boolean
         If Not String.IsNullOrEmpty(type) Then
-            If primary = False Then
-                Return True
-            End If
+            If primary = False Then Return True
             Return False
         End If
         Return False

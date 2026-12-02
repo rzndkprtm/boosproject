@@ -94,10 +94,11 @@ Partial Class Setting_Customer_Product_Edit
             ddlCustomer.SelectedValue = customerId
 
             Dim tagsArray() As String = thisData("DesignId").ToString().Split(",")
-            Dim tagsList As List(Of String) = tagsArray.ToList()
-            For Each i In tagsArray
-                If Not (i.Equals(String.Empty)) Then
-                    lbProduct.Items.FindByValue(i).Selected = True
+
+            For Each i As String In tagsArray
+                If Not String.IsNullOrWhiteSpace(i) Then
+                    Dim item = lbProduct.Items.FindByValue(i.Trim())
+                    If item IsNot Nothing Then item.Selected = True
                 End If
             Next
 
