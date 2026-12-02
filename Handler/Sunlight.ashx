@@ -1305,7 +1305,7 @@ Public Class Sunlight : Implements IHttpHandler
                             controlLengthValue_Fix = chainLength
                         End If
 
-                        acornColour = "White"
+                        acornColour = String.Empty
                     End If
 
                     Dim valanceOption As String = "Cover Valance and Cord at Front"
