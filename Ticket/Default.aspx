@@ -183,6 +183,10 @@
         let ticketsLoaded = false;
         let messageRequestToken = 0;
 
+        function resolveFileUrl(filePath) {
+            return '<%= ResolveUrl("~/") %>' + String(filePath || "").replace(/^~\/+/, "");
+        }
+
         $(document).ready(function () {
             const urlParams = new URLSearchParams(window.location.search);
 
@@ -584,7 +588,7 @@
 
                 if (message.MessageType === "File") {
                     const fileName = escapeHtml(message.FileName);
-                    const filePath = escapeHtml(message.FilePath);
+                    const filePath = resolveFileUrl(message.FilePath);
                     const fileSize = formatFileSize(message.FileSize);
                     const contentType = String(message.ContentType || "").toLowerCase();
 
