@@ -158,9 +158,9 @@ Partial Class Ticket_Add
             ClientScript.RegisterStartupScript(Me.GetType(), "ShowSuccessModal", "showSuccessModal('" & ticketNo.Replace("'", "\'") & "', '" & ticketId & "');", True)
         Catch ex As Exception
             MessageError(True, ex.ToString())
-            If Session("RoleName") = "Customer" Then
-                MessageError(True, "PLEASE CONTACT YOUR CUSTOMER SERVICE !")
-            End If
+            'If Session("RoleName") = "Customer" Then
+            '    MessageError(True, "PLEASE CONTACT YOUR CUSTOMER SERVICE !")
+            'End If
         End Try
     End Sub
 

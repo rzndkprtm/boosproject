@@ -17,6 +17,7 @@
         .ticket-app .ticket-item.active { background: #eff6ff; border-left: 4px solid #2563eb; padding-left: 14px; }
         .ticket-app .ticket-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
         .ticket-app .ticket-id { font-size: 14px; font-weight: 700; color: #1f2937; overflow-wrap: anywhere; }
+        .ticket-app .ticket-customer { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.4; color: #374151; overflow-wrap: anywhere; }
         .ticket-app .ticket-time { font-size: 12px; color: #9ca3af; white-space: nowrap; flex-shrink: 0; }
         .ticket-app .ticket-subject { margin-bottom: 10px; font-size: 14px; line-height: 1.5; color: #4b5563; overflow-wrap: anywhere; }
         .ticket-app .ticket-preview { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0 0 12px; color: #8490a0; font-size: 12px; line-height: 18px; }
@@ -448,7 +449,7 @@
                         <div class="ticket-top">
                             <div style="min-width:0;">
                                 <span class="ticket-id">${escapeHtml(ticket.TicketNo)}</span>
-                                ${ticket.CustomerName ? `<span class="text-muted" style="font-size:12px; margin-left:6px;">· ${escapeHtml(ticket.CustomerName)}</span>` : ""}
+                                ${ticket.CustomerName ? `<span class="ticket-customer">${escapeHtml(ticket.CustomerName)}</span>` : ""}
                             </div>
                             <span class="ticket-time">
                                 ${formatRelativeTime(ticket.LastMessageDate || ticket.CreatedDate)}
