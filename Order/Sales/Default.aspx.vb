@@ -68,14 +68,13 @@ Partial Class Order_Sales_Default
     Protected Sub BindDataOrder(search As String, company As String)
         Try
             Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@Search", search.Trim()),
-                New SqlParameter("@CompanyId", company),
-                New SqlParameter("@RoleName", Session("RoleName").ToString())
+                New SqlParameter("@SearchText", search.Trim()),
+                New SqlParameter("@CompanyId", company)
             }
-            'gvList.DataSource = orderClass.GetDataTableSP("sp_OrderHeaders_List", params)
-            'gvList.DataBind()
+            gvList.DataSource = orderClass.GetDataTableSP("sp_OrderSales_List", params)
+            gvList.DataBind()
 
-            'gvList.Columns(1).Visible = LoginAccess("Visible ID")
+            gvList.Columns(1).Visible = LoginAccess("Visible ID")
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
