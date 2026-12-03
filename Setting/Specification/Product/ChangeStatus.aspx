@@ -34,7 +34,7 @@
                             <div class="form-body">
                                 <asp:UpdatePanel ID="updateData" runat="server" UpdateMode="Conditional">
                                     <ContentTemplate>
-                                        <div class="row">
+                                        <div class="row mb-2">
                                             <div class="col-12 col-sm-12 col-lg-4 form-group">
                                                 <label class="form-label">Design Type</label>
                                                 <asp:DropDownList runat="server" ID="ddlDesignType" CssClass="choices form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlDesignType_SelectedIndexChanged"></asp:DropDownList>
@@ -44,7 +44,7 @@
                                                 <asp:DropDownList runat="server" ID="ddlBlindType" CssClass="choices form-select"></asp:DropDownList>
                                             </div>
                                         </div>
-                                        <div class="row">
+                                        <div class="row mb-2">
                                             <div class="col-12 col-sm-12 col-lg-4 form-group">
                                                 <label class="form-label">Tube Type</label>
                                                 <asp:DropDownList runat="server" ID="ddlTubeType" CssClass="choices form-select"></asp:DropDownList>
@@ -58,7 +58,7 @@
                                                 <asp:DropDownList runat="server" ID="ddlColourType" CssClass="choices form-select"></asp:DropDownList>
                                             </div>
                                         </div>
-                                        <div class="row">
+                                        <div class="row mb-2">
                                             <div class="col-12">
                                                 <div class="divider">
                                                     <div class="divider-text">NEW STATUS PRODUCT</div>

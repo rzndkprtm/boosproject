@@ -59,9 +59,6 @@ Partial Class Setting_Specification_Product_ChangeStatus
                 Dim thisString As String = String.Format("SELECT Id FROM Products WHERE DesignId={0} AND (Status='In Stock' OR Status='Limited Stock' OR Status='Out of Stock') {1} {2} {3} {4} ORDER BY Id ASC", ddlDesignType.SelectedValue, blindString, tubeString, controlString, colourString)
                 Dim thisData As DataTable = settingClass.GetDataTable(thisString)
 
-                MessageError(True, thisString)
-                Exit Sub
-
                 If Not thisData.Rows.Count = 0 Then
                     For i As Integer = 0 To thisData.Rows.Count - 1
                         Dim productId As String = thisData.Rows(i)("Id").ToString()
