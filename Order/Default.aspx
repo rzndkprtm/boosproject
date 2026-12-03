@@ -118,7 +118,7 @@
                     <asp:Button runat="server" ID="btnArchive" CssClass="dropdown-item" Text="Archive Order" OnClick="btnArchive_Click" />
                     <asp:Button runat="server" ID="btnBooking" CssClass="dropdown-item" Text="Booking Order" OnClick="btnBooking_Click" />
                     <asp:Button runat="server" ID="btnCosting" CssClass="dropdown-item" Text="Costing Order" OnClick="btnCosting_Click" />
-                    <asp:Button runat="server" ID="btnShipment" CssClass="dropdown-item" Text="Shipment Schedule" OnClick="btnShipment_Click" />
+                    <asp:Button runat="server" ID="btnSales" CssClass="dropdown-item" Text="Sales Order" OnClick="btnSales_Click" />
                 </ul>
                 <asp:Button runat="server" ID="btnFile" CssClass="btn btn-secondary" Text="File Order" OnClick="btnFile_Click" />
             </div>

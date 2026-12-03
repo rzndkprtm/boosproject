@@ -119,7 +119,7 @@ Partial Class Order_Default
         Response.Redirect("~/order/costing", False)
     End Sub
 
-    Protected Sub btnShipment_Click(sender As Object, e As EventArgs)
+    Protected Sub btnSales_Click(sender As Object, e As EventArgs)
         Session("OrderCompany") = ddlCompany.SelectedValue
         Session("OrderState") = ddlState.SelectedValue
         Session("OrderType") = ddlType.SelectedValue
@@ -127,7 +127,7 @@ Partial Class Order_Default
         Session("OrderSearch") = txtSearch.Text
         Session("OrderActive") = ddlActive.SelectedValue
 
-        Response.Redirect("~/order/shipment", False)
+        Response.Redirect("~/order/sales", False)
     End Sub
 
     Protected Sub btnFile_Click(sender As Object, e As EventArgs)
@@ -782,7 +782,7 @@ Partial Class Order_Default
             btnRework.Visible = LoginAccess("Rework")
             btnArchive.Visible = LoginAccess("Archive")
             btnCosting.Visible = LoginAccess("Costing")
-            btnShipment.Visible = LoginAccess("Shipment Schedule")
+            btnSales.Visible = LoginAccess("Sales")
             btnFile.Visible = LoginAccess("File")
 
             divActive.Visible = LoginAccess("Active")
@@ -1048,6 +1048,7 @@ Partial Class Order_Default
     Protected Sub MessageError(visible As Boolean, message As String)
         divError.Visible = visible : msgError.InnerText = message
     End Sub
+
     Protected Sub MessageError_DuplicateOrder(visible As Boolean, message As String)
         divErrorDuplicateOrder.Visible = visible : msgErrorDuplicateOrder.InnerText = message
     End Sub
