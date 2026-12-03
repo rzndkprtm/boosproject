@@ -446,9 +446,10 @@
                 const html = `
                     <div class="ticket-item ${active}" data-ticket-id="${ticket.Id}">
                         <div class="ticket-top">
-                            <span class="ticket-id">
-                                ${escapeHtml(ticket.TicketNo)}
-                            </span>
+                            <div style="min-width:0;">
+                                <span class="ticket-id">${escapeHtml(ticket.TicketNo)}</span>
+                                ${ticket.CustomerName ? `<span class="text-muted" style="font-size:12px; margin-left:6px;">· ${escapeHtml(ticket.CustomerName)}</span>` : ""}
+                            </div>
                             <span class="ticket-time">
                                 ${formatRelativeTime(ticket.LastMessageDate || ticket.CreatedDate)}
                             </span>
