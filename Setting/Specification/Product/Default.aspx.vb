@@ -65,7 +65,7 @@ Partial Class Setting_Specification_Product_Default
         Session("ActiveProduct") = ddlStatusSort.SelectedValue
         Session("SearchProduct") = txtSearch.Text
 
-        Response.Redirect("~/setting/specification/product/changestatus", False)
+        Response.Redirect("~/setting/specification/product/status", False)
     End Sub
 
     Protected Sub btnCopyProduct_Click(sender As Object, e As EventArgs)

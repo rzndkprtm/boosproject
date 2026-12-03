@@ -1,4 +1,4 @@
-﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="ChangeStatus.aspx.vb" Inherits="Setting_Specification_Product_ChangeStatus" MasterPageFile="~/Site.master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Product Status Change" %>
+﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Status.aspx.vb" Inherits="Setting_Specification_Product_Status" MasterPageFile="~/Site.master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Product Change Status" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="page-heading">

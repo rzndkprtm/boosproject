@@ -253,7 +253,7 @@
                                                                     <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalStatusOrder" onclick='<%# String.Format("return dataStatusOrder(`{0}`, `{1}`, `{2}`);", Eval("Id").ToString(), "Hold Order", Eval("Status").ToString()) %>'>Hold Order</a>
                                                                 </li>
                                                                 <li runat="server" visible='<%# VisibleShipmentOrder(Eval("Status").ToString(), Eval("Active")) %>'>
-                                                                    <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalShipmentOrder" onclick='<%# String.Format("return dataShipmentOrder(`{0}`);", Eval("Id").ToString()) %>'>Shipment Order</a>
+                                                                    <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalShipmentOrder" onclick='<%# String.Format("return dataShipmentOrder(`{0}`, `{1}`);", Eval("Id").ToString(), Eval("CompanyId").ToString()) %>'>Shipment Order</a>
                                                                 </li>
                                                                 <li runat="server" visible='<%# VisibleReceivePayment(Eval("Status").ToString(), Eval("Active")) %>'>
                                                                     <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalStatusOrder" onclick='<%# String.Format("return dataStatusOrder(`{0}`, `{1}`, `{2}`);", Eval("Id").ToString(), "Receive Payment", Eval("Status").ToString()) %>'>Receive Payment</a>
@@ -447,6 +447,7 @@
                 </div>
                 <div class="modal-body">
                     <asp:TextBox runat="server" ID="txtShipmentOrderId" style="display:none;"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtShipmentCompanyId" style="display:none;"></asp:TextBox>
                     <div class="row mb-2">
                         <div class="col-12 form-group">
                             <label class="form-label">Shipment Number</label>
@@ -675,8 +676,9 @@
         function showDuplicateOrder() {
             $("#modalDuplicateOrder").modal("show");
         }
-        function dataShipmentOrder(id) {
+        function dataShipmentOrder(id, companyId) {
             document.getElementById("<%=txtShipmentOrderId.ClientID %>").value = id;
+            document.getElementById("<%=txtShipmentCompanyId.ClientID %>").value = companyId;
         }
         function showShipmentOrder() {
             $("#modalShipmentOrder").modal("show");

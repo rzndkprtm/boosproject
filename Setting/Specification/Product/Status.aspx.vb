@@ -1,7 +1,7 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
 
-Partial Class Setting_Specification_Product_ChangeStatus
+Partial Class Setting_Specification_Product_Status
     Inherits Page
 
     Dim settingClass As New SettingClass
@@ -56,7 +56,7 @@ Partial Class Setting_Specification_Product_ChangeStatus
 
                 If Not ddlColourType.SelectedValue = "" Then colourString = "AND ColourType='" & ddlColourType.SelectedValue & "'"
 
-                Dim thisString As String = String.Format("SELECT Id FROM Products WHERE DesignId={0} AND (Status='In Stock' OR Status='Limited Stock' OR Status='Out of Stock') {1} {2} {3} {4} ORDER BY Id ASC", ddlDesignType.SelectedValue, blindString, tubeString, controlString, colourString)
+                Dim thisString As String = String.Format("SELECT Id FROM Products WHERE DesignId={0} AND (Status='In Stock' OR Status='Limited Stock' OR Status='Out of Stock' OR Status='' OR Status IS NULL) {1} {2} {3} {4} ORDER BY Id ASC", ddlDesignType.SelectedValue, blindString, tubeString, controlString, colourString)
                 Dim thisData As DataTable = settingClass.GetDataTable(thisString)
 
                 If Not thisData.Rows.Count = 0 Then
@@ -113,7 +113,7 @@ Partial Class Setting_Specification_Product_ChangeStatus
     Protected Sub BindDesignType()
         ddlDesignType.Items.Clear()
         Try
-            ddlDesignType.DataSource = settingClass.GetDataTable("SELECT * FROM Designs ORDER BY Name ASC")
+            ddlDesignType.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs ORDER BY Name ASC")
             ddlDesignType.DataTextField = "Name"
             ddlDesignType.DataValueField = "Id"
             ddlDesignType.DataBind()
