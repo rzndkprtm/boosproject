@@ -6043,6 +6043,27 @@ Partial Class Order_Method
             End If
 
             Dim tubeIstilah As String = "Standard"
+            If data.companyid = "3" Then
+                If data.companydetailid = "5" OrElse data.companydetailid = "6" Then
+                    tubeIstilah = String.Empty
+                    If tubename = "Gear Reduction 38mm" Then tubeIstilah = "Light"
+                    If tubename = "Gear Reduction 45mm" Then tubeIstilah = "Standard"
+                    If tubename = "Gear Reduction 49mm" Then tubeIstilah = "Heavy Duty"
+
+                    If data.customerid = "902" OrElse data.customerid = "953" Then tubeIstilah = "Light"
+                    groupfabric = orderClass.GetFabricGroupLocal("Roller", data.fabrictype)
+                End If
+                If data.companydetailid = "8" Then
+                    tubeIstilah = String.Empty
+
+                    If tubename = "Standard" Then tubeIstilah = "Standard"
+                    If tubename.Contains("Gear Reduction") Then tubeIstilah = "Gear Reduction"
+                    If tubename.Contains("Sunboss") Then tubeIstilah = "Sunboss"
+                    If tubename.Contains("Acmeda") Then tubeIstilah = "Acmeda"
+
+                    groupfabric = orderClass.GetFabricGroup(data.fabrictype)
+                End If
+            End If
 
             Dim groupName As String = String.Format("{0} - {1} - {2}", designname, tubeIstilah, groupfabric)
             priceproductgroup = orderClass.GetPriceProductGroupId(groupName, data.designid, pricegroupid)
