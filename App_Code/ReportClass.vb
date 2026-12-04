@@ -378,7 +378,7 @@ Public Class ReportClass
                 doc.Open()
 
                 If thisData IsNot Nothing AndAlso thisData.Columns.Count > 0 Then
-                    Dim identityColumns As New List(Of String) From {"OrderId", "CustomerName", "ProductionDate"}
+                    Dim identityColumns As New List(Of String) From {"OrderId", "CustomerName", "ProductionDate", "ShipmentDate"}
                     Dim productColumns As New List(Of DataColumn)
 
                     For Each column As DataColumn In thisData.Columns
@@ -430,6 +430,8 @@ Public Class ReportClass
                                     widths(i) = 2.5F
                                 Case "PRODUCTIONDATE"
                                     widths(i) = 1.8F
+                                Case "SHIPMENTDATE"
+                                    widths(i) = 1.8F
                                 Case Else
                                     widths(i) = 1.0F
                             End Select
@@ -454,6 +456,8 @@ Public Class ReportClass
                                     columnTitle = "Customer Name"
                                 Case "ProductionDate"
                                     columnTitle = "Production Date"
+                                Case "ShipmentDate"
+                                    columnTitle = "Shipment Date"
                             End Select
 
                             Dim headerCell As New PdfPCell(New Phrase(columnTitle, headerFont))
@@ -494,6 +498,13 @@ Public Class ReportClass
                                         End If
                                     End If
 
+                                    If String.Equals(column.ColumnName, "ShipmentDate", StringComparison.OrdinalIgnoreCase) AndAlso Not row.IsNull(column) Then
+                                        Dim productionDate As DateTime
+                                        If DateTime.TryParse(Convert.ToString(row(column)), productionDate) Then
+                                            cellValue = productionDate.ToString("dd MMM yyyy")
+                                        End If
+                                    End If
+
                                     Dim cellFont As Font = If(isTotal, totalFont, dataFont)
                                     Dim dataCell As New PdfPCell(New Phrase(cellValue, cellFont))
                                     dataCell.BackgroundColor = rowBackground
@@ -506,7 +517,7 @@ Public Class ReportClass
                                     dataCell.BorderWidth = 0.5F
 
                                     If String.Equals(column.ColumnName, "OrderId", StringComparison.OrdinalIgnoreCase) OrElse
-                                   String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) OrElse
+                                   String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(column.ColumnName, "ShipmentDate", StringComparison.OrdinalIgnoreCase) OrElse
                                    Not identityColumns.Contains(column.ColumnName, StringComparer.OrdinalIgnoreCase) Then
                                         dataCell.HorizontalAlignment = Element.ALIGN_CENTER
                                     Else
@@ -567,7 +578,7 @@ Public Class ReportClass
                     Return package.GetAsByteArray()
                 End If
 
-                Dim identityColumns As New List(Of String) From {"OrderId", "CustomerName", "ProductionDate"}
+                Dim identityColumns As New List(Of String) From {"OrderId", "CustomerName", "ProductionDate", "ShipmentDate"}
                 Dim columnCount As Integer = thisTable.Columns.Count
 
                 ' HEADER
@@ -581,6 +592,8 @@ Public Class ReportClass
                             ws.Cells(1, col + 1).Value = "CUSTOMER NAME"
                         Case "ProductionDate"
                             ws.Cells(1, col + 1).Value = "PRODUCTION DATE"
+                        Case "ShipmentDate"
+                            ws.Cells(1, col + 1).Value = "SHIPMENT DATE"
                         Case Else
                             ws.Cells(1, col + 1).Value = columnName.ToUpperInvariant()
                     End Select
@@ -611,13 +624,15 @@ Public Class ReportClass
 
                         If dr.IsNull(column) Then
                             cell.Value = Nothing
-                        ElseIf String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) Then
-                            Dim productionDate As DateTime
-                            If DateTime.TryParse(Convert.ToString(dr(column)), productionDate) Then
-                                cell.Value = productionDate
+                        ElseIf String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(column.ColumnName, "ShipmentDate", StringComparison.OrdinalIgnoreCase) Then
+
+                            Dim dateValue As DateTime
+
+                            If DateTime.TryParse(Convert.ToString(dr(column)), dateValue) Then
+                                cell.Value = dateValue
                                 cell.Style.Numberformat.Format = "dd MMM yyyy"
                             Else
-                                cell.Value = Convert.ToString(dr(column))
+                                cell.Value = Nothing
                             End If
                         Else
                             cell.Value = dr(column)
@@ -659,6 +674,8 @@ Public Class ReportClass
                         Case "CUSTOMERNAME"
                             ws.Column(col + 1).Width = 30
                         Case "PRODUCTIONDATE"
+                            ws.Column(col + 1).Width = 20
+                        Case "SHIPMENTDATE"
                             ws.Column(col + 1).Width = 20
                         Case Else
                             ws.Column(col + 1).Width = Math.Max(12, Math.Min(25, thisTable.Columns(col).ColumnName.Length + 3))

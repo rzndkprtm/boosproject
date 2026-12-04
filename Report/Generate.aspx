@@ -89,13 +89,13 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-footer text-start">
-                                <asp:Button runat="server" ID="btnSubmit" CssClass="btn btn-primary" Text="Submit" OnClick="btnSubmit_Click" />
-                                <asp:Button runat="server" ID="btnCancel" CssClass="btn btn-danger" Text="Cancel" OnClick="btnCancel_Click" />
-                            </div>
                         </div>
                     </ContentTemplate>
                 </asp:UpdatePanel>
+                <div class="card-footer text-start">
+                    <asp:Button runat="server" ID="btnSubmit" CssClass="btn btn-primary" Text="Submit" OnClick="btnSubmit_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
+                    <asp:Button runat="server" ID="btnCancel" CssClass="btn btn-danger" Text="Cancel" OnClick="btnCancel_Click" />
+                </div>
             </div>
         </section>
     </div>
@@ -105,6 +105,17 @@
                 <div class="card-body text-center">
                     <div class="spinner-border"></div>
                     <div class="mt-2">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade text-center" id="modalWaiting" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -147,6 +158,17 @@
             initUpdatePanelLoading();
             initChoices();
         });
+        function showWaiting(hideModal = null) {
+            $("#modalWaiting").modal("show");
+
+            setTimeout(function () {
+                $("#modalWaiting").modal("hide");
+                if (hideModal) {
+                    $(`#${hideModal}`).modal("hide");
+                }
+            }, 5000);
+            return true;
+        }
         window.history.replaceState(null, null, window.location.href);
     </script>
 </asp:Content>
