@@ -68,7 +68,7 @@
                     <li><a href="javascript:void(0);" runat="server" id="aUnsubmitOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalUnsubmitOrder">Unsubmit</a></li>
                     <li><a href="javascript:void(0);" runat="server" id="aProductionOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalProductionOrder">Production</a></li>
                     <li><a href="javascript:void(0);" runat="server" id="aHoldOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalHoldOrder">Hold</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aShippedOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalShippedOrder">Shipped</a></li>
+                    <li><a href="javascript:void(0);" runat="server" id="aShipmentOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalShipmentOrder">Shipment</a></li>
                     <li><a href="javascript:void(0);" runat="server" id="aCompleteOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalCompleteOrder">Complete</a></li>
                     <li><a href="javascript:void(0);" runat="server" id="aCancelOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalCancelOrder">Cancel</a></li>
                 </ul>
@@ -518,7 +518,6 @@
             </div>
         </section>
     </div>
-
     <div class="modal fade text-center" id="modalDeleteOrder" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
@@ -675,11 +674,11 @@
             </div>
         </div>
     </div>
-    <div class="modal fade text-left" id="modalShippedOrder" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal fade text-left" id="modalShipmentOrder" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">Shipped Order</h4>
+                    <h4 class="modal-title">Shipment Order</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -709,17 +708,17 @@
                             <asp:TextBox runat="server" ID="txtCourier" CssClass="form-control" placeholder="Courier ..." autocomplete="off"></asp:TextBox>
                         </div>
                     </div>		
-	                <div class="row mb-2" runat="server" id="divErrorShippedOrder">
+	                <div class="row mb-2" runat="server" id="divErrorShipmentOrder">
                         <div class="col-12">
                             <div class="alert alert-danger">
-                                <span runat="server" id="msgErrorShippedOrder"></span>
+                                <span runat="server" id="msgErrorShipmentOrder"></span>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnShippedOrder" CssClass="btn btn-info" Text="Submit" OnClick="btnShippedOrder_Click" OnClientClick="return showWaiting();" />
+                    <asp:Button runat="server" ID="btnShipmentOrder" CssClass="btn btn-info" Text="Submit" OnClick="btnShipmentOrder_Click" OnClientClick="return showWaiting();" />
                 </div>
             </div>
         </div>
@@ -1904,7 +1903,7 @@
         });
 
         [
-            "modalDeleteOrder", "modalQuoteOrder", "modalSubmitOrder", "modalDuplicateOrder", "modalNewOrder", "modalUnsubmitOrder", "modalProductionOrder", "modalHoldOrder", "modalShippedOrder", "modalCompleteOrder", "modalCancelOrder",
+            "modalDeleteOrder", "modalQuoteOrder", "modalSubmitOrder", "modalDuplicateOrder", "modalNewOrder", "modalUnsubmitOrder", "modalProductionOrder", "modalHoldOrder", "modalShipmentOrder", "modalCompleteOrder", "modalCancelOrder",
             "modalReworkOrder",
             "modalDetailQuote", "modalDownloadQuote", "modalSendQuote",
             "modalSendInvoice", "modalReceivePayment", "modalDownloadInvoice", "modalDownloadInvoiceCSV", "modalInvoiceNumber", "modalInvoiceData",
@@ -2141,8 +2140,8 @@
         function showCancelOrder() {
             $("#modalCancelOrder").modal("show");
         }
-        function showShippedOrder() {
-            $("#modalShippedOrder").modal("show");
+        function showShipmentOrder() {
+            $("#modalShipmentOrder").modal("show");
         }
         function showReworkOrder() {
             $("#modalReworkOrder").modal("show");

@@ -449,25 +449,21 @@
                     <asp:TextBox runat="server" ID="txtShipmentOrderId" style="display:none;"></asp:TextBox>
                     <asp:TextBox runat="server" ID="txtShipmentCompanyId" style="display:none;"></asp:TextBox>
                     <div class="row mb-2">
-                        <div class="col-12 form-group">
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
                             <label class="form-label">Shipment Number</label>
                             <asp:TextBox runat="server" ID="txtShipmentNumber" CssClass="form-control" placeholder="Shipment Number ..." autocomplete="off"></asp:TextBox>
                         </div>
-                    </div>
-                    <div class="row mb-2">
-                        <div class="col-12 form-group">
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
                             <label class="form-label">Shipment Date</label>
                             <asp:TextBox runat="server" TextMode="Date" ID="txtShipmentDate" CssClass="form-control"></asp:TextBox>
                         </div>
                     </div>
                     <div class="row mb-2">
-                        <div class="col-12 form-group">
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
                             <label class="form-label">Container Number</label>
                             <asp:TextBox runat="server" ID="txtContainerNumber" CssClass="form-control" placeholder="Container Number ..." autocomplete="off"></asp:TextBox>
                         </div>
-                    </div>
-                    <div class="row mb-2">
-                        <div class="col-12 form-group">
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
                             <label class="form-label">Container ETA</label>
                             <asp:TextBox runat="server" TextMode="Date" ID="txtContainerEta" CssClass="form-control"></asp:TextBox>
                         </div>
@@ -778,17 +774,7 @@
             }, 5000);
             return true;
         }
-        [
-            "modalBOEDownload",
-            "modalShipment",
-            "modalStatusOrder",
-            "modalDuplicateOrder",
-            "modalCancelOrder",
-            "modalShipmentOrder",
-            "modalOcean",
-            "modalOriginalOrder",
-            "modalLog"
-        ].forEach(function (id) {
+        ["modalBOEDownload", "modalShipment", "modalStatusOrder", "modalDuplicateOrder", "modalCancelOrder", "modalShipmentOrder", "modalOcean", "modalOriginalOrder", "modalLog"].forEach(function (id) {
             document.getElementById(id).addEventListener("hide.bs.modal", function () {
                 document.activeElement.blur();
                 document.body.focus();

@@ -742,41 +742,33 @@ Partial Class Order_Detail
         End Try
     End Sub
 
-    Protected Sub btnShippedOrder_Click(sender As Object, e As EventArgs)
-        MessageError_ShippedOrder(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showShippedOrder(); };"
+    Protected Sub btnShipmentOrder_Click(sender As Object, e As EventArgs)
+        MessageError_ShipmentOrder(False, String.Empty)
+        Dim thisScript As String = "window.onload = function() { showShipmentOrder(); };"
         Try
-            If msgErrorShippedOrder.InnerText = "" Then
-                Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Shipped Out', ShipmentNumber=@ShipmentNumber, ShipmentDate=@ShipmentDate, ContainerNumber=@ContainerNumber, ContainerETA=@ContainerETA, Courier=@Courier WHERE Id=@Id", thisConn)
-                        thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                        thisCmd.Parameters.AddWithValue("@ShipmentNumber", txtShipmentNumber.Text.Trim())
-                        thisCmd.Parameters.AddWithValue("@ShipmentDate", If(String.IsNullOrEmpty(txtShipmentDate.Text), CType(DBNull.Value, Object), txtShipmentDate.Text))
-                        thisCmd.Parameters.AddWithValue("@ContainerNumber", txtContainerNumber.Text.Trim())
-                        thisCmd.Parameters.AddWithValue("@ContainerETA", If(String.IsNullOrEmpty(txtContainerEta.Text), CType(DBNull.Value, Object), txtContainerEta.Text))
-                        thisCmd.Parameters.AddWithValue("@Courier", txtCourier.Text.Trim())
-                        thisConn.Open()
-                        thisCmd.ExecuteNonQuery()
-                    End Using
-                End Using
+            If txtShipmentNumber.Text = "" Then
+                MessageError_ShipmentOrder(True, "SHIPMENT NUMBER IS REQUIRED !")
+                ClientScript.RegisterStartupScript(Me.GetType(), "showShipmentOrder", thisScript, True)
+                Exit Sub
+            End If
+            If txtShipmentDate.Text = "" Then
+                MessageError_ShipmentOrder(True, "SHIPMENT DATE IS REQUIRED !")
+                ClientScript.RegisterStartupScript(Me.GetType(), "showShipmentOrder", thisScript, True)
+                Exit Sub
+            End If
+            If txtContainerNumber.Text = "" Then
+                MessageError_ShipmentOrder(True, "CONTAINER NUMBER IS REQUIRED !")
+                ClientScript.RegisterStartupScript(Me.GetType(), "showShipmentOrder", thisScript, True)
+                Exit Sub
+            End If
+            If txtCourier.Text = "" Then
+                MessageError_ShipmentOrder(True, "COURIER IS REQUIRED !")
+                ClientScript.RegisterStartupScript(Me.GetType(), "showShipmentOrder", thisScript, True)
+                Exit Sub
+            End If
 
-                'Dim thisData As DataRow = orderClass.GetDataRow("SELECT SUM(SellPrice) AS SellPrice, SUM(BuyPrice) AS BuyPrice, SUM(FactoryPrice) AS FactoryPrice FROM OrderCostings WHERE HeaderId='" & lblHeaderId.Text & "' AND Type='Final'")
-                'Dim priceSell As Decimal = If(IsDBNull(thisData("SellPrice")), 0D, CDec(thisData("SellPrice")))
-                'Dim priceBuy As Decimal = If(IsDBNull(thisData("BuyPrice")), 0D, CDec(thisData("BuyPrice")))
-                'Dim priceFactory As Decimal = If(IsDBNull(thisData("FactoryPrice")), 0D, CDec(thisData("FactoryPrice")))
-
-                'Dim finalSell As Decimal = priceSell + (priceSell * 10 / 100)
-                'Dim finalBuy As Decimal = priceBuy + (priceBuy * 10 / 100)
-                'Dim finalFactory As Decimal = priceFactory + (priceFactory * 10 / 100)
-                'If lblCompanyId.Text = "3" Then
-                '    finalSell = priceSell + (priceSell * 11 / 100)
-                '    finalBuy = priceBuy + (priceBuy * 11 / 100)
-                '    finalFactory = priceFactory + (priceFactory * 11 / 100)
-                'End If
-
+            If msgErrorShipmentOrder.InnerText = "" Then
                 'Using thisConn As New SqlConnection(myConn)
-                '    thisConn.Open()
-
                 '    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Shipped Out', ShipmentNumber=@ShipmentNumber, ShipmentDate=@ShipmentDate, ContainerNumber=@ContainerNumber, ContainerETA=@ContainerETA, Courier=@Courier WHERE Id=@Id", thisConn)
                 '        thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
                 '        thisCmd.Parameters.AddWithValue("@ShipmentNumber", txtShipmentNumber.Text.Trim())
@@ -784,35 +776,64 @@ Partial Class Order_Detail
                 '        thisCmd.Parameters.AddWithValue("@ContainerNumber", txtContainerNumber.Text.Trim())
                 '        thisCmd.Parameters.AddWithValue("@ContainerETA", If(String.IsNullOrEmpty(txtContainerEta.Text), CType(DBNull.Value, Object), txtContainerEta.Text))
                 '        thisCmd.Parameters.AddWithValue("@Courier", txtCourier.Text.Trim())
+                '        thisConn.Open()
                 '        thisCmd.ExecuteNonQuery()
                 '    End Using
-
-                '    Using thisCmd As SqlCommand = New SqlCommand("DELETE FROM OrderSales WHERE Id=@Id; INSERT INTO OrderSales VALUES (@Id, @SellPrice, @BuyPrice, @FactoryPrice, @SellPaid, @BuyPaid, @FactoryPaid)", thisConn)
-                '        thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                '        thisCmd.Parameters.AddWithValue("@SellPrice", finalSell)
-                '        thisCmd.Parameters.AddWithValue("@BuyPrice", finalBuy)
-                '        thisCmd.Parameters.AddWithValue("@FactoryPrice", finalFactory)
-                '        thisCmd.Parameters.AddWithValue("@SellPaid", 0)
-                '        thisCmd.Parameters.AddWithValue("@BuyPaid", 0)
-                '        thisCmd.Parameters.AddWithValue("@FactoryPaid", 0)
-                '        thisCmd.ExecuteNonQuery()
-                '    End Using
-
-                '    thisConn.Close()
                 'End Using
 
-                dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Order Shipped"}
+                Dim thisData As DataRow = orderClass.GetDataRow("SELECT SUM(SellPrice) AS SellPrice, SUM(BuyPrice) AS BuyPrice, SUM(FactoryPrice) AS FactoryPrice FROM OrderCostings WHERE HeaderId='" & lblHeaderId.Text & "' AND Type='Final'")
+                Dim priceSell As Decimal = If(IsDBNull(thisData("SellPrice")), 0D, CDec(thisData("SellPrice")))
+                Dim priceBuy As Decimal = If(IsDBNull(thisData("BuyPrice")), 0D, CDec(thisData("BuyPrice")))
+                Dim priceFactory As Decimal = If(IsDBNull(thisData("FactoryPrice")), 0D, CDec(thisData("FactoryPrice")))
+
+                Dim finalSell As Decimal = priceSell + (priceSell * 10 / 100)
+                Dim finalBuy As Decimal = priceBuy + (priceBuy * 10 / 100)
+                Dim finalFactory As Decimal = priceFactory + (priceFactory * 10 / 100)
+                If lblCompanyId.Text = "3" Then
+                    finalSell = priceSell + (priceSell * 11 / 100)
+                    finalBuy = priceBuy + (priceBuy * 11 / 100)
+                    finalFactory = priceFactory + (priceFactory * 11 / 100)
+                End If
+
+                Using thisConn As New SqlConnection(myConn)
+                    thisConn.Open()
+
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Shipped Out', ShipmentNumber=@ShipmentNumber, ShipmentDate=@ShipmentDate, ContainerNumber=@ContainerNumber, ContainerETA=@ContainerETA, Courier=@Courier WHERE Id=@Id", thisConn)
+                        thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
+                        thisCmd.Parameters.AddWithValue("@ShipmentNumber", txtShipmentNumber.Text.Trim())
+                        thisCmd.Parameters.AddWithValue("@ShipmentDate", If(String.IsNullOrEmpty(txtShipmentDate.Text), CType(DBNull.Value, Object), txtShipmentDate.Text))
+                        thisCmd.Parameters.AddWithValue("@ContainerNumber", txtContainerNumber.Text.Trim())
+                        thisCmd.Parameters.AddWithValue("@ContainerETA", If(String.IsNullOrEmpty(txtContainerEta.Text), CType(DBNull.Value, Object), txtContainerEta.Text))
+                        thisCmd.Parameters.AddWithValue("@Courier", txtCourier.Text.Trim())
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+
+                    Using thisCmd As SqlCommand = New SqlCommand("DELETE FROM OrderSales WHERE Id=@Id; INSERT INTO OrderSales VALUES (@Id, @SellPrice, @BuyPrice, @FactoryPrice, @SellPaid, @BuyPaid, @FactoryPaid, NULL, NULL, NULL)", thisConn)
+                        thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
+                        thisCmd.Parameters.AddWithValue("@SellPrice", finalSell)
+                        thisCmd.Parameters.AddWithValue("@BuyPrice", finalBuy)
+                        thisCmd.Parameters.AddWithValue("@FactoryPrice", finalFactory)
+                        thisCmd.Parameters.AddWithValue("@SellPaid", 0)
+                        thisCmd.Parameters.AddWithValue("@BuyPaid", 0)
+                        thisCmd.Parameters.AddWithValue("@FactoryPaid", 0)
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+
+                    thisConn.Close()
+                End Using
+
+                dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Order Shipment"}
                 orderClass.Logs(dataLog)
 
                 url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
                 Response.Redirect(url, False)
             End If
         Catch ex As Exception
-            MessageError_ShippedOrder(True, ex.ToString())
+            MessageError_ShipmentOrder(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
-                MessageError_ShippedOrder(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+                MessageError_ShipmentOrder(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
             End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showShippedOrder", thisScript, True)
+            ClientScript.RegisterStartupScript(Me.GetType(), "showShipmentOrder", thisScript, True)
         End Try
     End Sub
 
@@ -2266,7 +2287,7 @@ Partial Class Order_Detail
             aUnsubmitOrder.Visible = False
             aProductionOrder.Visible = False
             aHoldOrder.Visible = False
-            aShippedOrder.Visible = False
+            aShipmentOrder.Visible = False
             aCompleteOrder.Visible = False
             aCancelOrder.Visible = False
 
@@ -2568,7 +2589,7 @@ Partial Class Order_Detail
                     aUnsubmitOrder.Visible = True
                     aHoldOrder.Visible = True
                     aCancelOrder.Visible = True
-                    aShippedOrder.Visible = True
+                    aShipmentOrder.Visible = True
                     aShipmentSchedule.Visible = True
 
                     btnInvoice.Visible = True
@@ -2694,7 +2715,7 @@ Partial Class Order_Detail
                 divDateAction.Attributes.Add("onclick", "showOrderDate()")
                 divDateAction.Style.Add("cursor", "pointer")
 
-                divShipmentAction.Attributes.Add("onclick", "showShippedOrder()")
+                divShipmentAction.Attributes.Add("onclick", "showShipmentOrder()")
                 divShipmentAction.Style.Add("cursor", "pointer")
 
                 divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
@@ -2861,7 +2882,7 @@ Partial Class Order_Detail
                     btnUpdateStatus.Visible = True
                     aHoldOrder.Visible = True
                     aCancelOrder.Visible = True
-                    aShippedOrder.Visible = True
+                    aShipmentOrder.Visible = True
                     aShipmentSchedule.Visible = True
 
                     btnInvoice.Visible = True
@@ -3137,7 +3158,7 @@ Partial Class Order_Detail
                         btnUpdateStatus.Visible = True
                         aHoldOrder.Visible = True
                         aCancelOrder.Visible = True
-                        aShippedOrder.Visible = True
+                        aShipmentOrder.Visible = True
 
                         btnInvoice.Visible = True
                         liDividerInvoice.Visible = True
@@ -3618,7 +3639,7 @@ Partial Class Order_Detail
                 If lblOrderStatus.Text = "In Production" Then
                     btnUpdateStatus.Visible = True
                     aHoldOrder.Visible = True
-                    aShippedOrder.Visible = True
+                    aShipmentOrder.Visible = True
                     aCancelOrder.Visible = True
 
                     aShipmentSchedule.Visible = True
@@ -3715,7 +3736,7 @@ Partial Class Order_Detail
                 End If
                 If lblOrderStatus.Text = "In Production" Then
                     btnUpdateStatus.Visible = True
-                    aShippedOrder.Visible = True
+                    aShipmentOrder.Visible = True
 
                     btnInvoice.Visible = True
                     liDividerInvoice.Visible = True
@@ -3736,7 +3757,7 @@ Partial Class Order_Detail
                 End If
                 If lblOrderStatus.Text = "On Hold" Then
                     btnUpdateStatus.Visible = True
-                    aShippedOrder.Visible = True
+                    aShipmentOrder.Visible = True
 
                     btnInvoice.Visible = True
                     liDividerInvoice.Visible = True
@@ -3774,7 +3795,7 @@ Partial Class Order_Detail
 
                     btnPackingList.Visible = True
 
-                    divShipmentAction.Attributes.Add("onclick", "showShippedOrder()")
+                    divShipmentAction.Attributes.Add("onclick", "showShipmentOrder()")
                     divShipmentAction.Style.Add("cursor", "pointer")
                 End If
 
@@ -4341,7 +4362,7 @@ Partial Class Order_Detail
         MessageError_InvoiceData(visible, message)
 
         MessageError_CancelOrder(visible, message)
-        MessageError_ShippedOrder(visible, message)
+        MessageError_ShipmentOrder(visible, message)
     End Sub
 
     Protected Sub MessageError(visible As Boolean, message As String)
@@ -4401,8 +4422,8 @@ Partial Class Order_Detail
         divErrorInvoiceData.Visible = visible : msgErrorInvoiceData.InnerText = message
     End Sub
 
-    Protected Sub MessageError_ShippedOrder(visible As Boolean, message As String)
-        divErrorShippedOrder.Visible = visible : msgErrorShippedOrder.InnerText = message
+    Protected Sub MessageError_ShipmentOrder(visible As Boolean, message As String)
+        divErrorShipmentOrder.Visible = visible : msgErrorShipmentOrder.InnerText = message
     End Sub
 
     Protected Function VisibleCopy(productId As String) As Boolean

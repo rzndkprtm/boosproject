@@ -68,15 +68,60 @@
                                             <asp:BoundField DataField="Id" HeaderText="ID" />
                                             <asp:BoundField DataField="OrderId" HeaderText="Order ID" />
                                             <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" />
-                                            <asp:BoundField DataField="OrderNumber" HeaderText="Order Number" ItemStyle-Wrap="true" />
-                                            <asp:BoundField DataField="OrderName" HeaderText="Order Name" ItemStyle-Wrap="true" />
-                                            <asp:TemplateField ItemStyle-Width="150px" ItemStyle-HorizontalAlign="Center">
+                                            <asp:TemplateField HeaderText="Sell Price" ItemStyle-Width="120px">
+                                                <ItemTemplate>
+                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("SellPrice")) %>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Sell Paid" ItemStyle-Width="120px">
+                                                <ItemTemplate>
+                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("SellPaid")) %>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Sell Desc">
+                                                <ItemTemplate>
+                                                    <asp:Label runat="server" Text='<%# If(String.IsNullOrEmpty(If(Eval("SellDescription"), "").ToString()), "-", If(If(Eval("SellDescription"), "").ToString().Length > 100, Server.HtmlEncode(If(Eval("SellDescription"), "").ToString().Substring(0, 100)) & " ", Server.HtmlEncode(If(Eval("SellDescription"), "").ToString()))) %>'></asp:Label>
+                                                    <asp:LinkButton runat="server" Text="Full Description" CssClass="text-primary text-decoration-none" CausesValidation="false" Visible='<%# If(Eval("SellDescription"), "").ToString().Length > 100 %>' OnClientClick='<%# "showDescription(" & System.Web.HttpUtility.JavaScriptStringEncode(If(Eval("SellDescription"), "").ToString(), True) & "); return false;" %>'></asp:LinkButton>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Buy Price" ItemStyle-Width="120px">
+                                                <ItemTemplate>
+                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("BuyPrice")) %>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Buy Paid" ItemStyle-Width="120px">
+                                                <ItemTemplate>
+                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("BuyPaid")) %>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Buy Desc">
+                                                <ItemTemplate>
+                                                    <asp:Label runat="server" Text='<%# If(String.IsNullOrEmpty(If(Eval("BuyDescription"), "").ToString()), "-", If(If(Eval("BuyDescription"), "").ToString().Length > 100, Server.HtmlEncode(If(Eval("BuyDescription"), "").ToString().Substring(0, 100)) & " ", Server.HtmlEncode(If(Eval("BuyDescription"), "").ToString()))) %>'></asp:Label>
+                                                    <asp:LinkButton runat="server" Text="Full Description" CssClass="text-primary text-decoration-none" CausesValidation="false" Visible='<%# If(Eval("BuyDescription"), "").ToString().Length > 100 %>' OnClientClick='<%# "showDescription(" & System.Web.HttpUtility.JavaScriptStringEncode(If(Eval("BuyDescription"), "").ToString(), True) & "); return false;" %>'></asp:LinkButton>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Factory Price" ItemStyle-Width="120px">
+                                                <ItemTemplate>
+                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("FactoryPrice")) %>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Factory Paid" ItemStyle-Width="120px">
+                                                <ItemTemplate>
+                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("FactoryPaid")) %>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Factory Desc">
+                                                <ItemTemplate>
+                                                    <asp:Label runat="server" Text='<%# If(String.IsNullOrEmpty(If(Eval("FactoryDescription"), "").ToString()), "-", If(If(Eval("FactoryDescription"), "").ToString().Length > 100, Server.HtmlEncode(If(Eval("FactoryDescription"), "").ToString().Substring(0, 100)) & " ", Server.HtmlEncode(If(Eval("FactoryDescription"), "").ToString()))) %>'></asp:Label>
+                                                    <asp:LinkButton runat="server" Text="Full Description" CssClass="text-primary text-decoration-none" CausesValidation="false" Visible='<%# If(Eval("FactoryDescription"), "").ToString().Length > 100 %>' OnClientClick='<%# "showDescription(" & System.Web.HttpUtility.JavaScriptStringEncode(If(Eval("FactoryDescription"), "").ToString(), True) & "); return false;" %>'></asp:LinkButton>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField ItemStyle-Width="100px" ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                     <ul class="dropdown-menu">
-                                                        <li><a class="dropdown-item" id="aDetail" href='<%# Page.ResolveUrl("~/order/detail?orderid=" & Eval("Id").ToString()) %>'>Detail</a></li>
                                                         <li>
-                                                            <a href="javascript:void(0);" class="dropdown-item" onclick="showLog('OrderSales', '<%# Eval("Id") %>')">Log</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalChange" onclick='<%# String.Format("return dataChange(`{0}`, `{1}`, `{2}`, `{3}`);", Eval("Id").ToString(), Eval("SellPrice"), Eval("SellPaid"), Eval("SellDescription").ToString()) %>'>Change</a>
                                                         </li>
                                                     </ul>
                                                 </ItemTemplate>
@@ -103,6 +148,102 @@
                 </asp:UpdatePanel>
             </div>
         </section>
+    </div>
+    <div class="modal fade text-left" id="modalChange" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-danger">
+                    <h5 class="modal-title white">Change</h5>
+                </div>
+                <div class="modal-body">
+                    <asp:TextBox runat="server" ID="txtSalesId" style="display:none;"></asp:TextBox>
+                    <div class="row mb-2" runat="server" id="divSell">
+                        <div class="col-12 form-group">
+                            <div class="divider">
+                                <div class="divider-text">SELL</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Sell Price</label>
+                            <asp:TextBox runat="server" ID="txtSellPrice" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                        </div>
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Sell Paid</label>
+                            <asp:TextBox runat="server" ID="txtSellPaid" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                        </div>
+                        <div class="col-12 form-group">
+                            <label class="form-label">Description</label>
+                            <asp:TextBox runat="server" TextMode="MultiLine" ID="txtSellDescription" Height="70px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="row mb-2" runat="server" id="divBuy">
+                        <div class="col-12 form-group">
+                            <div class="divider">
+                                <div class="divider-text">BUY</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Buy Price</label>
+                            <asp:TextBox runat="server" ID="txtBuyPrice" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                        </div>
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Buy Paid</label>
+                            <asp:TextBox runat="server" ID="txtBuyPaid" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                        </div>
+                        <div class="col-12 form-group">
+                            <label class="form-label">Description</label>
+                            <asp:TextBox runat="server" TextMode="MultiLine" ID="txtBuyDescription" Height="70px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="row mb-2" runat="server" id="divFactory">
+                        <div class="col-12 form-group">
+                            <div class="divider">
+                                <div class="divider-text">FACTORY</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Factory Price</label>
+                            <asp:TextBox runat="server" ID="txtFactoryPrice" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                        </div>
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Factory Paid</label>
+                            <asp:TextBox runat="server" ID="txtFactoryPaid" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                        </div>
+                        <div class="col-12 form-group">
+                            <label class="form-label">Description</label>
+                            <asp:TextBox runat="server" TextMode="MultiLine" ID="txtFactoryDescription" Height="70px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="row" runat="server" id="divErrorChange">
+                        <div class="col-12">
+                            <div class="alert alert-danger">
+                                <span runat="server" id="msgErrorChangeOrder"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnChange" CssClass="btn btn-danger" Text="Submit" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modalDescription" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalDescriptionLabel">Full Description</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="fullDescription" style="white-space: pre-wrap; overflow-wrap: anywhere;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
     </div>
     <div class="modal fade text-center" id="modalWaiting" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
@@ -148,64 +289,23 @@
                 if (loading) {
                     loading.style.display = "none";
                 }
-                bindGridRowClick();
             });
-        }
-        function bindGridRowClick() {
-            const gv = document.getElementById('<%= gvList.ClientID %>');
-            if (!gv) {
-                return;
-            }
-            for (let i = 1; i < gv.rows.length; i++) {
-                const row = gv.rows[i];
-                row.style.cursor = "pointer";
-                row.onclick = function (e) {
-                    if (e.target.closest("a") || e.target.closest("button") || e.target.closest("[data-bs-toggle]") || e.target.closest(".dropdown-menu")) {
-                        return;
-                    }
-                    const btn = this.querySelector("a[id*='aDetail']");
-                    if (btn) {
-                        btn.click();
-                    }
-                };
-            }
         }
         document.addEventListener("DOMContentLoaded", function () {
             initUpdatePanelLoading();
-            bindGridRowClick();
         });
-        function showLog(type, dataId) {
-            $("#logError").addClass("d-none").html("");
-            $("#tblLogs tbody").html("");
-            $("#modalLog").modal("show");
-
-            $.ajax({
-                type: "POST",
-                url: "Method.aspx/GetLogs",
-                data: JSON.stringify({ type: type, dataId: dataId }),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-
-                success: function (res) {
-                    const logs = res.d;
-
-                    if (!logs || logs.length === 0) {
-                        $("#tblLogs tbody").html(
-                            `<tr><td class="text-center">DATA LOG NOT FOUND</td></tr>`
-                        );
-                        return;
-                    }
-
-                    let html = "";
-                    logs.forEach(r => {
-                        html += `<tr><td>${r.TextLog}</td></tr>`;
-                    });
-                    $("#tblLogs tbody").html(html);
-                },
-                error: function (err) {
-                    $("#logError").removeClass("d-none").html("FAILED TO LOAD LOG DATA");
-                }
-            });
+        function dataChange(id, sellPrice, sellPaid, sellDesc) {
+            document.getElementById("<%=txtSalesId.ClientID %>").value = id;
+            document.getElementById("<%=txtSellPrice.ClientID %>").value = sellPrice;
+            document.getElementById("<%=txtSellPaid.ClientID %>").value = sellPaid;
+            document.getElementById("<%=txtSellDescription.ClientID %>").value = sellDesc;
+        }
+        function showChange() {
+            $("#modalChange").modal("show");
+        }
+        function showDescription(description) {
+            document.getElementById("fullDescription").textContent = description || "-";
+            $("#modalDescription").modal("show");
         }
         function showWaiting(hideModal = null) {
             $("#modalWaiting").modal("show");
@@ -218,6 +318,16 @@
             }, 5000);
             return true;
         }
+        ["modalChange", "modalDescription"].forEach(function (id) {
+            const modal = document.getElementById(id);
+
+            if (modal) {
+                modal.addEventListener("hide.bs.modal", function () {
+                    document.activeElement.blur();
+                    document.body.focus();
+                });
+            }
+        });
         window.history.replaceState(null, null, window.location.href);
     </script>
 </asp:Content>

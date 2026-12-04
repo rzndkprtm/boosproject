@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Globalization
 
 Partial Class Order_Sales_Default
     Inherits Page
@@ -7,6 +8,8 @@ Partial Class Order_Sales_Default
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
     Dim url As String = String.Empty
     Dim dataLog As Object() = Nothing
+    Dim enUS As CultureInfo = New CultureInfo("en-US")
+    Dim idID As New CultureInfo("id-ID")
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -74,7 +77,19 @@ Partial Class Order_Sales_Default
             gvList.DataSource = orderClass.GetDataTableSP("sp_OrderSales_List", params)
             gvList.DataBind()
 
-            gvList.Columns(1).Visible = LoginAccess("Visible ID")
+            gvList.Columns(1).Visible = LoginAccess("Visible ID") ' ID
+
+            gvList.Columns(4).Visible = LoginAccess("Visible Sell Price") ' SELL PRICE
+            gvList.Columns(5).Visible = LoginAccess("Visible Sell Paid") ' SELL PAID
+            gvList.Columns(6).Visible = LoginAccess("Visible Sell Description") ' SELL DESC
+
+            gvList.Columns(7).Visible = LoginAccess("Visible Buy Price") ' BUY PRICE
+            gvList.Columns(8).Visible = LoginAccess("Visible Buy Paid") ' BUY PAID
+            gvList.Columns(9).Visible = LoginAccess("Visible Buy Description") ' BUY DESC
+
+            gvList.Columns(10).Visible = LoginAccess("Visible Factory Price") ' FACTORY PRICE
+            gvList.Columns(11).Visible = LoginAccess("Visible Factory Paid") ' FACTORY PAID
+            gvList.Columns(12).Visible = LoginAccess("Visible Factory Description") ' FACTORY DESC
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -137,6 +152,23 @@ Partial Class Order_Sales_Default
             navPager.Visible = False
         End Try
     End Sub
+
+    Protected Function BindValue(companyId As String, price As Decimal) As String
+        Dim result As String = String.Empty
+        Try
+            result = "$ 0"
+            If companyId = "3" Then result = "Rp 0"
+            If price > 0 Then
+                result = String.Format("$ {0}", price.ToString("N2", enUS))
+                If companyId = "3" Then
+                    result = String.Format("Rp {0}", price.ToString("N2", idID))
+                End If
+            End If
+        Catch ex As Exception
+            result = "ERROR"
+        End Try
+        Return result
+    End Function
 
     Protected Sub MessageError(visible As Boolean, message As String)
         divError.Visible = visible : msgError.InnerText = message
