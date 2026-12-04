@@ -121,7 +121,7 @@
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                     <ul class="dropdown-menu">
                                                         <li>
-                                                            <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalChange" onclick='<%# String.Format("return dataChange(`{0}`, `{1}`, `{2}`, `{3}`);", Eval("Id").ToString(), Eval("SellPrice"), Eval("SellPaid"), Eval("SellDescription").ToString()) %>'>Change</a>
+                                                            <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalChange" onclick='<%# String.Format("return dataChange(`{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}`, `{7}`, `{8}`, `{9}`);", Eval("Id"), Convert.ToDecimal(If(Eval("SellPrice") Is DBNull.Value, 0, Eval("SellPrice"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToDecimal(If(Eval("SellPaid") Is DBNull.Value, 0, Eval("SellPaid"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Eval("SellDescription"), Convert.ToDecimal(If(Eval("BuyPrice") Is DBNull.Value, 0, Eval("BuyPrice"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToDecimal(If(Eval("BuyPaid") Is DBNull.Value, 0, Eval("BuyPaid"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Eval("BuyDescription"), Convert.ToDecimal(If(Eval("FactoryPrice") Is DBNull.Value, 0, Eval("FactoryPrice"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToDecimal(If(Eval("FactoryPaid") Is DBNull.Value, 0, Eval("FactoryPaid"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Eval("FactoryDescription")) %>'>Change</a>
                                                         </li>
                                                     </ul>
                                                 </ItemTemplate>
@@ -294,11 +294,19 @@
         document.addEventListener("DOMContentLoaded", function () {
             initUpdatePanelLoading();
         });
-        function dataChange(id, sellPrice, sellPaid, sellDesc) {
+        function dataChange(id, sellPrice, sellPaid, sellDesc, buyPrice, buyPaid, buyDesc, factoryPrice, factoryPaid, factoryDesc) {
             document.getElementById("<%=txtSalesId.ClientID %>").value = id;
             document.getElementById("<%=txtSellPrice.ClientID %>").value = sellPrice;
             document.getElementById("<%=txtSellPaid.ClientID %>").value = sellPaid;
             document.getElementById("<%=txtSellDescription.ClientID %>").value = sellDesc;
+
+            document.getElementById("<%=txtBuyPrice.ClientID %>").value = buyPrice;
+            document.getElementById("<%=txtBuyPaid.ClientID %>").value = buyPaid;
+            document.getElementById("<%=txtBuyDescription.ClientID %>").value = buyDesc;
+
+            document.getElementById("<%=txtFactoryPrice.ClientID %>").value = factoryPrice;
+            document.getElementById("<%=txtFactoryPaid.ClientID %>").value = factoryPaid;
+            document.getElementById("<%=txtFactoryDescription.ClientID %>").value = factoryDesc;
         }
         function showChange() {
             $("#modalChange").modal("show");

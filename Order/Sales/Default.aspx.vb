@@ -90,6 +90,29 @@ Partial Class Order_Sales_Default
             gvList.Columns(10).Visible = LoginAccess("Visible Factory Price") ' FACTORY PRICE
             gvList.Columns(11).Visible = LoginAccess("Visible Factory Paid") ' FACTORY PAID
             gvList.Columns(12).Visible = LoginAccess("Visible Factory Description") ' FACTORY DESC
+
+            divSell.Visible = False
+            divBuy.Visible = False
+            divFactory.Visible = False
+
+            If Session("RoleName") = "Developer" Then
+                divSell.Visible = True
+                divBuy.Visible = True
+                divFactory.Visible = True
+            End If
+            If Session("RoleName") = "IT" Then
+                divSell.Visible = True
+                divBuy.Visible = True
+                divFactory.Visible = True
+            End If
+            If Session("RoleName") = "Factory Office" Then
+                divSell.Visible = True
+                divBuy.Visible = True
+                divFactory.Visible = True
+            End If
+            If Session("RoleName") = "Account" Then
+                divSell.Visible = True
+            End If
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
