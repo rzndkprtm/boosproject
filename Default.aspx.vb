@@ -7,9 +7,7 @@ Partial Class _Default
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
-        If Not IsPostBack Then
-            BindData()
-        End If
+        Response.Redirect("~/home", False)
     End Sub
 
     Protected Sub BindData()
@@ -46,7 +44,6 @@ Partial Class _Default
                 Case Else
                     secDefault.Visible = False
             End Select
-
         Catch ex As Exception
         End Try
     End Sub
