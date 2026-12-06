@@ -444,11 +444,12 @@ Public Class ReportClass
 
 
     ' START ORDER DETAILS
-    Public Function OrderDetailPDF(companyId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderDetailPDF(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
         Try
             Using ms As New MemoryStream()
                 Dim params As New List(Of SqlParameter) From {
                     New SqlParameter("@CompanyId", If(String.IsNullOrWhiteSpace(companyId), CType(DBNull.Value, Object), companyId)),
+                    New SqlParameter("@CompanyDetailId", If(String.IsNullOrWhiteSpace(companyDetailId), CType(DBNull.Value, Object), companyDetailId)),
                     New SqlParameter("@DesignId", If(String.IsNullOrWhiteSpace(designType), CType(DBNull.Value, Object), designType)),
                     New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
                     New SqlParameter("@StartDate", startDate),
@@ -640,12 +641,13 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderDetailExcel(companyId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderDetailExcel(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
         Try
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial
 
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@CompanyId", If(String.IsNullOrWhiteSpace(companyId), CType(DBNull.Value, Object), companyId)),
+                New SqlParameter("@CompanyDetailId", If(String.IsNullOrWhiteSpace(companyDetailId), CType(DBNull.Value, Object), companyDetailId)),
                 New SqlParameter("@DesignId", If(String.IsNullOrWhiteSpace(designType), CType(DBNull.Value, Object), designType)),
                 New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
                 New SqlParameter("@StartDate", startDate),
@@ -779,10 +781,11 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderDetailCSV(companyId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderDetailCSV(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
         Try
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@CompanyId", If(String.IsNullOrWhiteSpace(companyId), CType(DBNull.Value, Object), companyId)),
+                New SqlParameter("@CompanyDetailId", If(String.IsNullOrWhiteSpace(companyDetailId), CType(DBNull.Value, Object), companyDetailId)),
                 New SqlParameter("@DesignId", If(String.IsNullOrWhiteSpace(designType), CType(DBNull.Value, Object), designType)),
                 New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
                 New SqlParameter("@StartDate", startDate),

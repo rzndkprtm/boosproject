@@ -158,7 +158,7 @@ Partial Class Report_Generate
                             customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim pdfBytes As Byte() = reportClass.OrderDetailPDF(ddlCompany.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
+                        Dim pdfBytes As Byte() = reportClass.OrderDetailPDF(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
 
                         Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
 
@@ -175,7 +175,7 @@ Partial Class Report_Generate
                             customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim excelBytes As Byte() = reportClass.OrderDetailExcel(ddlCompany.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
+                        Dim excelBytes As Byte() = reportClass.OrderDetailExcel(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
 
                         Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
 
@@ -198,7 +198,7 @@ Partial Class Report_Generate
                             customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim csvBytes As Byte() = reportClass.OrderDetailCSV(ddlCompany.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
+                        Dim csvBytes As Byte() = reportClass.OrderDetailCSV(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
 
                         Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
 
