@@ -1506,7 +1506,7 @@ Public Class PreviewClass
                     Dim table As New PdfPTable(7)
                     table.WidthPercentage = 100
 
-                    Dim items(31, rollerData.Rows.Count - 1) As String
+                    Dim items(32, rollerData.Rows.Count - 1) As String
 
                     For i As Integer = 0 To rollerData.Rows.Count - 1
                         Dim number As Integer = i + 1
@@ -1515,6 +1515,8 @@ Public Class PreviewClass
                         Dim blindName As String = rollerData.Rows(i)("BlindName").ToString()
                         Dim blindAlias As String = rollerData.Rows(i)("BlindAlias").ToString()
                         Dim tubeType As String = rollerData.Rows(i)("TubeType").ToString()
+
+                        Dim sideChannel As String = rollerData.Rows(i)("SideChannel").ToString()
 
                         Dim tubeName As String = GetItemData("SELECT Name FROM ProductTubes WHERE Id='" & rollerData.Rows(i)("TubeType").ToString() & "'")
                         Dim tubeAlias As String = GetItemData("SELECT Alias FROM ProductTubes WHERE Id='" & rollerData.Rows(i)("TubeType").ToString() & "'")
@@ -1592,7 +1594,7 @@ Public Class PreviewClass
 
                         Dim bottomType As String = GetItemData("SELECT Name FROM Bottoms WHERE Id='" & rollerData.Rows(i)("BottomType").ToString() & "'")
                         Dim bottomColour As String = GetItemData("SELECT Colour FROM BottomColours WHERE Id='" & rollerData.Rows(i)("BottomColour").ToString() & "'")
-                        If blindName = "Single Side Channel" OrElse blindName = "Full Cassette" Then
+                        If blindName = "Cassette" AndAlso sideChannel = "Yes" Then
                             bottomType = "Cassette" : bottomColour = "White"
                         End If
 
@@ -1662,13 +1664,14 @@ Public Class PreviewClass
                         items(21, i) = bottomType
                         items(22, i) = bottomColour
                         items(23, i) = rollerData.Rows(i)("FlatOption").ToString()
-                        items(24, i) = rollerData.Rows(i)("BracketExtension").ToString()
-                        items(25, i) = rollerData.Rows(i)("SpringAssist").ToString()
-                        items(26, i) = rollerData.Rows(i)("BracketSize").ToString()
-                        items(27, i) = rollerData.Rows(i)("Adjusting").ToString()
-                        items(28, i) = rollerData.Rows(i)("TopTrack").ToString()
-                        items(29, i) = rollerData.Rows(i)("PrintingImage").ToString()
-                        items(30, i) = rollerData.Rows(i)("Notes").ToString()
+                        items(24, i) = sideChannel
+                        items(25, i) = rollerData.Rows(i)("BracketExtension").ToString()
+                        items(26, i) = rollerData.Rows(i)("SpringAssist").ToString()
+                        items(27, i) = rollerData.Rows(i)("BracketSize").ToString()
+                        items(28, i) = rollerData.Rows(i)("Adjusting").ToString()
+                        items(29, i) = rollerData.Rows(i)("TopTrack").ToString()
+                        items(30, i) = rollerData.Rows(i)("PrintingImage").ToString()
+                        items(31, i) = rollerData.Rows(i)("Notes").ToString()
                     Next
 
                     For i As Integer = 0 To items.GetLength(1) - 1 Step 6
@@ -1677,9 +1680,9 @@ Public Class PreviewClass
                         Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
                         Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
 
-                        Dim headers As String() = {"", "Location", "Mounting", "Roller Type", "Tube Type", "Control Type", "Bracket Colour", "Fabric Type", "Fabric Colour", "Roll Direction", "Width (mm)", "Drop (mm)", "Control Position", "Remote Type", "Battery Charger", "Extension Cable", "Neo Box", "", "Chain Type", "Chain Stopper", "Chain Length", "Bottom Type", "Bottom Colour", "Bottom Option", "Bracket Extension", "Spring Assist", "Bracket Size", "Adjusting Spanner", "", "Fabric Printing", "Special Information"}
+                        Dim headers As String() = {"", "Location", "Mounting", "Roller Type", "Tube Type", "Control Type", "Bracket Colour", "Fabric Type", "Fabric Colour", "Roll Direction", "Width (mm)", "Drop (mm)", "Control Position", "Remote Type", "Battery Charger", "Extension Cable", "Neo Box", "", "Chain Type", "Chain Stopper", "Chain Length", "Bottom Type", "Bottom Colour", "Bottom Option", "Side Channel", "Bracket Extension", "Spring Assist", "Bracket Size", "Adjusting Spanner", "", "Fabric Printing", "Special Information"}
                         If companyDetailId = "5" OrElse companyDetailId = "6" OrElse companyDetailId = "8" Then
-                            headers = {"", "Location", "Mounting", "Roller Type", "Tube Type", "Control Type", "Bracket Colour", "Fabric Type", "Fabric Colour", "Roll Direction", "Width (mm)", "Drop (mm)", "Control Position", "Remote Type", "Battery Charger", "Extension Cable", "", "Dry Contact", "Chain Type", "Chain Stopper", "Chain Length", "Bottom Type", "Bottom Colour", "Bottom Option", "Bracket Extension", "", "", "", "Top Track", "Fabric Printing", "Special Information"}
+                            headers = {"", "Location", "Mounting", "Roller Type", "Tube Type", "Control Type", "Bracket Colour", "Fabric Type", "Fabric Colour", "Roll Direction", "Width (mm)", "Drop (mm)", "Control Position", "Remote Type", "Battery Charger", "Extension Cable", "", "Dry Contact", "Chain Type", "Chain Stopper", "Chain Length", "Bottom Type", "Bottom Colour", "Bottom Option", "Side Channel", "Bracket Extension", "", "", "", "Top Track", "Fabric Printing", "Special Information"}
                         End If
 
                         For row As Integer = 0 To headers.Length - 1

@@ -803,7 +803,7 @@ function bindChainRemote(designType, blindType, controlType) {
         let chainCustom = "";
 
         getBlindName(blindType).then(blindName => {
-            if (blindName === "Full Cassette" || blindName === "Semi Cassette") {
+            if (blindName === "Cassette") {
                 chainCustom = "Cassette";
             }
 
@@ -1896,7 +1896,7 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
             "divbottomcolour", "divbottomcolourb", "divbottomcolourc", "divbottomcolourd", "divbottomcoloure", "divbottomcolourf",
             "divflatbottom", "divflatbottomb", "divflatbottomc", "divflatbottomd", "divflatbottome", "divflatbottomf",
             "divsize", "divsizeb", "divsizec", "divsized", "divsizee", "divsizef",
-            "divtoptrack", "divspringassist", "divbracketsize", "divbracketextension", "divadjusting", "divmarkup", "divprinting", "spanIndependent"
+            "divtoptrack", "divsidechannel", "divspringassist", "divbracketsize", "divbracketextension", "divadjusting", "divmarkup", "divprinting", "spanIndependent"
         ].map(id => document.getElementById(id));
 
         const toggleDisplay = (el, show) => {
@@ -1948,7 +1948,7 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
                     divShow.push("divbracketextension");
 
                     if (companyName === "PT Bumi Indah Global") {
-                        divShow.push("divtoptrack");
+                        divShow.push("divtoptrack", "divsidechannel");
                     }
                 }
 
@@ -1964,29 +1964,13 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
 
                 document.getElementById("roll").value = "Standard";
             }
-            else if (blindName === "Full Cassette" || blindName === "Semi Cassette") {
-                divShow.push("divfabric", "divcontrolposition", "divsize");
+            else if (blindName === "Cassette") {
+                divShow.push("divfabric", "divcontrolposition", "divsize", "divsidechannel");
 
                 if (controlName === "Chain") {
                     divShow.push("divchainstopper", "divcontrollength");
                 }
 
-                document.getElementById("roll").value = "Standard";
-            }
-            else if (blindName === "Single Side Channel") {
-                divShow.push("divfabric", "divroll", "divcontrolposition", "divsize");
-
-                if (["Gear Reduction 38mm", "Gear Reduction 45mm", "Gear Reduction 49mm"].includes(tubeName)) {
-                    divShow.push("divbracketextension");
-
-                    if (companyName === "PT Bumi Indah Global") {
-                        divShow.push("divtoptrack");
-                    }
-                }
-
-                if (controlName === "Chain") {
-                    divShow.push("divchainstopper", "divcontrollength");
-                }
                 document.getElementById("roll").value = "Standard";
             }
             else if (blindName === "Dual Blinds") {
@@ -2023,6 +2007,10 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
                     divShow.push("divchainstopper", "divcontrollength");
                 }
 
+                if (companyName === "PT Bumi Indah Global") {
+                    divShow.push("divsidechannel");
+                }
+
                 textlinkdepfirst.innerHTML = "1ST BLIND / CONTROL BLIND / BLIND NO 1";
                 textlinkdepsecond.innerHTML = "2ND BLIND / END BLIND / BLIND NO 2";
             }
@@ -2041,6 +2029,10 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
 
                 if (controlName === "Chain") {
                     divShow.push("divchainstopper", "divcontrollength", "divchainstopperb", "divcontrollengthb");
+                }
+
+                if (companyName === "PT Bumi Indah Global") {
+                    divShow.push("divsidechannel");
                 }
 
                 textlinkindfirst.innerHTML = "1ST BLIND & LEFT CONTROL BLIND";
@@ -2065,6 +2057,10 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
                     divShow.push("divchainstopper", "divcontrollength");
                 }
 
+                if (companyName === "PT Bumi Indah Global") {
+                    divShow.push("divsidechannel");
+                }
+
                 textlinkdepfirst.innerHTML = "1ST BLIND / CONTROL BLIND / BLIND NO 1";
                 textlinkdepsecond.innerHTML = "2ND BLIND / MIDDLE BLIND / BLIND NO 2";
                 textlinkdepthird.innerHTML = "3RD BLIND / END BLIND / BLIND NO 3";
@@ -2087,6 +2083,10 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
 
                 if (controlName === "Chain") {
                     divShow.push("divchainstopper", "divcontrollength", "divchainstopperc", "divcontrollengthc");
+                }
+
+                if (companyName === "PT Bumi Indah Global") {
+                    divShow.push("divsidechannel");
                 }
 
                 textlinkindfirst.innerHTML = "1ST BLIND / INDEPENDENT CONTROL";
@@ -2663,7 +2663,7 @@ function controlForm(status, isEditItem, isCopyItem) {
         "bottomoption", "bottomoptionb", "bottomoptionc", "bottomoptiond", "bottomoptione", "bottomoptionf",
         "width", "widthb", "widthc", "widthd", "widthe", "widthf",
         "drop", "dropb", "dropc", "dropd", "drope", "dropf",
-        "toptrack", "springassist", "bracketsize", "bracketextension", "adjusting", "markup", "notes",
+        "toptrack", "sidechannel", "springassist", "bracketsize", "bracketextension", "adjusting", "markup", "notes",
         "printing", "printingb", "printingc", "printingd", "printinge", "printingf", "printingg", "printingh"
     ];
 
@@ -2722,6 +2722,7 @@ function setFormValues(itemData) {
         width: "Width", widthb: "WidthB", widthc: "WidthC", widthd: "WidthD", widthe: "WidthE", widthf: "WidthF",
         drop: "Drop", dropb: "DropB", dropc: "DropC", dropd: "DropD", drope: "DropE", dropf: "DropF",
         toptrack: "TopTrack",
+        sidechannel: "SideChannel",
         bracketsize: "BracketSize",
         bracketextension: "BracketExtension",
         springassist: "SpringAssist",
@@ -2780,7 +2781,7 @@ function submitProcess() {
         "bottomoption", "bottomoptionb", "bottomoptionc", "bottomoptiond", "bottomoptione", "bottomoptionf",
         "width", "widthb", "widthc", "widthd", "widthe", "widthf",
         "drop", "dropb", "dropc", "dropd", "drope", "dropf",
-        "toptrack", "springassist", "bracketsize", "bracketextension", "adjusting", "markup", "notes",
+        "toptrack", "sidechannel", "springassist", "bracketsize", "bracketextension", "adjusting", "markup", "notes",
         "printing", "printingb", "printingc", "printingd", "printinge", "printingf", "printingg", "printingh"
     ];
 

@@ -3234,7 +3234,7 @@ Partial Class Order_Upload
 
                                         If tubeType = "Wide Blade (127mm)" Then tubeType = "127mm"
                                         If tubeType = "Narrow Blade (89mm)" Then tubeType = "89mm"
-                                        Dim tubeId As String = orderClass.GetItemData("SELECT Id FROM ProductTubes WHERE Alias='" & tubeType & " (Vertical)" & "'")
+                                        Dim tubeId As String = orderClass.GetItemData("SELECT Id FROM ProductTubes WHERE Alias='" & tubeType & "'")
                                         If String.IsNullOrEmpty(tubeId) Then
                                             Dim thisAlert As String = String.Format("PLEASE CHECK THE SLAT SIZE FOR ITEM {0} !", itemNumber)
                                             MessageError(True, thisAlert)

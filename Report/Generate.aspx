@@ -27,25 +27,16 @@
                     <ContentTemplate>
                         <div class="card">
                             <div class="card-header">
-                                <h4 class="card-title">Report Form</h4>
+                                <h4 class="card-title">Generate Form</h4>
                             </div>
                             <div class="card-body">
                                 <div class="form form-vertical">
                                     <div class="form-body">
                                         <div class="row mb-2">
                                             <div class="col-12 col-sm-12 col-lg-6 form-group">
-                                                <label class="form-label">Company</label>
-                                                <asp:DropDownList runat="server" ID="ddlCompany" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlCompany_SelectedIndexChanged"></asp:DropDownList>
-                                            </div>
-                                            <div class="col-12 col-sm-12 col-lg-6 form-group">
-                                                <label class="form-label">Sub Company</label>
-                                                <asp:DropDownList runat="server" ID="ddlCompanyDetail" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlCompanyDetail_SelectedIndexChanged"></asp:DropDownList>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-2">
-                                            <div class="col-12 col-sm-12 col-lg-6 form-group">
                                                 <label class="form-label">File Type</label>
                                                 <asp:DropDownList runat="server" ID="ddlFileType" CssClass="form-select">
+                                                    <asp:ListItem Value="" Text=""></asp:ListItem>
                                                     <asp:ListItem Value="PDF" Text="PDF (.pdf)"></asp:ListItem>
                                                     <asp:ListItem Value="EXCEL" Text="Excel (.xlsx)"></asp:ListItem>
                                                     <asp:ListItem Value="CSV" Text="CSV File (.csv)"></asp:ListItem>
@@ -62,17 +53,34 @@
                                                 </asp:DropDownList>
                                             </div>
                                         </div>
-                                        
-                                        <div class="row mb-2" runat="server" id="divProduct">
+                                        <div class="row mb-2">
                                             <div class="col-12 col-sm-12 col-lg-6 form-group">
-                                                <label class="form-label">Custom Product</label>
-                                                <asp:DropDownList runat="server" ID="ddlDesignType" CssClass="choices form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlDesignType_SelectedIndexChanged"></asp:DropDownList>
+                                                <label class="form-label">Company</label>
+                                                <asp:DropDownList runat="server" ID="ddlCompany" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlCompany_SelectedIndexChanged"></asp:DropDownList>
+                                            </div>
+                                            <div class="col-12 col-sm-12 col-lg-6 form-group">
+                                                <label class="form-label">Sub Company</label>
+                                                <asp:DropDownList runat="server" ID="ddlCompanyDetail" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlCompanyDetail_SelectedIndexChanged"></asp:DropDownList>
                                             </div>
                                         </div>
                                         <div class="row mb-2" runat="server" id="divCustomer">
                                             <div class="col-12 form-group">
                                                 <label class="form-label">Custom Customer</label>
                                                 <asp:ListBox runat="server" ID="lbCustomer" CssClass="choices form-select multiple-remove" SelectionMode="Multiple"></asp:ListBox>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2" runat="server" id="divDesignType">
+                                            <div class="col-12 col-sm-12 col-lg-6 form-group">
+                                                <label class="form-label">Design Type</label>
+                                                <asp:DropDownList runat="server" ID="ddlDesignType" CssClass="choices form-select"></asp:DropDownList>
+                                            </div>
+                                            <div class="col-12 col-sm-12 col-lg-6 form-group" runat="server" id="divProductGroup">
+                                                <label class="form-label">Product Group</label>
+                                                <asp:DropDownList runat="server" ID="ddlProductGroup" CssClass="choices form-select">
+                                                    <asp:ListItem Value="" Text=""></asp:ListItem>
+                                                    <asp:ListItem Value="Blinds" Text="Blind Type"></asp:ListItem>
+                                                    <asp:ListItem Value="TubeType" Text="Tube Type"></asp:ListItem>
+                                                </asp:DropDownList>
                                             </div>
                                         </div>
                                         <div class="row mb-2">

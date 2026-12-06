@@ -17,82 +17,88 @@ Partial Class Report_Generate
 
         If Not IsPostBack Then
             MessageError(False, String.Empty)
+            BindPage(ddlDataType.SelectedValue)
+
             BindCompany()
             BindCompanyDetail(ddlCompany.SelectedValue)
 
             BindDesignType(ddlCompany.SelectedValue)
-            BindCustomer(ddlCompany.SelectedValue)
-            BindForm(ddlDataType.SelectedValue)
+            BindCustomer(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue)
         End If
+    End Sub
+
+    Protected Sub ddlDataType_SelectedIndexChanged(sender As Object, e As EventArgs)
+        MessageError(False, String.Empty)
+        BindPage(ddlDataType.SelectedValue)
     End Sub
 
     Protected Sub ddlCompany_SelectedIndexChanged(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
         BindCompanyDetail(ddlCompany.SelectedValue)
         BindDesignType(ddlCompany.SelectedValue)
-        BindCustomer(ddlCompany.SelectedValue)
+        BindCustomer(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue)
     End Sub
 
     Protected Sub ddlCompanyDetail_SelectedIndexChanged(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
+        BindCustomer(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue)
     End Sub
-
-    Protected Sub ddlDataType_SelectedIndexChanged(sender As Object, e As EventArgs)
-        MessageError(False, String.Empty)
-        BindForm(ddlDataType.SelectedValue)
-    End Sub
-
-
 
     Protected Sub ddlDesignType_SelectedIndexChanged(sender As Object, e As EventArgs)
-
+        MessageError(False, String.Empty)
     End Sub
 
     Protected Sub btnSubmit_Click(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
         Try
-            MessageError(True, "SORRY. UNDER RE-DEVELOPMENT !")
-            Exit Sub
-
-            If ddlDataType.SelectedValue = "OrderHeaders" Then
-                If txtStartDate.Text = "" Then
-                    MessageError(True, "START DATE IS REQUIRED !")
+            If ddlFileType.SelectedValue = "" Then
+                MessageError(True, "FILE TYPE IS REQUIRED !")
+                Exit Sub
+            End If
+            If ddlDataType.SelectedValue = "" Then
+                MessageError(True, "DATA TYPE IS REQUIRED !")
+                Exit Sub
+            End If
+            If ddlCompany.SelectedValue = "" Then
+                MessageError(True, "COMPANY IS REQUIRED !")
+                Exit Sub
+            End If
+            If ddlCompanyDetail.SelectedValue = "" Then
+                MessageError(True, "SUB COMPANY IS REQUIRED !")
+                Exit Sub
+            End If
+            If ddlDataType.SelectedValue = "OrderDetails_Custom" Then
+                If ddlDataType.SelectedValue = "" Then
+                    MessageError(True, "DESIGN TYPE IS REQUIRED !")
                     Exit Sub
                 End If
-                If txtEndDate.Text = "" Then
-                    MessageError(True, "END DATE IS REQUIRED !")
+                If ddlProductGroup.SelectedValue = "" Then
+                    MessageError(True, "DESIGN TYPE IS REQUIRED !")
                     Exit Sub
                 End If
             End If
-            If ddlDataType.SelectedValue = "OrderDetails" Then
-                If txtStartDate.Text = "" Then
-                    MessageError(True, "START DATE IS REQUIRED !")
-                    Exit Sub
-                End If
-                If txtEndDate.Text = "" Then
-                    MessageError(True, "END DATE IS REQUIRED !")
-                    Exit Sub
-                End If
+            If txtStartDate.Text = "" Then
+                MessageError(True, "START DATE IS REQUIRED !")
+                Exit Sub
+            End If
+            If txtEndDate.Text = "" Then
+                MessageError(True, "END DATE IS REQUIRED !")
+                Exit Sub
             End If
 
             If msgError.InnerText = "" Then
-                'Dim dataLog As Object() = {"Reports", thisId, Session("LoginId").ToString(), "Created"}
-                'reportClass.Logs(dataLog)
-
                 If ddlDataType.SelectedValue = "OrderHeaders" Then
+                    Dim companyName As String = reportClass.GetItemData("SELECT Alias FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
+
                     If ddlFileType.SelectedValue = "PDF" Then
-                        Dim company As String = ddlCompany.SelectedValue
-                        If ddlCompany.SelectedValue = "ALL" Then company = String.Empty
-
-                        Dim reportClass As New ReportClass
-                        Dim pdfBytes As Byte() = reportClass.OrderHeaderPDF(company, txtStartDate.Text, txtEndDate.Text)
-
-                        Dim companyName As String = "ALL"
-                        If Not String.IsNullOrEmpty(ddlCompany.SelectedValue) Then
-                            companyName = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
+                        Dim customerId As String = String.Empty
+                        If Not lbCustomer.SelectedValue = "" Then
+                            customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim fileName As String = "REPORT_ORDER_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
+                        Dim pdfBytes As Byte() = reportClass.OrderHeaderPDF(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, txtStartDate.Text, txtEndDate.Text)
+
+                        Dim fileName As String = "REPORT_ORDER_HEADERS_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
 
                         Response.Clear()
                         Response.ContentType = "application/pdf"
@@ -102,19 +108,14 @@ Partial Class Report_Generate
                         Response.End()
                     End If
                     If ddlFileType.SelectedValue = "EXCEL" Then
-                        Dim company As String = ddlCompany.SelectedValue
-                        If ddlCompany.SelectedValue = "ALL" Then company = String.Empty
-
-                        Dim reportClass As New ReportClass
-                        Dim excelBytes As Byte() = reportClass.OrderHeaderExcel(company, CDate(txtStartDate.Text), CDate(txtEndDate.Text))
-
-                        Dim companyName As String = "ALL"
-                        If Not String.IsNullOrEmpty(company) Then
-                            companyName = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & company.Replace("'", "''") & "'")
-                            If String.IsNullOrWhiteSpace(companyName) Then companyName = company
+                        Dim customerId As String = String.Empty
+                        If Not lbCustomer.SelectedValue = "" Then
+                            customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim fileName As String = "REPORT_ORDER_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
+                        Dim excelBytes As Byte() = reportClass.OrderHeaderExcel(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, CDate(txtStartDate.Text), CDate(txtEndDate.Text))
+
+                        Dim fileName As String = "REPORT_ORDER_HEADERS_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
 
                         Response.Clear()
                         Response.ClearContent()
@@ -130,18 +131,14 @@ Partial Class Report_Generate
                         HttpContext.Current.ApplicationInstance.CompleteRequest()
                     End If
                     If ddlFileType.SelectedValue = "CSV" Then
-                        Dim company As String = ddlCompany.SelectedValue
-                        If ddlCompany.SelectedValue = "ALL" Then company = String.Empty
-
-                        Dim reportClass As New ReportClass
-                        Dim csvBytes As Byte() = reportClass.OrderHeaderCSV(company, txtStartDate.Text, txtEndDate.Text)
-
-                        Dim companyName As String = "ALL"
-                        If Not String.IsNullOrEmpty(ddlCompany.SelectedValue) Then
-                            companyName = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
+                        Dim customerId As String = String.Empty
+                        If Not lbCustomer.SelectedValue = "" Then
+                            customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim fileName As String = "REPORT_ORDER_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
+                        Dim csvBytes As Byte() = reportClass.OrderHeaderCSV(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, txtStartDate.Text, txtEndDate.Text)
+
+                        Dim fileName As String = "REPORT_ORDER_HEADERS_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
 
                         Response.Clear()
                         Response.ContentType = "text/csv"
@@ -153,22 +150,15 @@ Partial Class Report_Generate
                     End If
                 End If
                 If ddlDataType.SelectedValue = "OrderDetails" Then
-                    If ddlFileType.SelectedValue = "PDF" Then
-                        Dim company As String = ddlCompany.SelectedValue
-                        If ddlCompany.SelectedValue = "ALL" Then company = String.Empty
+                    Dim companyName As String = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
 
+                    If ddlFileType.SelectedValue = "PDF" Then
                         Dim customerId As String = String.Empty
                         If Not lbCustomer.SelectedValue = "" Then
                             customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim reportClass As New ReportClass
-                        Dim pdfBytes As Byte() = reportClass.OrderDetailPDF(company, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
-
-                        Dim companyName As String = "ALL"
-                        If Not String.IsNullOrEmpty(ddlCompany.SelectedValue) Then
-                            companyName = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
-                        End If
+                        Dim pdfBytes As Byte() = reportClass.OrderDetailPDF(ddlCompany.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
 
                         Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
 
@@ -180,21 +170,12 @@ Partial Class Report_Generate
                         Response.End()
                     End If
                     If ddlFileType.SelectedValue = "EXCEL" Then
-                        Dim company As String = ddlCompany.SelectedValue
-                        If ddlCompany.SelectedValue = "ALL" Then company = String.Empty
-
                         Dim customerId As String = String.Empty
                         If Not lbCustomer.SelectedValue = "" Then
                             customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim reportClass As New ReportClass
-                        Dim excelBytes As Byte() = reportClass.OrderDetailExcel(company, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
-
-                        Dim companyName As String = "ALL"
-                        If Not String.IsNullOrEmpty(ddlCompany.SelectedValue) Then
-                            companyName = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
-                        End If
+                        Dim excelBytes As Byte() = reportClass.OrderDetailExcel(ddlCompany.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
 
                         Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
 
@@ -212,21 +193,12 @@ Partial Class Report_Generate
                         HttpContext.Current.ApplicationInstance.CompleteRequest()
                     End If
                     If ddlFileType.SelectedValue = "CSV" Then
-                        Dim company As String = ddlCompany.SelectedValue
-                        If ddlCompany.SelectedValue = "ALL" Then company = String.Empty
-
                         Dim customerId As String = String.Empty
                         If Not lbCustomer.SelectedValue = "" Then
                             customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim reportClass As New ReportClass
-                        Dim csvBytes As Byte() = reportClass.OrderDetailCSV(company, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
-
-                        Dim companyName As String = "ALL"
-                        If Not String.IsNullOrEmpty(ddlCompany.SelectedValue) Then
-                            companyName = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
-                        End If
+                        Dim csvBytes As Byte() = reportClass.OrderDetailCSV(ddlCompany.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
 
                         Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
 
@@ -240,24 +212,17 @@ Partial Class Report_Generate
                     End If
                 End If
                 If ddlDataType.SelectedValue = "OrderDetails_Custom" Then
-                    If ddlFileType.SelectedValue = "PDF" Then
-                        Dim company As String = ddlCompany.SelectedValue
-                        If ddlCompany.SelectedValue = "ALL" Then company = String.Empty
+                    Dim companyName As String = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
 
+                    If ddlFileType.SelectedValue = "PDF" Then
                         Dim customerId As String = String.Empty
                         If Not lbCustomer.SelectedValue = "" Then
                             customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim reportClass As New ReportClass
-                        Dim pdfBytes As Byte() = reportClass.OrderDetailPDF(company, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
+                        Dim pdfBytes As Byte() = reportClass.OrderDetailPDF_Custom(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text, ddlProductGroup.SelectedValue)
 
-                        Dim companyName As String = "ALL"
-                        If Not String.IsNullOrEmpty(ddlCompany.SelectedValue) Then
-                            companyName = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
-                        End If
-
-                        Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
+                        Dim fileName As String = "REPORT_ORDER_CUSTOM_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
 
                         Response.Clear()
                         Response.ContentType = "application/pdf"
@@ -267,23 +232,14 @@ Partial Class Report_Generate
                         Response.End()
                     End If
                     If ddlFileType.SelectedValue = "EXCEL" Then
-                        Dim company As String = ddlCompany.SelectedValue
-                        If ddlCompany.SelectedValue = "ALL" Then company = String.Empty
-
                         Dim customerId As String = String.Empty
                         If Not lbCustomer.SelectedValue = "" Then
                             customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim reportClass As New ReportClass
-                        Dim excelBytes As Byte() = reportClass.OrderDetailExcel(company, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
+                        Dim excelBytes As Byte() = reportClass.OrderDetailExcel_Custom(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text, ddlProductGroup.SelectedValue)
 
-                        Dim companyName As String = "ALL"
-                        If Not String.IsNullOrEmpty(ddlCompany.SelectedValue) Then
-                            companyName = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
-                        End If
-
-                        Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
+                        Dim fileName As String = "REPORT_ORDER_CUSTOM_PRODUCT_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
 
                         Response.Clear()
                         Response.ClearContent()
@@ -299,23 +255,14 @@ Partial Class Report_Generate
                         HttpContext.Current.ApplicationInstance.CompleteRequest()
                     End If
                     If ddlFileType.SelectedValue = "CSV" Then
-                        Dim company As String = ddlCompany.SelectedValue
-                        If ddlCompany.SelectedValue = "ALL" Then company = String.Empty
-
                         Dim customerId As String = String.Empty
                         If Not lbCustomer.SelectedValue = "" Then
                             customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
                         End If
 
-                        Dim reportClass As New ReportClass
-                        Dim csvBytes As Byte() = reportClass.OrderDetailCSV(company, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
+                        Dim csvBytes As Byte() = reportClass.OrderDetailCSV_Custom(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text, ddlProductGroup.SelectedValue)
 
-                        Dim companyName As String = "ALL"
-                        If Not String.IsNullOrEmpty(ddlCompany.SelectedValue) Then
-                            companyName = reportClass.GetItemData("SELECT ALIAS FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
-                        End If
-
-                        Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
+                        Dim fileName As String = "REPORT_ORDER_CUSTOM_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
 
                         Response.Clear()
                         Response.ContentType = "text/csv"
@@ -384,6 +331,31 @@ Partial Class Report_Generate
         End Try
     End Sub
 
+    Protected Sub BindCustomer(companyId As String, companyDetailId As String)
+        lbCustomer.Items.Clear()
+        Try
+            If Not String.IsNullOrEmpty(companyId) Then
+                Dim thisSql As String = "SELECT Id, Name FROM Customers WHERE CompanyId='" & companyId & "' AND Status='Active'"
+                If Not String.IsNullOrEmpty(companyDetailId) Then
+                    thisSql = "SELECT Id, Name FROM Customers WHERE CompanyId='" & companyId & "' AND CompanyDetailId='" & companyDetailId & "' AND Status='Active'"
+                End If
+                lbCustomer.DataSource = reportClass.GetDataTable(thisSql)
+                lbCustomer.DataTextField = "Name"
+                lbCustomer.DataValueField = "Id"
+                lbCustomer.DataBind()
+
+                If lbCustomer.Items.Count > 0 Then
+                    lbCustomer.Items.Insert(0, New ListItem("", ""))
+                End If
+            End If
+        Catch ex As Exception
+            MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
+        End Try
+    End Sub
+
     Protected Sub BindDesignType(companyId As String)
         ddlDesignType.Items.Clear()
         Try
@@ -407,44 +379,24 @@ Partial Class Report_Generate
         End Try
     End Sub
 
-    Protected Sub BindCustomer(companyId As String)
-        lbCustomer.Items.Clear()
+    Protected Sub BindPage(dataType As String)
         Try
-            Dim thisSql As String = "SELECT Id, Name FROM Customers WHERE Status='Active'"
-            If Not String.IsNullOrEmpty(companyId) Then
-                thisSql = "SELECT Id, Name FROM Customers WHERE CompanyId='" & companyId & "' AND Status='Active'"
-                If companyId = "ALL" Then
-                    thisSql = "SELECT Id, Name FROM Customers WHERE Status='Active'"
-                End If
-            End If
-            lbCustomer.DataSource = reportClass.GetDataTable(thisSql)
-            lbCustomer.DataTextField = "Name"
-            lbCustomer.DataValueField = "Id"
-            lbCustomer.DataBind()
-
-            If lbCustomer.Items.Count > 0 Then
-                lbCustomer.Items.Insert(0, New ListItem("", ""))
-            End If
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-        End Try
-    End Sub
-
-    Protected Sub BindForm(dataType As String)
-        Try
-            divProduct.Visible = False
+            divDesignType.Visible = False
             divCustomer.Visible = False
-            If Not String.IsNullOrEmpty(dataType) Then
-                If dataType = "OrderDetails" Then
-                    divProduct.Visible = True
-                    divCustomer.Visible = True
-                End If
+            divProductGroup.Visible = False
+            If dataType = "OrderHeaders" Then
+                divCustomer.Visible = True
+            End If
+            If dataType = "OrderDetails" Then
+                divCustomer.Visible = True
+                divDesignType.Visible = True
+            End If
+            If dataType = "OrderDetails_Custom" Then
+                divCustomer.Visible = True
+                divDesignType.Visible = True
+                divProductGroup.Visible = True
             End If
         Catch ex As Exception
-
         End Try
     End Sub
 

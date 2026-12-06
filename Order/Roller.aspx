@@ -1216,6 +1216,17 @@
                                                     </select>
                                                 </div>
                                             </div>
+                                            <div class="row mt-4" id="divsidechannel">
+                                                <div class="col-12 col-sm-12 col-lg-3">
+                                                    <label>Side Channel</label>
+                                                </div>
+                                                <div class="ccol-12 col-sm-12 col-lg-2 form-group">
+                                                    <select id="sidechannel" class="form-select">
+                                                        <option value=""></option>
+                                                        <option value="Yes">Yes</option>
+                                                    </select>
+                                                </div>
+                                            </div>
                                             <div class="row mt-3" id="divspringassist">
                                                 <div class="col-12 col-sm-12 col-lg-3">
                                                     <label>Spring Assist</label>
@@ -1498,5 +1509,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Roller.js?v=1.0.0"></script>
+    <script src="/Scripts/Bintang/Roller.js?v=1.0.1"></script>
 </asp:Content>

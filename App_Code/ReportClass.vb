@@ -122,22 +122,12 @@ Public Class ReportClass
     End Sub
 
     ' START ORDER HEADER
-    Public Function OrderHeaderPDF(companyId As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderHeaderPDF(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
         Try
             Using ms As New MemoryStream()
-                Dim params As New List(Of SqlParameter) From {
-                    New SqlParameter("@CompanyId", If(String.IsNullOrEmpty(companyId), CType(DBNull.Value, Object), companyId)),
-                    New SqlParameter("@StartDate", startDate),
-                    New SqlParameter("@EndDate", endDate)
-                }
+                Dim companyName As String = GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId & "'")
 
-                Dim companyName As String = "ALL COMPANIES"
-                If Not String.IsNullOrWhiteSpace(companyId) Then
-                    companyName = Convert.ToString(GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId.Replace("'", "''") & "'"))
-                    If String.IsNullOrWhiteSpace(companyName) Then companyName = "COMPANY " & companyId
-                End If
-
-                Dim pageTitle As String = "ORDER REPORT"
+                Dim pageTitle As String = "REPORT - ORDER HEADERS"
                 Dim doc As New Document(PageSize.A4.Rotate(), 25, 25, 125, 55)
                 Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
@@ -151,9 +141,9 @@ Public Class ReportClass
                 writer.PageEvent = pageEvent
                 doc.Open()
 
-                Dim table As New PdfPTable(6)
+                Dim table As New PdfPTable(7)
                 table.WidthPercentage = 100
-                table.SetWidths(New Single() {0.09F, 0.25F, 0.16F, 0.24F, 0.13F, 0.13F})
+                table.SetWidths(New Single() {0.09F, 0.21F, 0.16F, 0.24F, 0.1F, 0.1F, 0.1F})
                 table.HeaderRows = 1
                 table.SplitLate = False
                 table.KeepTogether = False
@@ -164,7 +154,7 @@ Public Class ReportClass
                 Dim headerBackground As New BaseColor(36, 52, 71)
                 Dim borderColor As New BaseColor(226, 232, 240)
 
-                Dim headers As String() = {"ORDER ID", "CUSTOMER NAME", "ORDER NUMBER", "ORDER NAME", "SUBMITTED", "PRODUCTION"}
+                Dim headers As String() = {"ORDER ID", "CUSTOMER NAME", "ORDER NUMBER", "ORDER NAME", "SUBMITTED", "PRODUCTION", "SHIPMENT"}
 
                 For Each header As String In headers
                     Dim cell As New PdfPCell(New Phrase(header, headerFont))
@@ -181,10 +171,18 @@ Public Class ReportClass
                     table.AddCell(cell)
                 Next
 
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
+                    New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
+                    New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
+                        .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
+                    },
+                    New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
+                    New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
+                }
                 Dim thisData As DataTable = GetDataTableSP("sp_ReportOrder_OrderHeaders", params)
 
                 Dim bodyFont As New Font(Font.FontFamily.HELVETICA, 8, Font.NORMAL, New BaseColor(51, 65, 85))
-                Dim alternateFont As New Font(Font.FontFamily.HELVETICA, 8, Font.NORMAL, New BaseColor(51, 65, 85))
                 Dim alternateBackground As New BaseColor(248, 250, 252)
                 Dim whiteBackground As BaseColor = BaseColor.WHITE
 
@@ -205,9 +203,14 @@ Public Class ReportClass
                             prodDate = Convert.ToDateTime(thisData.Rows(i)("ProductionDate")).ToString("dd MMM yyyy")
                         End If
 
+                        Dim shipmentDate As String = String.Empty
+                        If Not IsDBNull(thisData.Rows(i)("ShipmentDate")) Then
+                            shipmentDate = Convert.ToDateTime(thisData.Rows(i)("ShipmentDate")).ToString("dd MMM yyyy")
+                        End If
+
                         Dim rowBackground As BaseColor = If(i Mod 2 = 0, whiteBackground, alternateBackground)
 
-                        Dim values As String() = {orderId, customerName, orderNumber, orderName, submitDate, prodDate}
+                        Dim values As String() = {orderId, customerName, orderNumber, orderName, submitDate, prodDate, shipmentDate}
 
                         For col As Integer = 0 To values.Length - 1
                             Dim cell As New PdfPCell(New Phrase(If(String.IsNullOrWhiteSpace(values(col)), "-", values(col)), bodyFont))
@@ -220,18 +223,13 @@ Public Class ReportClass
                             cell.BorderColor = borderColor
                             cell.BorderWidth = 0.5F
                             cell.Border = Rectangle.BOX
-
-                            If col = 0 OrElse col = 2 OrElse col = 4 OrElse col = 5 Then
-                                cell.HorizontalAlignment = Element.ALIGN_CENTER
-                            Else
-                                cell.HorizontalAlignment = Element.ALIGN_LEFT
-                            End If
+                            cell.HorizontalAlignment = Element.ALIGN_CENTER
 
                             table.AddCell(cell)
                         Next
                     Next
                 Else
-                    Dim emptyCell As New PdfPCell(New Phrase("No order records found for the selected period.", New Font(Font.FontFamily.HELVETICA, 9, Font.ITALIC, New BaseColor(107, 114, 128))))
+                    Dim emptyCell As New PdfPCell(New Phrase("NO ORDER RECORDS FOUND FOR THE SELECTED PERIOD !", New Font(Font.FontFamily.HELVETICA, 9, Font.ITALIC, New BaseColor(107, 114, 128))))
                     emptyCell.Colspan = 6
                     emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
                     emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
@@ -253,83 +251,186 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderHeaderExcel(companyId As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderHeaderExcel(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
         Try
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial
 
             Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@CompanyId", If(String.IsNullOrEmpty(companyId), CType(DBNull.Value, Object), companyId)),
-                New SqlParameter("@StartDate", startDate),
-                New SqlParameter("@EndDate", endDate)
+                New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
+                New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
+                New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
+                    .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
+                },
+                New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
+                New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
             }
             Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderHeaders", params)
 
             Using package As New ExcelPackage()
-                Dim ws = package.Workbook.Worksheets.Add("JOB ORDER")
+                Dim ws = package.Workbook.Worksheets.Add("REPORT - ORDER HEADERS")
 
-                ws.Cells(1, 1).Value = "ORDER ID"
-                ws.Cells(1, 2).Value = "CUSTOMER NAME"
-                ws.Cells(1, 3).Value = "ORDER NUMBER"
-                ws.Cells(1, 4).Value = "ORDER NAME"
-                ws.Cells(1, 5).Value = "SUBMITTED"
-                ws.Cells(1, 6).Value = "PRODUCTION"
+                If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
+                    ws.Cells(1, 1).Value = "NO DATA AVAILABLE"
+                    Return package.GetAsByteArray()
+                End If
 
-                Using rng = ws.Cells(1, 1, 1, 6)
+                ' SELECTED COLUMNS ONLY
+                Dim selectedColumns As String() = {"OrderId", "CustomerName", "OrderNumber", "OrderName", "SubmittedDate", "ProductionDate", "ShipmentDate"}
+
+                ' VALIDATE COLUMNS
+                For Each columnName As String In selectedColumns
+                    If Not thisTable.Columns.Contains(columnName) Then
+                        Throw New Exception("Column not found: " & columnName)
+                    End If
+                Next
+
+                Dim columnCount As Integer = selectedColumns.Length
+
+                ' HEADER
+                For col As Integer = 0 To columnCount - 1
+                    Select Case selectedColumns(col)
+                        Case "OrderId"
+                            ws.Cells(1, col + 1).Value = "ORDER ID"
+                        Case "CustomerName"
+                            ws.Cells(1, col + 1).Value = "CUSTOMER NAME"
+                        Case "OrderNumber"
+                            ws.Cells(1, col + 1).Value = "ORDER NUMBER"
+                        Case "OrderName"
+                            ws.Cells(1, col + 1).Value = "ORDER NAME"
+                        Case "SubmittedDate"
+                            ws.Cells(1, col + 1).Value = "SUBMITTED"
+                        Case "ProductionDate"
+                            ws.Cells(1, col + 1).Value = "PRODUCTION"
+                        Case "ShipmentDate"
+                            ws.Cells(1, col + 1).Value = "SHIPMENT"
+                    End Select
+                Next
+
+                ' HEADER STYLE
+                Using rng = ws.Cells(1, 1, 1, columnCount)
                     rng.Style.Font.Bold = True
+                    rng.Style.Font.Color.SetColor(System.Drawing.Color.White)
+
+                    rng.Style.Fill.PatternType = ExcelFillStyle.Solid
+                    rng.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(36, 52, 71))
+
+                    rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Center
+
+                    rng.Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                    rng.Style.Border.Bottom.Color.SetColor(System.Drawing.Color.FromArgb(220, 226, 232))
                 End Using
 
-                Dim row As Integer = 2
+                ws.Row(1).Height = 25
+
+                ' DATA
+                Dim rowIndex As Integer = 2
+
                 For Each dr As DataRow In thisTable.Rows
-                    ws.Cells(row, 1).Value = dr("OrderId").ToString()
-                    ws.Cells(row, 2).Value = dr("CustomerName").ToString()
-                    ws.Cells(row, 3).Value = dr("OrderNumber").ToString()
-                    ws.Cells(row, 4).Value = dr("OrderName").ToString()
+                    For col As Integer = 0 To columnCount - 1
+                        Dim columnName As String = selectedColumns(col)
+                        Dim cell = ws.Cells(rowIndex, col + 1)
 
-                    If Not IsDBNull(dr("SubmittedDate")) Then
-                        ws.Cells(row, 5).Value = Convert.ToDateTime(dr("SubmittedDate"))
-                        ws.Cells(row, 5).Style.Numberformat.Format = "dd MMM yyyy"
-                    End If
+                        If dr.IsNull(columnName) Then
+                            cell.Value = Nothing
 
-                    If Not IsDBNull(dr("ProductionDate")) Then
-                        ws.Cells(row, 6).Value = Convert.ToDateTime(dr("ProductionDate"))
-                        ws.Cells(row, 6).Style.Numberformat.Format = "dd MMM yyyy"
-                    End If
+                        ElseIf columnName = "SubmittedDate" OrElse
+                           columnName = "ProductionDate" OrElse
+                           columnName = "ShipmentDate" Then
 
-                    row += 1
+                            Dim dateValue As DateTime
+
+                            If DateTime.TryParse(Convert.ToString(dr(columnName)), dateValue) Then
+                                cell.Value = dateValue
+                                cell.Style.Numberformat.Format = "dd MMM yyyy"
+                            Else
+                                cell.Value = Nothing
+                            End If
+
+                        Else
+                            cell.Value = dr(columnName)
+                        End If
+
+                        ' ALIGNMENT
+                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center
+
+                        ' BORDER
+                        cell.Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                        cell.Style.Border.Bottom.Color.SetColor(System.Drawing.Color.FromArgb(226, 232, 240))
+
+                        ' ALTERNATING ROW COLORS
+                        If rowIndex Mod 2 = 1 Then
+                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid
+                            cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(245, 247, 250))
+                        End If
+                    Next
+                    rowIndex += 1
                 Next
-                ws.Cells.AutoFitColumns()
+
+                ' COLUMN WIDTHS
+                ws.Column(1).Width = 15
+                ws.Column(2).Width = 30
+                ws.Column(3).Width = 20
+                ws.Column(4).Width = 30
+                ws.Column(5).Width = 20
+                ws.Column(6).Width = 20
+                ws.Column(7).Width = 20
+
+                ' FREEZE HEADER
+                ws.View.FreezePanes(2, 1)
+
+                ' FILTER
+                ws.Cells(1, 1, Math.Max(1, rowIndex - 1), columnCount).AutoFilter = True
+
+                ' PRINT SETTINGS
+                ws.PrinterSettings.Orientation = eOrientation.Landscape
+                ws.PrinterSettings.FitToPage = True
+                ws.PrinterSettings.FitToWidth = 1
+                ws.PrinterSettings.FitToHeight = 0
 
                 Return package.GetAsByteArray()
+
             End Using
         Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("OrderHeaderExcel Error: " & ex.ToString())
             Return New Byte() {}
         End Try
     End Function
 
-    Public Function OrderHeaderCSV(companyId As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderHeaderCSV(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
         Try
             Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@CompanyId", If(String.IsNullOrEmpty(companyId), CType(DBNull.Value, Object), companyId)),
-                New SqlParameter("@StartDate", startDate),
-                New SqlParameter("@EndDate", endDate)
+                New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
+                New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
+                New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
+                    .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
+                },
+                New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
+                New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
             }
             Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderHeaders", params)
 
             Dim sb As New StringBuilder()
-            sb.AppendLine("ORDER ID,CUSTOMER NAME,ORDER NUMBER,ORDER NAME,SUBMITTED,PRODUCTION")
+            sb.AppendLine("ORDER ID,CUSTOMER NAME,ORDER NUMBER,ORDER NAME,SUBMITTED,PRODUCTION,SHIPMENT")
 
             For Each dr As DataRow In thisTable.Rows
-                Dim submitted As String = ""
+                Dim submitted As String = String.Empty
                 If Not IsDBNull(dr("SubmittedDate")) Then
                     submitted = Convert.ToDateTime(dr("SubmittedDate")).ToString("dd MMM yyyy")
                 End If
 
-                Dim prod As String = ""
+                Dim prod As String = String.Empty
                 If Not IsDBNull(dr("ProductionDate")) Then
                     prod = Convert.ToDateTime(dr("ProductionDate")).ToString("dd MMM yyyy")
                 End If
 
-                Dim line As String = dr("OrderId").ToString() & "," & EscapeCsv(dr("CustomerName").ToString()) & "," & EscapeCsv(dr("OrderNumber").ToString()) & "," & EscapeCsv(dr("OrderName").ToString()) & "," & submitted & "," & prod
+                Dim shipment As String = String.Empty
+                If Not IsDBNull(dr("ShipmentDate")) Then
+                    shipment = Convert.ToDateTime(dr("ShipmentDate")).ToString("dd MMM yyyy")
+                End If
+
+                Dim line As String = dr("OrderId").ToString() & "," & EscapeCsv(dr("CustomerName").ToString()) & "," & EscapeCsv(dr("OrderNumber").ToString()) & "," & EscapeCsv(dr("OrderName").ToString()) & "," & submitted & "," & prod & "," & shipment
 
                 sb.AppendLine(line)
             Next
@@ -339,12 +440,10 @@ Public Class ReportClass
             Return New Byte() {}
         End Try
     End Function
-
-    ' END ORDER HEADER
+    ' END ORDER HEADERS
 
 
     ' START ORDER DETAILS
-
     Public Function OrderDetailPDF(companyId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
         Try
             Using ms As New MemoryStream()
@@ -357,13 +456,9 @@ Public Class ReportClass
                 }
                 Dim thisData As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails", params)
 
-                Dim companyName As String = "ALL COMPANIES"
-                If Not String.IsNullOrWhiteSpace(companyId) Then
-                    companyName = Convert.ToString(GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId.Replace("'", "''") & "'"))
-                    If String.IsNullOrWhiteSpace(companyName) Then companyName = "COMPANY " & companyId
-                End If
+                Dim companyName As String = GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId & "'")
 
-                Dim pageTitle As String = "ORDER (PRODUCT) REPORT"
+                Dim pageTitle As String = "REPORT - ORDER PRODUCT"
                 Dim doc As New Document(PageSize.A4.Rotate(), 25, 25, 125, 55)
                 Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
@@ -387,7 +482,7 @@ Public Class ReportClass
                         End If
                     Next
 
-                    Dim maxProductsPerPage As Integer = 6
+                    Dim maxProductsPerPage As Integer = 8
                     Dim productGroups As New List(Of List(Of DataColumn))
 
                     For i As Integer = 0 To productColumns.Count - 1 Step maxProductsPerPage
@@ -425,15 +520,15 @@ Public Class ReportClass
                         For i As Integer = 0 To columnCount - 1
                             Select Case currentColumns(i).ColumnName.ToUpperInvariant()
                                 Case "ORDERID"
-                                    widths(i) = 1.5F
+                                    widths(i) = 1.0F
                                 Case "CUSTOMERNAME"
                                     widths(i) = 2.5F
                                 Case "PRODUCTIONDATE"
-                                    widths(i) = 1.8F
-                                Case "SHIPMENTDATE"
-                                    widths(i) = 1.8F
-                                Case Else
                                     widths(i) = 1.0F
+                                Case "SHIPMENTDATE"
+                                    widths(i) = 1.0F
+                                Case Else
+                                    widths(i) = 0.8F
                             End Select
                         Next
 
@@ -453,11 +548,11 @@ Public Class ReportClass
                                 Case "OrderId"
                                     columnTitle = "Order ID"
                                 Case "CustomerName"
-                                    columnTitle = "Customer Name"
+                                    columnTitle = "Customer"
                                 Case "ProductionDate"
-                                    columnTitle = "Production Date"
+                                    columnTitle = "Production"
                                 Case "ShipmentDate"
-                                    columnTitle = "Shipment Date"
+                                    columnTitle = "Shipment"
                             End Select
 
                             Dim headerCell As New PdfPCell(New Phrase(columnTitle, headerFont))
@@ -491,17 +586,11 @@ Public Class ReportClass
                                 For Each column As DataColumn In currentColumns
                                     Dim cellValue As String = If(row.IsNull(column), String.Empty, Convert.ToString(row(column)))
 
-                                    If String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) AndAlso Not row.IsNull(column) Then
-                                        Dim productionDate As DateTime
-                                        If DateTime.TryParse(Convert.ToString(row(column)), productionDate) Then
-                                            cellValue = productionDate.ToString("dd MMM yyyy")
-                                        End If
-                                    End If
+                                    If (String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(column.ColumnName, "ShipmentDate", StringComparison.OrdinalIgnoreCase)) AndAlso Not row.IsNull(column) Then
+                                        Dim dateValue As DateTime
 
-                                    If String.Equals(column.ColumnName, "ShipmentDate", StringComparison.OrdinalIgnoreCase) AndAlso Not row.IsNull(column) Then
-                                        Dim productionDate As DateTime
-                                        If DateTime.TryParse(Convert.ToString(row(column)), productionDate) Then
-                                            cellValue = productionDate.ToString("dd MMM yyyy")
+                                        If DateTime.TryParse(Convert.ToString(row(column)), dateValue) Then
+                                            cellValue = dateValue.ToString("dd MMM yyyy")
                                         End If
                                     End If
 
@@ -516,13 +605,7 @@ Public Class ReportClass
                                     dataCell.BorderColor = New BaseColor(226, 232, 240)
                                     dataCell.BorderWidth = 0.5F
 
-                                    If String.Equals(column.ColumnName, "OrderId", StringComparison.OrdinalIgnoreCase) OrElse
-                                   String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(column.ColumnName, "ShipmentDate", StringComparison.OrdinalIgnoreCase) OrElse
-                                   Not identityColumns.Contains(column.ColumnName, StringComparer.OrdinalIgnoreCase) Then
-                                        dataCell.HorizontalAlignment = Element.ALIGN_CENTER
-                                    Else
-                                        dataCell.HorizontalAlignment = Element.ALIGN_LEFT
-                                    End If
+                                    dataCell.HorizontalAlignment = Element.ALIGN_CENTER
 
                                     table.AddCell(dataCell)
                                 Next
@@ -530,7 +613,7 @@ Public Class ReportClass
                                 rowIndex += 1
                             Next
                         Else
-                            Dim emptyCell As New PdfPCell(New Phrase("No data available", New Font(Font.FontFamily.HELVETICA, 9, Font.ITALIC, New BaseColor(107, 114, 128))))
+                            Dim emptyCell As New PdfPCell(New Phrase("NO DATA AVAILABLE", New Font(Font.FontFamily.HELVETICA, 9, Font.ITALIC, New BaseColor(107, 114, 128))))
                             emptyCell.Colspan = columnCount
                             emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
                             emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
@@ -542,7 +625,7 @@ Public Class ReportClass
                         doc.Add(table)
                     Next
                 Else
-                    Dim emptyParagraph As New Paragraph("No data available", New Font(Font.FontFamily.HELVETICA, 10, Font.ITALIC, New BaseColor(107, 114, 128)))
+                    Dim emptyParagraph As New Paragraph("NO DATA AVAILABLE", New Font(Font.FontFamily.HELVETICA, 10, Font.ITALIC, New BaseColor(107, 114, 128)))
                     emptyParagraph.Alignment = Element.ALIGN_CENTER
                     emptyParagraph.SpacingBefore = 20
                     doc.Add(emptyParagraph)
@@ -571,10 +654,10 @@ Public Class ReportClass
             Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails", params)
 
             Using package As New ExcelPackage()
-                Dim ws = package.Workbook.Worksheets.Add("ORDER PRODUCT")
+                Dim ws = package.Workbook.Worksheets.Add("REPORT - ORDER PRODUCT")
 
                 If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
-                    ws.Cells(1, 1).Value = "No data available"
+                    ws.Cells(1, 1).Value = "NO DATA AVAILABLE"
                     Return package.GetAsByteArray()
                 End If
 
@@ -589,11 +672,11 @@ Public Class ReportClass
                         Case "OrderId"
                             ws.Cells(1, col + 1).Value = "ORDER ID"
                         Case "CustomerName"
-                            ws.Cells(1, col + 1).Value = "CUSTOMER NAME"
+                            ws.Cells(1, col + 1).Value = "CUSTOMER"
                         Case "ProductionDate"
-                            ws.Cells(1, col + 1).Value = "PRODUCTION DATE"
+                            ws.Cells(1, col + 1).Value = "PRODUCTION"
                         Case "ShipmentDate"
-                            ws.Cells(1, col + 1).Value = "SHIPMENT DATE"
+                            ws.Cells(1, col + 1).Value = "SHIPMENT"
                         Case Else
                             ws.Cells(1, col + 1).Value = columnName.ToUpperInvariant()
                     End Select
@@ -625,7 +708,6 @@ Public Class ReportClass
                         If dr.IsNull(column) Then
                             cell.Value = Nothing
                         ElseIf String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(column.ColumnName, "ShipmentDate", StringComparison.OrdinalIgnoreCase) Then
-
                             Dim dateValue As DateTime
 
                             If DateTime.TryParse(Convert.ToString(dr(column)), dateValue) Then
@@ -639,12 +721,7 @@ Public Class ReportClass
                         End If
 
                         ' ALIGNMENT
-                        If String.Equals(column.ColumnName, "CustomerName", StringComparison.OrdinalIgnoreCase) Then
-                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left
-                        Else
-                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
-                        End If
-
+                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
                         cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center
 
                         ' BORDER
@@ -769,6 +846,423 @@ Public Class ReportClass
             Return New Byte() {}
         End Try
     End Function
+    ' END ORDER DETAILS
+
+    ' START ORDER DETAILS CUSTOM
+    Public Function OrderDetailPDF_Custom(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date, reportType As String) As Byte()
+        Try
+            Using ms As New MemoryStream()
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@CompanyId", companyId),
+                    New SqlParameter("@CompanyDetailId", companyDetailId),
+                    New SqlParameter("@DesignId", designType),
+                    New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
+                    New SqlParameter("@StartDate", startDate),
+                    New SqlParameter("@EndDate", endDate),
+                    New SqlParameter("@ReportType", reportType)
+                }
+                Dim thisData As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails_Custom", params)
+
+                Dim companyName As String = GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId & "'")
+
+                Dim pageTitle As String = "REPORT - ORDER PRODUCT (CUSTOM)"
+                Dim doc As New Document(PageSize.A4.Rotate(), 25, 25, 125, 55)
+                Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
+
+                Dim pageEvent As New ReportDataOrderEvents() With {
+                    .PageTitle = pageTitle,
+                    .PageCompany = companyName,
+                    .PageStartDate = startDate,
+                    .PageEndDate = endDate
+                }
+
+                writer.PageEvent = pageEvent
+                doc.Open()
+
+                If thisData IsNot Nothing AndAlso thisData.Columns.Count > 0 Then
+                    Dim identityColumns As New List(Of String) From {"OrderId", "CustomerName", "ProductionDate", "ShipmentDate"}
+                    Dim productColumns As New List(Of DataColumn)
+
+                    For Each column As DataColumn In thisData.Columns
+                        If Not identityColumns.Contains(column.ColumnName, StringComparer.OrdinalIgnoreCase) Then
+                            productColumns.Add(column)
+                        End If
+                    Next
+
+                    Dim maxProductsPerPage As Integer = 6
+                    Dim productGroups As New List(Of List(Of DataColumn))
+
+                    For i As Integer = 0 To productColumns.Count - 1 Step maxProductsPerPage
+                        productGroups.Add(productColumns.Skip(i).Take(maxProductsPerPage).ToList())
+                    Next
+
+                    If productGroups.Count = 0 Then
+                        productGroups.Add(New List(Of DataColumn))
+                    End If
+
+                    Dim headerFont As New Font(Font.FontFamily.HELVETICA, 8, Font.BOLD, BaseColor.WHITE)
+                    Dim dataFont As New Font(Font.FontFamily.HELVETICA, 8, Font.NORMAL, New BaseColor(45, 55, 72))
+                    Dim totalFont As New Font(Font.FontFamily.HELVETICA, 8, Font.BOLD, New BaseColor(31, 41, 55))
+
+                    For groupIndex As Integer = 0 To productGroups.Count - 1
+                        If groupIndex > 0 Then
+                            doc.NewPage()
+                        End If
+
+                        Dim currentColumns As New List(Of DataColumn)
+
+                        For Each identityName As String In identityColumns
+                            If thisData.Columns.Contains(identityName) Then
+                                currentColumns.Add(thisData.Columns(identityName))
+                            End If
+                        Next
+
+                        currentColumns.AddRange(productGroups(groupIndex))
+
+                        Dim columnCount As Integer = currentColumns.Count
+                        If columnCount = 0 Then Continue For
+
+                        Dim widths(columnCount - 1) As Single
+
+                        For i As Integer = 0 To columnCount - 1
+                            Select Case currentColumns(i).ColumnName.ToUpperInvariant()
+                                Case "ORDERID"
+                                    widths(i) = 1.0F
+                                Case "CUSTOMERNAME"
+                                    widths(i) = 2.5F
+                                Case "PRODUCTIONDATE"
+                                    widths(i) = 1.0F
+                                Case "SHIPMENTDATE"
+                                    widths(i) = 1.0F
+                                Case Else
+                                    widths(i) = 1.3F
+                            End Select
+                        Next
+
+                        Dim table As New PdfPTable(columnCount)
+                        table.WidthPercentage = 100
+                        table.SetWidths(widths)
+                        table.HeaderRows = 1
+                        table.SplitLate = False
+                        table.KeepTogether = False
+                        table.SpacingBefore = 5
+                        table.SpacingAfter = 5
+
+                        For Each column As DataColumn In currentColumns
+                            Dim columnTitle As String = column.ColumnName
+
+                            Select Case column.ColumnName
+                                Case "OrderId"
+                                    columnTitle = "Order ID"
+                                Case "CustomerName"
+                                    columnTitle = "Customer"
+                                Case "ProductionDate"
+                                    columnTitle = "Production"
+                                Case "ShipmentDate"
+                                    columnTitle = "Shipment"
+                            End Select
+
+                            Dim headerCell As New PdfPCell(New Phrase(columnTitle, headerFont))
+                            headerCell.BackgroundColor = New BaseColor(36, 52, 71)
+                            headerCell.HorizontalAlignment = Element.ALIGN_CENTER
+                            headerCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                            headerCell.PaddingTop = 8
+                            headerCell.PaddingBottom = 8
+                            headerCell.PaddingLeft = 5
+                            headerCell.PaddingRight = 5
+                            headerCell.BorderColor = New BaseColor(220, 226, 232)
+                            headerCell.BorderWidth = 0.5F
+                            table.AddCell(headerCell)
+                        Next
+
+                        If thisData.Rows.Count > 0 Then
+                            Dim rowIndex As Integer = 0
+
+                            For Each row As DataRow In thisData.Rows
+                                Dim isTotal As Boolean = thisData.Columns.Contains("OrderId") AndAlso String.Equals(Convert.ToString(row("OrderId")), "TOTAL", StringComparison.OrdinalIgnoreCase)
+                                Dim rowBackground As BaseColor
+
+                                If isTotal Then
+                                    rowBackground = New BaseColor(219, 234, 254)
+                                ElseIf rowIndex Mod 2 = 0 Then
+                                    rowBackground = BaseColor.WHITE
+                                Else
+                                    rowBackground = New BaseColor(245, 247, 250)
+                                End If
+
+                                For Each column As DataColumn In currentColumns
+                                    Dim cellValue As String = If(row.IsNull(column), String.Empty, Convert.ToString(row(column)))
+
+                                    If String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) AndAlso Not row.IsNull(column) Then
+                                        Dim productionDate As DateTime
+                                        If DateTime.TryParse(Convert.ToString(row(column)), productionDate) Then
+                                            cellValue = productionDate.ToString("dd MMM yyyy")
+                                        End If
+                                    End If
+
+                                    If String.Equals(column.ColumnName, "ShipmentDate", StringComparison.OrdinalIgnoreCase) AndAlso Not row.IsNull(column) Then
+                                        Dim productionDate As DateTime
+                                        If DateTime.TryParse(Convert.ToString(row(column)), productionDate) Then
+                                            cellValue = productionDate.ToString("dd MMM yyyy")
+                                        End If
+                                    End If
+
+                                    Dim cellFont As Font = If(isTotal, totalFont, dataFont)
+                                    Dim dataCell As New PdfPCell(New Phrase(cellValue, cellFont))
+                                    dataCell.BackgroundColor = rowBackground
+                                    dataCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                                    dataCell.PaddingTop = 6
+                                    dataCell.PaddingBottom = 6
+                                    dataCell.PaddingLeft = 5
+                                    dataCell.PaddingRight = 5
+                                    dataCell.BorderColor = New BaseColor(226, 232, 240)
+                                    dataCell.BorderWidth = 0.5F
+                                    dataCell.HorizontalAlignment = Element.ALIGN_CENTER
+
+                                    table.AddCell(dataCell)
+                                Next
+
+                                rowIndex += 1
+                            Next
+                        Else
+                            Dim emptyCell As New PdfPCell(New Phrase("NO DATA AVAILABLE", New Font(Font.FontFamily.HELVETICA, 9, Font.ITALIC, New BaseColor(107, 114, 128))))
+                            emptyCell.Colspan = columnCount
+                            emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
+                            emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                            emptyCell.Padding = 15
+                            emptyCell.BorderColor = New BaseColor(226, 232, 240)
+                            table.AddCell(emptyCell)
+                        End If
+
+                        doc.Add(table)
+                    Next
+                Else
+                    Dim emptyParagraph As New Paragraph("NO DATA AVAILABLE", New Font(Font.FontFamily.HELVETICA, 10, Font.ITALIC, New BaseColor(107, 114, 128)))
+                    emptyParagraph.Alignment = Element.ALIGN_CENTER
+                    emptyParagraph.SpacingBefore = 20
+                    doc.Add(emptyParagraph)
+                End If
+
+                doc.Close()
+                Return ms.ToArray()
+            End Using
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("OrderDetailPDF Error: " & ex.ToString())
+            Return New Byte() {}
+        End Try
+    End Function
+
+    Public Function OrderDetailExcel_Custom(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date, reportType As String) As Byte()
+        Try
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial
+
+            Dim params As New List(Of SqlParameter) From {
+                New SqlParameter("@CompanyId", companyId),
+                New SqlParameter("@CompanyDetailId", companyDetailId),
+                New SqlParameter("@DesignId", designType),
+                New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
+                New SqlParameter("@StartDate", startDate),
+                New SqlParameter("@EndDate", endDate),
+                New SqlParameter("@ReportType", reportType)
+            }
+            Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails_Custom", params)
+
+            Using package As New ExcelPackage()
+                Dim ws = package.Workbook.Worksheets.Add("ORDER CUSTOM PRODUCT")
+
+                If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
+                    ws.Cells(1, 1).Value = "No data available"
+                    Return package.GetAsByteArray()
+                End If
+
+                Dim identityColumns As New List(Of String) From {"OrderId", "CustomerName", "ProductionDate", "ShipmentDate"}
+                Dim columnCount As Integer = thisTable.Columns.Count
+
+                ' HEADER
+                For col As Integer = 0 To columnCount - 1
+                    Dim columnName As String = thisTable.Columns(col).ColumnName
+
+                    Select Case columnName
+                        Case "OrderId"
+                            ws.Cells(1, col + 1).Value = "ORDER ID"
+                        Case "CustomerName"
+                            ws.Cells(1, col + 1).Value = "CUSTOMER NAME"
+                        Case "ProductionDate"
+                            ws.Cells(1, col + 1).Value = "PRODUCTION DATE"
+                        Case "ShipmentDate"
+                            ws.Cells(1, col + 1).Value = "SHIPMENT DATE"
+                        Case Else
+                            ws.Cells(1, col + 1).Value = columnName.ToUpperInvariant()
+                    End Select
+                Next
+
+                ' HEADER STYLE
+                Using rng = ws.Cells(1, 1, 1, columnCount)
+                    rng.Style.Font.Bold = True
+                    rng.Style.Font.Color.SetColor(System.Drawing.Color.White)
+                    rng.Style.Fill.PatternType = ExcelFillStyle.Solid
+                    rng.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(36, 52, 71))
+                    rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Center
+                    rng.Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                    rng.Style.Border.Bottom.Color.SetColor(System.Drawing.Color.FromArgb(220, 226, 232))
+                End Using
+
+                ws.Row(1).Height = 25
+
+                ' DATA
+                Dim rowIndex As Integer = 2
+
+                For Each dr As DataRow In thisTable.Rows
+                    Dim isTotal As Boolean = thisTable.Columns.Contains("OrderId") AndAlso String.Equals(Convert.ToString(dr("OrderId")), "TOTAL", StringComparison.OrdinalIgnoreCase)
+                    For col As Integer = 0 To columnCount - 1
+                        Dim column As DataColumn = thisTable.Columns(col)
+                        Dim cell = ws.Cells(rowIndex, col + 1)
+
+                        If dr.IsNull(column) Then
+                            cell.Value = Nothing
+                        ElseIf String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(column.ColumnName, "ShipmentDate", StringComparison.OrdinalIgnoreCase) Then
+
+                            Dim dateValue As DateTime
+
+                            If DateTime.TryParse(Convert.ToString(dr(column)), dateValue) Then
+                                cell.Value = dateValue
+                                cell.Style.Numberformat.Format = "dd MMM yyyy"
+                            Else
+                                cell.Value = Nothing
+                            End If
+                        Else
+                            cell.Value = dr(column)
+                        End If
+
+                        ' ALIGNMENT
+                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center
+
+                        ' BORDER
+                        cell.Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                        cell.Style.Border.Bottom.Color.SetColor(System.Drawing.Color.FromArgb(226, 232, 240))
+
+                        ' ALTERNATING ROW COLORS
+                        If isTotal Then
+                            cell.Style.Font.Bold = True
+                            cell.Style.Font.Color.SetColor(System.Drawing.Color.FromArgb(31, 41, 55))
+                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid
+                            cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(219, 234, 254))
+                        ElseIf rowIndex Mod 2 = 1 Then
+                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid
+                            cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(245, 247, 250))
+                        End If
+                    Next
+
+                    rowIndex += 1
+                Next
+
+                ' COLUMN WIDTHS
+                For col As Integer = 0 To columnCount - 1
+                    Select Case thisTable.Columns(col).ColumnName.ToUpperInvariant()
+                        Case "ORDERID"
+                            ws.Column(col + 1).Width = 15
+                        Case "CUSTOMERNAME"
+                            ws.Column(col + 1).Width = 30
+                        Case "PRODUCTIONDATE"
+                            ws.Column(col + 1).Width = 20
+                        Case "SHIPMENTDATE"
+                            ws.Column(col + 1).Width = 20
+                        Case Else
+                            ws.Column(col + 1).Width = Math.Max(12, Math.Min(25, thisTable.Columns(col).ColumnName.Length + 3))
+                    End Select
+                Next
+
+                ' FREEZE HEADER
+                ws.View.FreezePanes(2, 1)
+
+                ' FILTER
+                ws.Cells(1, 1, Math.Max(1, rowIndex - 1), columnCount).AutoFilter = True
+
+                ' PRINT SETTINGS
+                ws.PrinterSettings.Orientation = eOrientation.Landscape
+                ws.PrinterSettings.FitToPage = True
+                ws.PrinterSettings.FitToWidth = 1
+                ws.PrinterSettings.FitToHeight = 0
+
+                Return package.GetAsByteArray()
+            End Using
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("OrderDetailExcel Error: " & ex.ToString())
+            Return New Byte() {}
+        End Try
+    End Function
+
+    Public Function OrderDetailCSV_Custom(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date, reportType As String) As Byte()
+        Try
+            Dim params As New List(Of SqlParameter) From {
+                New SqlParameter("@CompanyId", companyId),
+                New SqlParameter("@CompanyDetailId", companyDetailId),
+                New SqlParameter("@DesignId", designType),
+                New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
+                New SqlParameter("@StartDate", startDate),
+                New SqlParameter("@EndDate", endDate),
+                New SqlParameter("@ReportType", reportType)
+            }
+            Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails", params)
+            Dim sb As New StringBuilder()
+
+            If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
+                Return Encoding.UTF8.GetBytes("")
+            End If
+
+            ' HEADER
+            Dim headers As New List(Of String)
+
+            For Each column As DataColumn In thisTable.Columns
+                Select Case column.ColumnName
+                    Case "OrderId"
+                        headers.Add("ORDER ID")
+                    Case "CustomerName"
+                        headers.Add("CUSTOMER NAME")
+                    Case "ProductionDate"
+                        headers.Add("PRODUCTION DATE")
+                    Case Else
+                        headers.Add(column.ColumnName.ToUpperInvariant())
+                End Select
+            Next
+
+            sb.AppendLine(String.Join(",", headers.Select(Function(h) EscapeCsv(h))))
+
+            ' DATA
+            For Each dr As DataRow In thisTable.Rows
+                Dim values As New List(Of String)
+
+                For Each column As DataColumn In thisTable.Columns
+                    Dim cellValue As String = ""
+
+                    If Not dr.IsNull(column) Then
+                        If String.Equals(column.ColumnName, "ProductionDate", StringComparison.OrdinalIgnoreCase) Then
+                            Dim productionDate As DateTime
+                            If DateTime.TryParse(Convert.ToString(dr(column)), productionDate) Then
+                                cellValue = productionDate.ToString("dd MMM yyyy")
+                            Else
+                                cellValue = Convert.ToString(dr(column))
+                            End If
+                        Else
+                            cellValue = Convert.ToString(dr(column))
+                        End If
+                    End If
+
+                    values.Add(EscapeCsv(cellValue))
+                Next
+
+                sb.AppendLine(String.Join(",", values))
+            Next
+
+            Return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray()
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("OrderDetailCSV Error: " & ex.ToString())
+            Return New Byte() {}
+        End Try
+    End Function
+    ' END ORDER DETAILS CUSTOM
 End Class
 
 Public Class ReportDataOrderEvents
