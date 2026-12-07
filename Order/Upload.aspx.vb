@@ -2570,6 +2570,9 @@ Partial Class Order_Upload
                                         End If
 
                                         Dim controlName As String = controlType
+                                        If controlType = "Reg Cord Lock" Then
+                                            controlName = "Cord"
+                                        End If
 
                                         Dim controlId As String = orderClass.GetItemData("SELECT Id FROM ProductControls WHERE Name='" & controlName & "'")
                                         If String.IsNullOrEmpty(controlId) Then
