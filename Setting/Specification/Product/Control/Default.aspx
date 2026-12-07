@@ -75,7 +75,7 @@
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                     <ul class="dropdown-menu">
                                                         <li runat="server" visible='<%# LoginAccess("Detail") %>'>
-                                                            <a class="dropdown-item" id="aDetail" href='<%# Page.ResolveUrl("~/setting/specification/mounting/edit?mountingid=" & Eval("Id")) %>'>Detail / Edit</a>
+                                                            <a class="dropdown-item" id="aDetail" href='<%# Page.ResolveUrl("~/setting/specification/product/control/edit?controlid=" & Eval("Id")) %>'>Detail / Edit</a>
                                                         </li>
                                                         <li>
                                                             <a href="javascript:void(0);" class="dropdown-item" onclick="showLog('ProductControls', '<%# Eval("Id") %>')">Log</a>

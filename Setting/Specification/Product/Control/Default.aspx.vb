@@ -1,4 +1,5 @@
-﻿
+﻿Imports System.Data.SqlClient
+
 Partial Class Setting_Specification_Product_Control_Default
     Inherits Page
 
@@ -56,14 +57,10 @@ Partial Class Setting_Specification_Product_Control_Default
 
     Protected Sub BindData(searchText As String)
         Try
-            Dim search As String = String.Empty
-            If Not searchText = "" Then
-                search = "WHERE Id LIKE '%" & searchText & "%' OR Name LIKE '%" & searchText & "%' OR Alias LIKE '%" & searchText & "%' OR Description LIKE '%" & searchText & "%'"
-            End If
-
-            Dim thisString As String = String.Format("SELECT * FROM ProductControls {0} ORDER BY Name ASC", search)
-
-            gvList.DataSource = settingClass.GetDataTable(thisString)
+            Dim params As New List(Of SqlParameter) From {
+                New SqlParameter("@SearchText", If(String.IsNullOrEmpty(searchText), CType(DBNull.Value, Object), searchText))
+            }
+            gvList.DataSource = settingClass.GetDataTableSP("sp_ProductControls_List", params)
             gvList.DataBind()
             gvList.Columns(1).Visible = LoginAccess("Visible ID")
 
