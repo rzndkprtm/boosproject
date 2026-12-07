@@ -83,7 +83,7 @@
                     <div class="dashboard-title">Tube Type</div>
                     <div class="dashboard-desc">Description</div>
                 </a>
-                <a href="/setting/specification/product/controltype" class="dashboard-card">
+                <a href="/setting/specification/product/control" class="dashboard-card">
                     <div class="dashboard-number"><%= ProductControls %> Data</div>
                     <div class="dashboard-title">Control Type</div>
                     <div class="dashboard-desc">Description</div>

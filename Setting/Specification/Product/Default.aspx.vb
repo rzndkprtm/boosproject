@@ -130,7 +130,7 @@ Partial Class Setting_Specification_Product_Default
         Session("ActiveProduct") = ddlStatusSort.SelectedValue
         Session("SearchProduct") = txtSearch.Text
 
-        Response.Redirect("~/setting/specification/product/controltype", False)
+        Response.Redirect("~/setting/specification/product/control", False)
     End Sub
 
     Protected Sub btnColourType_Click(sender As Object, e As EventArgs)
