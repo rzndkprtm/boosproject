@@ -212,9 +212,9 @@ Partial Class Order_Method
         End If
 
         If type = "Mounting" Then
-            Dim thisQuery As String = "SELECT Name FROM Mountings CROSS APPLY STRING_SPLIT(BlindId, ',') AS blindArray WHERE blindArray.VALUE='" & blindtype & "' AND Active=1 ORDER BY Name ASC"
+            Dim thisQuery As String = "SELECT Name FROM Mountings CROSS APPLY STRING_SPLIT(BlindId, ',') AS blindArray WHERE blindArray.VALUE='" & blindtype & "' AND Status='Active' ORDER BY Name ASC"
             If action = "view" Then
-                thisQuery = "SELECT Name FROM Mountings CROSS APPLY STRING_SPLIT(BlindId, ',') AS blindArray WHERE blindArray.VALUE='" & blindtype & "' ORDER BY Name ASC"
+                thisQuery = "SELECT Name FROM Mountings CROSS APPLY STRING_SPLIT(BlindId, ',') AS blindArray WHERE blindArray.VALUE='" & blindtype & "' AND (Status='Active' OR Status='Inactive') ORDER BY Name ASC"
             End If
 
             Dim thisTable As DataTable = orderClass.GetDataTable(thisQuery)

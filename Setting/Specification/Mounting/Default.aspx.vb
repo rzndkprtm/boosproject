@@ -1,5 +1,4 @@
-﻿Imports System.Data
-Imports System.Data.SqlClient
+﻿Imports System.Data.SqlClient
 
 Partial Class Setting_Specification_Mounting_Default
     Inherits Page
@@ -53,10 +52,37 @@ Partial Class Setting_Specification_Mounting_Default
         BuildPager()
     End Sub
 
+    Protected Sub btnDelete_Click(sender As Object, e As EventArgs)
+        MessageError(False, String.Empty)
+        Try
+            Dim thisId As String = txtDeleteId.Text
+
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("UPDATE Mountings SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                    thisCmd.Parameters.AddWithValue("@Id", thisId)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            Dim dataLog As Object() = {"Mountings", thisId, Session("LoginId").ToString(), "Mounting Deleted"}
+            settingClass.Logs(dataLog)
+
+            Session("SearchMounting") = txtSearch.Text
+            Response.Redirect("~/setting/specification/mounting", False)
+        Catch ex As Exception
+            MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
+        End Try
+    End Sub
+
     Protected Sub BindData(searchText As String)
         Try
             Dim parameters As New List(Of SqlParameter) From {
-                New SqlParameter("@SearchText", If(String.IsNullOrWhiteSpace(searchText), "", searchText.Trim()))
+                New SqlParameter("@SearchText", If(String.IsNullOrWhiteSpace(searchText), "", searchText.Trim())),
+                New SqlParameter("@RoleName", Session("RoleName").ToString())
             }
             gvList.DataSource = settingClass.GetDataTableSP("sp_Mountings_List", parameters)
             gvList.DataBind()
