@@ -34,15 +34,13 @@ Partial Class Setting_Specification_Mounting_Edit
                 MessageError(True, "MOUNTING NAME IS REQUIRED !")
                 Exit Sub
             End If
-
             Dim blind As String = String.Empty
             For Each item As ListItem In lbBlind.Items
                 If item.Selected Then
                     blind += item.Value & ","
                 End If
             Next
-
-            If blind = "" Then
+            If String.IsNullOrEmpty(blind) Then
                 MessageError(True, "BLIND NAME IS REQUIRED !")
                 Exit Sub
             End If
@@ -83,7 +81,7 @@ Partial Class Setting_Specification_Mounting_Edit
 
     Protected Sub BindData(mountingId As String)
         Try
-            Dim myData As DataRow = settingClass.GetDataRow("SELECT * FROM Mountings WHERE Id='" & mountingId & "'")
+            Dim myData As DataRow = settingClass.GetDataRow("SELECT * FROM Mountings WHERE Id='" & mountingId & "' AND (Status='Active' OR Status='Inactive')")
             If myData Is Nothing Then
                 Response.Redirect("~/setting/specification/mounting", False)
                 Exit Sub
