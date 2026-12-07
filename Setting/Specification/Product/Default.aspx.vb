@@ -117,7 +117,7 @@ Partial Class Setting_Specification_Product_Default
         Session("ActiveProduct") = ddlStatusSort.SelectedValue
         Session("SearchProduct") = txtSearch.Text
 
-        Response.Redirect("~/setting/specification/product/tubetype", False)
+        Response.Redirect("~/setting/specification/product/tube", False)
     End Sub
 
     Protected Sub btnControlType_Click(sender As Object, e As EventArgs)

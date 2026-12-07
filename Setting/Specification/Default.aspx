@@ -78,7 +78,7 @@
         <div runat="server" id="divHr"><hr /></div>
         <section class="row mt-2" runat="server" id="divAdditional">
             <div class="dashboard-wrapper">
-                <a href="/setting/specification/product/tubetype" class="dashboard-card">
+                <a href="/setting/specification/product/tube" class="dashboard-card">
                     <div class="dashboard-number"><%= ProductTubes %> Data</div>
                     <div class="dashboard-title">Tube Type</div>
                     <div class="dashboard-desc">Description</div>
@@ -88,7 +88,7 @@
                     <div class="dashboard-title">Control Type</div>
                     <div class="dashboard-desc">Description</div>
                 </a>
-                <a href="/setting/specification/product/colourtype" class="dashboard-card">
+                <a href="/setting/specification/product/colour" class="dashboard-card">
                     <div class="dashboard-number"><%= ProductColours %> Data</div>
                     <div class="dashboard-title">Colour Type</div>
                     <div class="dashboard-desc">Description</div>
