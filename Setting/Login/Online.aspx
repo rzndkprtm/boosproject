@@ -67,7 +67,7 @@
                                             <asp:BoundField DataField="Device" HeaderText="Device" />
                                             <asp:BoundField DataField="OS" HeaderText="OS" />
                                             <asp:BoundField DataField="LastActiveMinute" HeaderText="Active (Min Ago)" />
-                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="120px">
+                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                         <ul class="dropdown-menu">

@@ -52,7 +52,6 @@ Partial Class Setting_Specification_Mounting_Default
         BuildPager()
     End Sub
 
-
     Protected Sub BindData(searchText As String)
         Try
             Dim searchString As String = String.Empty

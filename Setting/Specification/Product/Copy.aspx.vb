@@ -100,7 +100,7 @@ Partial Class Setting_Specification_Product_Copy
     Protected Sub BindDesignType()
         ddlDesignType.Items.Clear()
         Try
-            ddlDesignType.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs ORDER BY Name ASC")
+            ddlDesignType.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
             ddlDesignType.DataTextField = "Name"
             ddlDesignType.DataValueField = "Id"
             ddlDesignType.DataBind()
@@ -117,7 +117,7 @@ Partial Class Setting_Specification_Product_Copy
         ddlBlindType.Items.Clear()
         Try
             If Not String.IsNullOrEmpty(designId) Then
-                ddlBlindType.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Blinds WHERE DesignId='" & designId & "' ORDER BY Name ASC")
+                ddlBlindType.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Blinds WHERE DesignId='" & designId & "' AND (Status='Active' OR Status='Inactive') ORDER BY Name ASC")
                 ddlBlindType.DataTextField = "Name"
                 ddlBlindType.DataValueField = "Id"
                 ddlBlindType.DataBind()

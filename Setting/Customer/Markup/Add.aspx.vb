@@ -531,9 +531,9 @@ Partial Class Setting_Customer_Markup_Add
     Protected Function GetProductData(customerId As String, markupType As String) As DataTable
         Try
             Dim params As New List(Of SqlParameter) From {
-                    New SqlParameter("@CustomerId", customerId),
-                    New SqlParameter("@MarkupType", markupType)
-                }
+                New SqlParameter("@CustomerId", customerId),
+                New SqlParameter("@MarkupType", markupType)
+            }
             Dim thisTable As DataTable = settingClass.GetDataTableSP("sp_BindMarkupData", params)
             Return thisTable
         Catch ex As Exception

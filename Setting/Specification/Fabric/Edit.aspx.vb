@@ -228,7 +228,7 @@ Partial Class Setting_Specification_Fabric_Edit
     Protected Sub BindDesign()
         lbDesign.Items.Clear()
         Try
-            lbDesign.DataSource = settingClass.GetDataTable("SELECT * FROM Designs CROSS APPLY STRING_SPLIT(AppliesTo, ',') AS thisArray WHERE thisArray.VALUE='Fabrics' ORDER BY Name ASC")
+            lbDesign.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs CROSS APPLY STRING_SPLIT(AppliesTo, ',') AS thisArray WHERE thisArray.VALUE='Fabrics' AND (Status='Active' OR Status='Inactive') ORDER BY Name ASC")
             lbDesign.DataTextField = "Name"
             lbDesign.DataValueField = "Id"
             lbDesign.DataBind()
@@ -265,14 +265,12 @@ Partial Class Setting_Specification_Fabric_Edit
                 Exit Sub
             End If
 
-            Dim query As String = "SELECT DISTINCT * FROM ProductTubes CROSS APPLY STRING_SPLIT(AppliesTo, ',') AS applyArray WHERE applyArray.VALUE='Fabrics' AND (" & String.Join(" OR ", conditions.Distinct()) & ") ORDER BY Name ASC"
+            Dim query As String = "SELECT Id, Alias FROM ProductTubes CROSS APPLY STRING_SPLIT(AppliesTo, ',') AS applyArray WHERE applyArray.VALUE='Fabrics' AND (" & String.Join(" OR ", conditions.Distinct()) & ") ORDER BY Name ASC"
 
             Dim thisTable As DataTable = settingClass.GetDataTable(query)
             For Each dr As DataRow In thisTable.Rows
                 If lbTube.Items.FindByValue(dr("Id").ToString()) Is Nothing Then
-                    lbTube.Items.Add(New ListItem(
-                    dr("Alias").ToString(),
-                    dr("Id").ToString()))
+                    lbTube.Items.Add(New ListItem(dr("Alias").ToString(), dr("Id").ToString()))
                 End If
             Next
 
@@ -294,7 +292,6 @@ Partial Class Setting_Specification_Fabric_Edit
             If lbTube.Items.FindByValue("") Is Nothing Then
                 lbTube.Items.Insert(0, New ListItem("", ""))
             End If
-
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -306,7 +303,7 @@ Partial Class Setting_Specification_Fabric_Edit
     Protected Sub BindCompanyDetail()
         lbCompanyDetail.Items.Clear()
         Try
-            lbCompanyDetail.DataSource = settingClass.GetDataTable("SELECT * FROM CompanyDetails WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
+            lbCompanyDetail.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM CompanyDetails WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
             lbCompanyDetail.DataTextField = "Name"
             lbCompanyDetail.DataValueField = "Id"
             lbCompanyDetail.DataBind()

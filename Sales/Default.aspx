@@ -81,7 +81,7 @@
                                                     <%# BindPrice(Eval("TotalUnpaidAmount")) %>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="180px">
+                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
                                                     <a href="javascript:void(0);" runat="server" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#modalRefresh" onclick='<%# String.Format("return dataRefresh(`{0}`);", Eval("Id").ToString()) %>'>Refresh</a>
                                                 </ItemTemplate>

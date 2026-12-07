@@ -246,9 +246,9 @@ Partial Class Setting_Price_Surcharge_Default
     Protected Sub BindDesignType()
         ddlDesignType.Items.Clear()
         Try
-            Dim thisQuery As String = "SELECT Id, Name FROM Designs ORDER BY Name ASC"
+            Dim thisQuery As String = "SELECT Id, Name FROM Designs WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC"
             If Session("RoleName") = "Sales" OrElse Session("LevelName") = "Account" Then
-                thisQuery = "SELECT Id, Name FROM Designs D WHERE EXISTS (SELECT 1 FROM STRING_SPLIT(D.CompanyId, ',') S WHERE TRY_CAST(S.value AS INT) = '" & Session("CompanyId").ToString() & "' ) ORDER BY D.Name ASC;"
+                thisQuery = "SELECT Id, Name FROM Designs D WHERE EXISTS (SELECT 1 FROM STRING_SPLIT(D.CompanyId, ',') S WHERE TRY_CAST(S.value AS INT) = '" & Session("CompanyId").ToString() & "' ) AND D.Status='Active' ORDER BY D.Name ASC;"
             End If
             ddlDesignType.DataSource = settingClass.GetDataTable(thisQuery)
             ddlDesignType.DataTextField = "Name"

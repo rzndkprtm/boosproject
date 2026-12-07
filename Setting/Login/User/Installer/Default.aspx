@@ -67,7 +67,7 @@
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="FullName" HeaderText="Installer Name" ItemStyle-Width="180px" />
                                             <asp:BoundField DataField="CustomerNames" HeaderText="Customer Name" />
-                                            <asp:TemplateField ItemStyle-Width="120px">
+                                            <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                     <ul class="dropdown-menu">

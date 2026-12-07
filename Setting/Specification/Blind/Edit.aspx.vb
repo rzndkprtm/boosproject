@@ -56,14 +56,14 @@ Partial Class Setting_Specification_Blind_Edit
                 Dim descText As String = txtDescription.Text.Replace(vbCrLf, "").Replace(vbCr, "").Replace(vbLf, "")
 
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE Blinds SET DesignId=@DesignId, CompanyDetailId=@CompanyDetailId, Name=@Name, Alias=@Alias, Description=@Description, Active=@Active WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE Blinds SET DesignId=@DesignId, CompanyDetailId=@CompanyDetailId, Name=@Name, Alias=@Alias, Description=@Description, Status=@Status WHERE Id=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", lblId.Text)
                         thisCmd.Parameters.AddWithValue("@DesignId", ddlDesign.SelectedValue)
                         thisCmd.Parameters.AddWithValue("@CompanyDetailId", companyDetail)
                         thisCmd.Parameters.AddWithValue("@Name", txtName.Text.Trim())
                         thisCmd.Parameters.AddWithValue("@Alias", aliasName)
                         thisCmd.Parameters.AddWithValue("@Description", descText)
-                        thisCmd.Parameters.AddWithValue("@Active", ddlActive.SelectedValue)
+                        thisCmd.Parameters.AddWithValue("@Status", ddlStatus.SelectedValue)
                         thisConn.Open()
                         thisCmd.ExecuteNonQuery()
                     End Using
@@ -88,7 +88,7 @@ Partial Class Setting_Specification_Blind_Edit
 
     Protected Sub BindData(blindId As String)
         Try
-            Dim thisData As DataRow = settingClass.GetDataRow("SELECT * FROM Blinds WHERE Id='" & blindId & "'")
+            Dim thisData As DataRow = settingClass.GetDataRow("SELECT * FROM Blinds WHERE Id='" & blindId & "' AND (Status='Active' OR Status='Inactive')")
             If thisData Is Nothing Then Exit Sub
 
             BindDesign()
@@ -98,7 +98,7 @@ Partial Class Setting_Specification_Blind_Edit
             txtName.Text = thisData("Name").ToString()
             txtAlias.Text = thisData("Alias").ToString()
             txtDescription.Text = thisData("Description").ToString()
-            ddlActive.SelectedValue = Convert.ToInt32(thisData("Active"))
+            ddlStatus.SelectedValue = thisData("Status").ToString()
 
             If Not thisData("CompanyDetailId").ToString() = "" Then
                 Dim companyArray() As String = thisData("CompanyDetailId").ToString().Split(",")
@@ -119,7 +119,7 @@ Partial Class Setting_Specification_Blind_Edit
     Protected Sub BindDesign()
         ddlDesign.Items.Clear()
         Try
-            ddlDesign.DataSource = settingClass.GetDataTable("SELECT * FROM Designs ORDER BY Name ASC")
+            ddlDesign.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs  WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
             ddlDesign.DataTextField = "Name"
             ddlDesign.DataValueField = "Id"
             ddlDesign.DataBind()
@@ -138,7 +138,7 @@ Partial Class Setting_Specification_Blind_Edit
     Protected Sub BindCompanyDetail()
         lbCompanyDetail.Items.Clear()
         Try
-            lbCompanyDetail.DataSource = settingClass.GetDataTable("SELECT * FROM CompanyDetails WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
+            lbCompanyDetail.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM CompanyDetails WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
             lbCompanyDetail.DataTextField = "Name"
             lbCompanyDetail.DataValueField = "Id"
             lbCompanyDetail.DataBind()

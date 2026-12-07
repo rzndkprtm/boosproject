@@ -72,7 +72,7 @@
                                             <asp:BoundField DataField="Phone" HeaderText="Phone" />
                                             <asp:BoundField DataField="Tags" HeaderText="Tags" />
                                             <asp:BoundField DataField="DataPrimary" HeaderText="Primary" />
-                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="180px">
+                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                     <ul class="dropdown-menu">

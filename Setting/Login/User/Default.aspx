@@ -76,7 +76,7 @@
                                             <asp:BoundField DataField="LastLogin" HeaderText="Last Login" DataFormatString="{0:dd MMM yyyy HH:mm:ss}" />
                                             <asp:BoundField DataField="DataPricing" HeaderText="Pricing" />
                                             <asp:BoundField DataField="Status" HeaderText="Status" />
-                                            <asp:TemplateField ItemStyle-Width="120px">
+                                            <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                     <ul class="dropdown-menu">

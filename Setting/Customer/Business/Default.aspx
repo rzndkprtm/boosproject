@@ -69,7 +69,7 @@
                                             <asp:BoundField DataField="ABNNumber" HeaderText="ABN Number" />
                                             <asp:BoundField DataField="RegisteredName" HeaderText="Registered Name" />
                                             <asp:BoundField DataField="DataPrimary" HeaderText="Primary" />
-                                            <asp:TemplateField ItemStyle-Width="150px">
+                                            <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                     <ul class="dropdown-menu">

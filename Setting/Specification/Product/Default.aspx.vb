@@ -486,7 +486,7 @@ Partial Class Setting_Specification_Product_Default
         ddlBlindSort.Items.Clear()
         Try
             If Not String.IsNullOrEmpty(designId) Then
-                ddlBlindSort.DataSource = settingClass.GetDataTable("SELECT * FROM Blinds WHERE DesignId='" & designId & "' ORDER BY Name ASC")
+                ddlBlindSort.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Blinds WHERE DesignId='" & designId & "' AND (Status='Active' OR Status='Inactive') ORDER BY Name ASC")
                 ddlBlindSort.DataTextField = "Name"
                 ddlBlindSort.DataValueField = "Id"
                 ddlBlindSort.DataBind()
@@ -506,7 +506,7 @@ Partial Class Setting_Specification_Product_Default
     Protected Sub BindCompanyDetailSort()
         ddlCompanyDetailSort.Items.Clear()
         Try
-            ddlCompanyDetailSort.DataSource = settingClass.GetDataTable("SELECT * FROM CompanyDetails ORDER BY Id ASC")
+            ddlCompanyDetailSort.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM CompanyDetails ORDER BY Id ASC")
             ddlCompanyDetailSort.DataTextField = "Name"
             ddlCompanyDetailSort.DataValueField = "Id"
             ddlCompanyDetailSort.DataBind()
@@ -525,7 +525,7 @@ Partial Class Setting_Specification_Product_Default
     Protected Sub BindTubeSort()
         ddlTubeSort.Items.Clear()
         Try
-            ddlTubeSort.DataSource = settingClass.GetDataTable("SELECT * FROM ProductTubes ORDER BY Name ASC")
+            ddlTubeSort.DataSource = settingClass.GetDataTable("SELECT Id, Alias FROM ProductTubes ORDER BY Name ASC")
             ddlTubeSort.DataTextField = "Alias"
             ddlTubeSort.DataValueField = "Id"
             ddlTubeSort.DataBind()
@@ -544,7 +544,7 @@ Partial Class Setting_Specification_Product_Default
     Protected Sub BindControlSort()
         ddlControlSort.Items.Clear()
         Try
-            ddlControlSort.DataSource = settingClass.GetDataTable("SELECT * FROM ProductControls ORDER BY Name ASC")
+            ddlControlSort.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM ProductControls ORDER BY Name ASC")
             ddlControlSort.DataTextField = "Name"
             ddlControlSort.DataValueField = "Id"
             ddlControlSort.DataBind()
@@ -563,7 +563,7 @@ Partial Class Setting_Specification_Product_Default
     Protected Sub BindColourSort()
         ddlColourSort.Items.Clear()
         Try
-            ddlColourSort.DataSource = settingClass.GetDataTable("SELECT * FROM ProductColours ORDER BY Name ASC")
+            ddlColourSort.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM ProductColours ORDER BY Name ASC")
             ddlColourSort.DataTextField = "Name"
             ddlColourSort.DataValueField = "Id"
             ddlColourSort.DataBind()

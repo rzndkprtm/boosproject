@@ -142,7 +142,7 @@ Partial Class Setting_Customer_Product_Edit
         lbProduct.Items.Clear()
         Try
             If Not String.IsNullOrEmpty(companyId) Then
-                lbProduct.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs CROSS APPLY STRING_SPLIT(CompanyId, ',') AS companyArray WHERE companyArray.VALUE='" & companyId & "' ORDER BY Name ASC")
+                lbProduct.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs CROSS APPLY STRING_SPLIT(CompanyId, ',') AS companyArray WHERE companyArray.VALUE='" & companyId & "' AND (Status='Active' OR Status='Inactive') ORDER BY Name ASC")
                 lbProduct.DataTextField = "Name"
                 lbProduct.DataValueField = "Id"
                 lbProduct.DataBind()

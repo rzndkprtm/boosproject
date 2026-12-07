@@ -121,10 +121,10 @@ Partial Class Setting_Price_Discount_Edit
             If Not String.IsNullOrEmpty(type) Then
                 Dim thisQuery As String = String.Empty
                 If type = "Designs" Then
-                    thisQuery = "SELECT Id, Name AS DataName FROM Designs WHERE Active=1"
+                    thisQuery = "SELECT Id, Name AS DataName FROM Designs WHERE Status='Active'"
                 End If
                 If type = "Blinds" Then
-                    thisQuery = "SELECT Blinds.Id, '(' + Designs.Name + ') - ' + Blinds.Name AS DataName FROM Blinds LEFT JOIN Designs ON Blinds.DesignId=Designs.Id WHERE Blinds.Active=1"
+                    thisQuery = "SELECT Blinds.Id, '(' + Designs.Name + ') - ' + Blinds.Name AS DataName FROM Blinds LEFT JOIN Designs ON Blinds.DesignId=Designs.Id WHERE Blinds.Status='Active'"
                 End If
 
                 If Not String.IsNullOrEmpty(thisQuery) Then

@@ -121,7 +121,7 @@ Partial Class Setting_Specification_Product_Add
     Protected Sub BindDesign()
         ddlDesign.Items.Clear()
         Try
-            ddlDesign.DataSource = settingClass.GetDataTable("SELECT * FROM Designs ORDER BY Name ASC")
+            ddlDesign.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
             ddlDesign.DataTextField = "Name"
             ddlDesign.DataValueField = "Id"
             ddlDesign.DataBind()
@@ -139,7 +139,7 @@ Partial Class Setting_Specification_Product_Add
         ddlBlind.Items.Clear()
         Try
             If Not String.IsNullOrEmpty(designId) Then
-                ddlBlind.DataSource = settingClass.GetDataTable("SELECT * FROM Blinds WHERE DesignId='" & designId & "' ORDER BY Name ASC")
+                ddlBlind.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Blinds WHERE DesignId='" & designId & "' AND (Status='Active' OR Status='Inactive') ORDER BY Name ASC")
                 ddlBlind.DataTextField = "Name"
                 ddlBlind.DataValueField = "Id"
                 ddlBlind.DataBind()
@@ -176,7 +176,7 @@ Partial Class Setting_Specification_Product_Add
     Protected Sub BindJobSheet()
         ddlJobSheet.Items.Clear()
         Try
-            ddlJobSheet.DataSource = settingClass.GetDataTable("SELECT * FROM JobSheets WHERE Status='Active' ORDER BY Name ASC")
+            ddlJobSheet.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM JobSheets WHERE Status='Active' ORDER BY Name ASC")
             ddlJobSheet.DataTextField = "Name"
             ddlJobSheet.DataValueField = "Id"
             ddlJobSheet.DataBind()
@@ -193,7 +193,7 @@ Partial Class Setting_Specification_Product_Add
     Protected Sub BindTube()
         ddlTube.Items.Clear()
         Try
-            ddlTube.DataSource = settingClass.GetDataTable("SELECT * FROM ProductTubes ORDER BY Name ASC")
+            ddlTube.DataSource = settingClass.GetDataTable("SELECT Id, Alias FROM ProductTubes ORDER BY Name ASC")
             ddlTube.DataTextField = "Alias"
             ddlTube.DataValueField = "Id"
             ddlTube.DataBind()
@@ -210,7 +210,7 @@ Partial Class Setting_Specification_Product_Add
     Protected Sub BindControl()
         ddlControl.Items.Clear()
         Try
-            ddlControl.DataSource = settingClass.GetDataTable("SELECT * FROM ProductControls ORDER BY Name ASC")
+            ddlControl.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM ProductControls ORDER BY Name ASC")
             ddlControl.DataTextField = "Name"
             ddlControl.DataValueField = "Id"
             ddlControl.DataBind()
@@ -227,7 +227,7 @@ Partial Class Setting_Specification_Product_Add
     Protected Sub BindColour()
         ddlColour.Items.Clear()
         Try
-            ddlColour.DataSource = settingClass.GetDataTable("SELECT * FROM ProductColours ORDER BY Name ASC")
+            ddlColour.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM ProductColours ORDER BY Name ASC")
             ddlColour.DataTextField = "Name"
             ddlColour.DataValueField = "Id"
             ddlColour.DataBind()

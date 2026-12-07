@@ -66,7 +66,7 @@
                                             <asp:BoundField DataField="CreatedDate" HeaderText="Created Date" DataFormatString="{0:dd MMM yyyy HH:mm:ss}" />
                                             <asp:BoundField DataField="ModifiedDate" HeaderText="Modify Date" DataFormatString="{0:dd MMM yyyy HH:mm:ss}" />
                                             <asp:BoundField DataField="TotalRow" HeaderText="Rows" />
-                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="180px">
+                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                     <ul class="dropdown-menu">

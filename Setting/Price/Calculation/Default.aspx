@@ -70,7 +70,7 @@
                                             <asp:BoundField DataField="Method" HeaderText="Method" />
                                             <asp:BoundField DataField="Formula" HeaderText="Formula" />
                                             <asp:BoundField DataField="DataName" HeaderText="Product" />
-                                            <asp:TemplateField ItemStyle-Width="120px">
+                                            <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                     <ul class="dropdown-menu">

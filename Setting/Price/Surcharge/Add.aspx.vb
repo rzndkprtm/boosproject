@@ -145,7 +145,7 @@ Partial Class Setting_Price_Surcharge_Add
     Protected Sub BindDesign()
         ddlDesign.Items.Clear()
         Try
-            ddlDesign.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs WHERE Active=1 ORDER BY Name ASC")
+            ddlDesign.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Designs WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
             ddlDesign.DataTextField = "Name"
             ddlDesign.DataValueField = "Id"
             ddlDesign.DataBind()
@@ -214,7 +214,7 @@ Partial Class Setting_Price_Surcharge_Add
                 If fieldName = "[Blind Type]" Then
                     ddlFormulaData.Items.Clear()
 
-                    ddlFormulaData.DataSource = settingClass.GetDataTable("SELECT Id, Name AS DataName FROM Blinds")
+                    ddlFormulaData.DataSource = settingClass.GetDataTable("SELECT Id, Name AS DataName FROM Blinds WHERE Status='Active'")
                     ddlFormulaData.DataTextField = "DataName"
                     ddlFormulaData.DataValueField = "Id"
                     ddlFormulaData.DataBind()
@@ -316,7 +316,7 @@ Partial Class Setting_Price_Surcharge_Add
                 If fieldName = "[Blind Type]" Then
                     ddlFormulaDataB.Items.Clear()
 
-                    ddlFormulaDataB.DataSource = settingClass.GetDataTable("SELECT Id, Name AS DataName FROM Blinds")
+                    ddlFormulaDataB.DataSource = settingClass.GetDataTable("SELECT Id, Name AS DataName FROM Blinds WHERE Status='Active'")
                     ddlFormulaDataB.DataTextField = "DataName"
                     ddlFormulaDataB.DataValueField = "Id"
                     ddlFormulaDataB.DataBind()

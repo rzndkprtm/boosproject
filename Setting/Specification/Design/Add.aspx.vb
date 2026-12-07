@@ -47,7 +47,7 @@ Partial Class Setting_Specification_Design_Add
 
                 Dim thisId As String = settingClass.CreateId("SELECT TOP 1 Id FROM Designs ORDER BY Id DESC")
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO Designs VALUES (@Id, @Name, @Alias, @CompanyId, @Type, @Group, @Page, @AppliesTo, @Description, @Active)", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO Designs VALUES (@Id, @Name, @Alias, @CompanyId, @Type, @Group, @Page, @AppliesTo, @Description, @Status)", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
                         thisCmd.Parameters.AddWithValue("@Name", txtName.Text.Trim())
                         thisCmd.Parameters.AddWithValue("@Alias", txtAlias.Text.Trim())
@@ -57,7 +57,7 @@ Partial Class Setting_Specification_Design_Add
                         thisCmd.Parameters.AddWithValue("@Page", txtPage.Text.Trim())
                         thisCmd.Parameters.AddWithValue("@AppliesTo", applyTo)
                         thisCmd.Parameters.AddWithValue("@Description", descText)
-                        thisCmd.Parameters.AddWithValue("@Active", ddlActive.SelectedValue)
+                        thisCmd.Parameters.AddWithValue("@Status", ddlStatus.SelectedValue)
                         thisConn.Open()
                         thisCmd.ExecuteNonQuery()
                     End Using
@@ -75,7 +75,6 @@ Partial Class Setting_Specification_Design_Add
                         Using thisCmd As New SqlCommand(sql, thisConn)
                             thisCmd.Parameters.AddWithValue("@NewDesignId", thisId)
                             thisCmd.Parameters.AddWithValue("@CustomerId", customerId)
-
                             thisConn.Open()
                             thisCmd.ExecuteNonQuery()
                         End Using
@@ -99,7 +98,7 @@ Partial Class Setting_Specification_Design_Add
     Protected Sub BindCompany()
         lbCompany.Items.Clear()
         Try
-            lbCompany.DataSource = settingClass.GetDataTable("SELECT * FROM Companys WHERE Status='Active' ORDER BY Name ASC")
+            lbCompany.DataSource = settingClass.GetDataTable("SELECT Id, Alias FROM Companys WHERE Status='Active' ORDER BY Name ASC")
             lbCompany.DataTextField = "Alias"
             lbCompany.DataValueField = "Id"
             lbCompany.DataBind()

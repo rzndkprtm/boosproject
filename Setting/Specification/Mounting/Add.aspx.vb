@@ -77,7 +77,7 @@ Partial Class Setting_Specification_Mounting_Add
     Protected Sub BindBlind()
         lbBlind.Items.Clear()
         Try
-            lbBlind.DataSource = settingClass.GetDataTable("SELECT Blinds.Id, CONVERT(VARCHAR, Designs.Name) + ' | ' + CONVERT(VARCHAR, Blinds.Name) AS NameText FROM Blinds LEFT JOIN Designs ON Blinds.DesignId=Designs.Id WHERE Blinds.Active=1 ORDER BY Designs.Id, Blinds.Id ASC")
+            lbBlind.DataSource = settingClass.GetDataTable("SELECT Blinds.Id, CONVERT(VARCHAR, Designs.Name) + ' | ' + CONVERT(VARCHAR, Blinds.Name) AS NameText FROM Blinds LEFT JOIN Designs ON Blinds.DesignId=Designs.Id WHERE Blinds.Status='Active' OR Blinds.Status='Inactive' ORDER BY Designs.Id, Blinds.Id ASC")
             lbBlind.DataTextField = "NameText"
             lbBlind.DataValueField = "Id"
             lbBlind.DataBind()

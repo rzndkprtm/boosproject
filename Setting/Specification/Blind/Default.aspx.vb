@@ -52,10 +52,71 @@ Partial Class Setting_Specification_Blind_Default
         BuildPager()
     End Sub
 
+    Protected Sub btnDelete_Click(sender As Object, e As EventArgs)
+        MessageError(False, String.Empty)
+        Try
+            Dim thisId As String = txtDeleteId.Text
+
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("UPDATE Blinds SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                    thisCmd.Parameters.AddWithValue("@Id", thisId)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            Dim dataLog As Object() = {"Blinds", thisId, Session("LoginId").ToString(), "Blind Deleted"}
+            settingClass.Logs(dataLog)
+
+            Dim productData As DataTable = settingClass.GetDataTable("SELECT Id FROM Products WHERE BlindId='" & thisId & "'")
+            If Not productData.Rows.Count = 0 Then
+                For i As Integer = 0 To productData.Rows.Count - 1
+                    Dim productId As String = productData.Rows(i)("Id").ToString()
+
+                    Using thisConn As New SqlConnection(myConn)
+                        Using thisCmd As New SqlCommand("UPDATE Products SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = CInt(productId)
+                            thisConn.Open()
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+                    End Using
+
+                    dataLog = {"Products", productId, Session("LoginId").ToString(), "Products Deleted"}
+                    settingClass.Logs(dataLog)
+
+                    Dim aliasData As DataRow = settingClass.GetDataRow("SELECT SecondId FROM ProductAlias WHERE FirstId='" & productId & "'")
+                    If aliasData IsNot Nothing Then
+                        Dim aliasId As String = aliasData(0).ToString()
+
+                        Using thisConn As New SqlConnection(myConn)
+                            Using thisCmd As SqlCommand = New SqlCommand("UPDATE Products SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                                thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = CInt(aliasId)
+                                thisConn.Open()
+                                thisCmd.ExecuteNonQuery()
+                            End Using
+                        End Using
+
+                        dataLog = {"Products", aliasId, Session("LoginId").ToString(), "Products Deleted"}
+                        settingClass.Logs(dataLog)
+                    End If
+                Next
+            End If
+
+            Session("SearchBlind") = txtSearch.Text
+            Response.Redirect("~/setting/specification/blind", False)
+        Catch ex As Exception
+            MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
+        End Try
+    End Sub
+
     Protected Sub BindData(searchText As String)
         Try
             Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@SearchText", If(String.IsNullOrEmpty(searchText), CType(DBNull.Value, Object), searchText))
+                New SqlParameter("@SearchText", If(String.IsNullOrEmpty(searchText), CType(DBNull.Value, Object), searchText)),
+                New SqlParameter("@RoleName", Session("RoleName").ToString())
             }
             gvList.DataSource = settingClass.GetDataTableSP("sp_Blinds_List", params)
             gvList.DataBind()

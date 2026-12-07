@@ -66,7 +66,7 @@
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="DebtorCode" HeaderText="Debtor Code" />
                                             <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" />
-                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="180px">
+                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
                                                     <a href="javascript:void(0);" id="aView" class="btn btn-sm btn-primary" onclick="openDiscountModal('<%# Eval("Id") %>')">View</a>
                                                 </ItemTemplate>

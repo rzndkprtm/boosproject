@@ -54,7 +54,7 @@ Partial Class Setting_Specification_Design_Edit
                 Dim descText As String = txtDescription.Text.Replace(vbCrLf, "").Replace(vbCr, "").Replace(vbLf, "")
 
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE Designs SET Name=@Name, Alias=@Alias, CompanyId=@CompanyId, Type=@Type, Page=@Page, [Group]=@Group, AppliesTo=@AppliesTo, Description=@Description, Active=@Active WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE Designs SET Name=@Name, Alias=@Alias, CompanyId=@CompanyId, Type=@Type, Page=@Page, [Group]=@Group, AppliesTo=@AppliesTo, Description=@Description, Status=@Status WHERE Id=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", lblId.Text)
                         thisCmd.Parameters.AddWithValue("@Name", txtName.Text.Trim())
                         thisCmd.Parameters.AddWithValue("@Alias", txtAlias.Text.Trim())
@@ -64,7 +64,7 @@ Partial Class Setting_Specification_Design_Edit
                         thisCmd.Parameters.AddWithValue("@Page", txtPage.Text.Trim())
                         thisCmd.Parameters.AddWithValue("@AppliesTo", applyTo)
                         thisCmd.Parameters.AddWithValue("@Description", descText)
-                        thisCmd.Parameters.AddWithValue("@Active", ddlActive.SelectedValue)
+                        thisCmd.Parameters.AddWithValue("@Status", ddlStatus.SelectedValue)
                         thisConn.Open()
                         thisCmd.ExecuteNonQuery()
                     End Using
@@ -89,7 +89,7 @@ Partial Class Setting_Specification_Design_Edit
 
     Protected Sub BindData(designId As String)
         Try
-            Dim thisData As DataRow = settingClass.GetDataRow("SELECT * FROM Designs WHERE Id='" & designId & "'")
+            Dim thisData As DataRow = settingClass.GetDataRow("SELECT * FROM Designs WHERE Id='" & designId & "' AND (Status='Active' OR Status='Inactive')")
             If thisData Is Nothing Then
                 Response.Redirect("~/setting/specification/design", False)
             End If
@@ -102,7 +102,7 @@ Partial Class Setting_Specification_Design_Edit
             ddlGroup.SelectedValue = thisData("Group").ToString()
             txtPage.Text = thisData("Page").ToString()
             txtDescription.Text = thisData("Description").ToString()
-            ddlActive.SelectedValue = Convert.ToInt32(thisData("Active"))
+            ddlStatus.SelectedValue = thisData("Status").ToString()
 
             If Not thisData("CompanyId").ToString() = "" Then
                 Dim companyArray() As String = thisData("CompanyId").ToString().Split(",")
@@ -138,7 +138,7 @@ Partial Class Setting_Specification_Design_Edit
     Protected Sub BindCompany()
         lbCompany.Items.Clear()
         Try
-            lbCompany.DataSource = settingClass.GetDataTable("SELECT * FROM Companys WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
+            lbCompany.DataSource = settingClass.GetDataTable("SELECT Id, Alias FROM Companys WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
             lbCompany.DataTextField = "Alias"
             lbCompany.DataValueField = "Id"
             lbCompany.DataBind()

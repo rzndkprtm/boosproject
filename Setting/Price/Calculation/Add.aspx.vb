@@ -196,10 +196,10 @@ Partial Class Setting_Price_Calculation_Add
             If Not String.IsNullOrEmpty(dataType) Then
                 Dim thisString As String = String.Empty
                 If dataType = "Designs" Then
-                    thisString = "SELECT Id, Name FROM Designs WHERE Active=1"
+                    thisString = "SELECT Id, Name FROM Designs WHERE Status='Active'"
                 End If
                 If dataType = "Blinds" Then
-                    thisString = "SELECT Blinds.Id, Blinds.Name + ' [' + Designs.Name + ']' AS Name FROM Blinds LEFT JOIN Designs ON Blinds.DesignId=Designs.Id WHERE Blinds.Active=1"
+                    thisString = "SELECT Blinds.Id, Blinds.Name + ' [' + Designs.Name + ']' AS Name FROM Blinds LEFT JOIN Designs ON Blinds.DesignId=Designs.Id WHERE Blinds.Status='Active'"
                 End If
 
                 ddlDataId.DataSource = settingClass.GetDataTable(thisString)

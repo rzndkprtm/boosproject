@@ -211,7 +211,7 @@
                                                     <asp:BoundField DataField="Phone" HeaderText="Phone" />
                                                     <asp:BoundField DataField="Tags" HeaderText="Tags" />
                                                     <asp:BoundField DataField="PrimaryData" HeaderText="Primary" />
-                                                    <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="180px">
+                                                    <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                         <ItemTemplate>
                                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                             <ul class="dropdown-menu">
@@ -269,7 +269,7 @@
                                                     </asp:TemplateField>
                                                     <asp:BoundField DataField="Note" HeaderText="Note" />
                                                     <asp:BoundField DataField="PrimaryData" HeaderText="Primary" />
-                                                    <asp:TemplateField ItemStyle-Width="120px">
+                                                    <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
                                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                             <ul class="dropdown-menu">
@@ -325,7 +325,7 @@
                                                     <asp:BoundField DataField="ABNNumber" HeaderText="ABN Number" />
                                                     <asp:BoundField DataField="RegisteredName" HeaderText="Registered Name" />
                                                     <asp:BoundField DataField="PrimaryData" HeaderText="Primary" />
-                                                    <asp:TemplateField ItemStyle-Width="120px">
+                                                    <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
                                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                             <ul class="dropdown-menu">
@@ -385,7 +385,7 @@
                                                     <asp:BoundField DataField="LastLogin" HeaderText="Last Login" DataFormatString="{0:dd MMM yyyy HH:mm:ss}" />
                                                     <asp:BoundField DataField="DataPricing" HeaderText="Pricing" />
                                                     <asp:BoundField DataField="Status" HeaderText="Status" />
-                                                    <asp:TemplateField ItemStyle-Width="120px">
+                                                    <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
                                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                             <ul class="dropdown-menu">
@@ -456,7 +456,7 @@
                                                     <asp:BoundField DataField="MarkupValue3" HeaderText="Markup 3" ItemStyle-Width="100px" />
                                                     <asp:BoundField DataField="MarkupValue4" HeaderText="Markup 4" ItemStyle-Width="100px" />
                                                     <asp:BoundField DataField="MarkupValue5" HeaderText="Markup 5" ItemStyle-Width="100px" />
-                                                    <asp:TemplateField ItemStyle-Width="100px">
+                                                    <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
                                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                             <ul class="dropdown-menu">
@@ -511,7 +511,7 @@
                                                     <asp:BoundField DataField="DiscountValue4" HeaderText="Discount 4" ItemStyle-Width="100px" />
                                                     <asp:BoundField DataField="DiscountValue5" HeaderText="Discount 5" ItemStyle-Width="100px" />
                                                     <asp:BoundField DataField="Description" HeaderText="Description" />
-                                                    <asp:TemplateField ItemStyle-Width="100px">
+                                                    <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
                                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                             <ul class="dropdown-menu">
@@ -557,7 +557,7 @@
                                                     <asp:BoundField DataField="StartDate" HeaderText="Start Date" DataFormatString="{0:dd MMM yyyy}" />
                                                     <asp:BoundField DataField="EndDate" HeaderText="End Date" DataFormatString="{0:dd MMM yyyy}" />
                                                     <asp:BoundField DataField="PromoStatus" HeaderText="Promo Status" />
-                                                    <asp:TemplateField ItemStyle-Width="120px">
+                                                    <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
                                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                             <ul class="dropdown-menu">
@@ -609,7 +609,7 @@
                                                             <%# BindDetailProduct(Eval("Id").ToString()) %>
                                                         </ItemTemplate>
                                                     </asp:TemplateField>
-                                                    <asp:TemplateField ItemStyle-Width="100px">
+                                                    <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
                                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                             <ul class="dropdown-menu">
@@ -670,7 +670,7 @@
                                                             <%# BindServiceDecimal(Eval("FactoryPrice")) %>
                                                         </ItemTemplate>
                                                     </asp:TemplateField>
-                                                    <asp:TemplateField>
+                                                    <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
                                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Action</button>
                                                             <ul class="dropdown-menu">
