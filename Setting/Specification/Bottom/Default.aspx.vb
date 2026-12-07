@@ -84,13 +84,11 @@ Partial Class Setting_Specification_Bottom_Default
                 New SqlParameter("@SearchText", If(String.IsNullOrWhiteSpace(searchText), "", searchText.Trim())),
                 New SqlParameter("@RoleName", If(Session("RoleName"), "").ToString())
             }
-
             gvList.DataSource = settingClass.GetDataTableSP("sp_Bottoms_List", parameters)
             gvList.DataBind()
 
             gvList.Columns(1).Visible = LoginAccess("Visible ID")
             btnAdd.Visible = LoginAccess("Add")
-
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then

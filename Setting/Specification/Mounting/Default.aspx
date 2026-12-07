@@ -68,7 +68,7 @@
                                             <asp:BoundField DataField="Name" HeaderText="Name" ItemStyle-Width="200px" />
                                             <asp:TemplateField HeaderText="Product">
                                                 <ItemTemplate>
-                                                    <%# If(BindBlindName(Eval("Id").ToString()).Length > 150, BindBlindName(Eval("Id").ToString()).Substring(0, 150) & " .....", BindBlindName(Eval("Id").ToString())) %>
+                                                    <%# If(Eval("BlindName").ToString().Length > 150, Eval("BlindName").ToString().Substring(0, 150) & " .....", Eval("BlindName").ToString()) %>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="DataActive" HeaderText="Active" />

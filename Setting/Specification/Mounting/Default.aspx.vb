@@ -1,4 +1,5 @@
 ﻿Imports System.Data
+Imports System.Data.SqlClient
 
 Partial Class Setting_Specification_Mounting_Default
     Inherits Page
@@ -54,14 +55,10 @@ Partial Class Setting_Specification_Mounting_Default
 
     Protected Sub BindData(searchText As String)
         Try
-            Dim searchString As String = String.Empty
-            If Not searchText = "" Then
-                searchString = "WHERE Id LIKE '%" & searchText & "%' OR Name LIKE '%" & searchText & "%' OR Description LIKE '%" & searchText & "%'"
-            End If
-
-            Dim thisString As String = String.Format("SELECT *, CASE WHEN Active=1 THEN 'Yes' WHEN Active=0 THEN 'No' ELSE 'Error' END AS DataActive FROM Mountings {0} ORDER BY Id ASC", searchString)
-
-            gvList.DataSource = settingClass.GetDataTable(thisString)
+            Dim parameters As New List(Of SqlParameter) From {
+                New SqlParameter("@SearchText", If(String.IsNullOrWhiteSpace(searchText), "", searchText.Trim()))
+            }
+            gvList.DataSource = settingClass.GetDataTableSP("sp_Mountings_List", parameters)
             gvList.DataBind()
             gvList.Columns(1).Visible = LoginAccess("Visible ID")
 
@@ -109,25 +106,6 @@ Partial Class Setting_Specification_Mounting_Default
             navPager.Visible = False
         End Try
     End Sub
-
-    Protected Function BindBlindName(mountingId As String) As String
-        Try
-            If Not String.IsNullOrEmpty(mountingId) Then
-                Dim myData As DataTable = settingClass.GetDataTable("SELECT Blinds.Name FROM Mountings CROSS APPLY STRING_SPLIT(Mountings.BlindId, ',') AS splitArray LEFT JOIN Blinds ON splitArray.VALUE=Blinds.Id WHERE Mountings.Id='" & mountingId & "' ORDER BY Blinds.Name ASC")
-                Dim hasil As String = String.Empty
-                If Not myData.Rows.Count = 0 Then
-                    For i As Integer = 0 To myData.Rows.Count - 1
-                        Dim blindName As String = myData.Rows(i)(0).ToString()
-                        hasil += blindName & ", "
-                    Next
-                End If
-                Return hasil.Remove(hasil.Length - 2).ToString()
-            End If
-            Return String.Empty
-        Catch ex As Exception
-            Return "ERROR"
-        End Try
-    End Function
 
     Protected Sub MessageError(visible As Boolean, message As String)
         divError.Visible = visible : msgError.InnerText = message
