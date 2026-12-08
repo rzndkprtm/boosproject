@@ -360,7 +360,7 @@ Partial Class Report_Generate
         ddlDesignType.Items.Clear()
         Try
             If Not String.IsNullOrEmpty(companyId) Then
-                Dim thisSql As String = "SELECT Id, Name FROM Designs CROSS APPLY STRING_SPLIT(CompanyId, ',') AS CompanyArray WHERE CompanyArray.VALUE='" & companyId & "' AND Type IN ('Blinds', 'Shutters', 'Doors', 'Samples') AND Active=1"
+                Dim thisSql As String = "SELECT Id, Name FROM Designs CROSS APPLY STRING_SPLIT(CompanyId, ',') AS CompanyArray WHERE CompanyArray.VALUE='" & companyId & "' AND Type IN ('Blinds', 'Shutters', 'Doors', 'Samples') AND Status='Active'"
 
                 ddlDesignType.DataSource = reportClass.GetDataTable(thisSql)
                 ddlDesignType.DataTextField = "Name"
