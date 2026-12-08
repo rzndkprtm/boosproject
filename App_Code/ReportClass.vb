@@ -122,10 +122,13 @@ Public Class ReportClass
     End Sub
 
     ' START ORDER HEADER
-    Public Function OrderHeaderPDF(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
+
+    Public Function OrderHeader_PDF(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
         Try
             Using ms As New MemoryStream()
                 Dim companyName As String = GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId & "'")
+                Dim companyDetailName As String = GetItemData("SELECT Name FROM CompanyDetails WHERE Id='" & companyId & "'")
+                Dim pageCompany As String = companyName & " - " & companyDetailName
 
                 Dim pageTitle As String = "REPORT - ORDER HEADERS"
                 Dim doc As New Document(PageSize.A4.Rotate(), 25, 25, 125, 85)
@@ -137,7 +140,7 @@ Public Class ReportClass
                 End If
 
                 Dim pageEvent As New ReportDataOrderEvents() With {
-                    .PageTitle = pageTitle, .PageCompany = companyName,
+                    .PageTitle = pageTitle, .PageCompany = pageCompany,
                     .PageCustomerName = customCustomer,
                     .PageStartDate = startDate, .PageEndDate = endDate
                 }
@@ -252,7 +255,7 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderHeaderExcel(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderHeader_Excel(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
         Try
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial
 
@@ -394,7 +397,7 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderHeaderCSV(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderHeader_CSV(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
         Try
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
@@ -436,26 +439,20 @@ Public Class ReportClass
             Return New Byte() {}
         End Try
     End Function
+
     ' END ORDER HEADERS
 
 
     ' START ORDER DETAILS
-    Public Function OrderDetailPDF(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
+
+    Public Function OrderDetail_PDF(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
         Try
             Using ms As New MemoryStream()
-                Dim params As New List(Of SqlParameter) From {
-                    New SqlParameter("@CompanyId", If(String.IsNullOrWhiteSpace(companyId), CType(DBNull.Value, Object), companyId)),
-                    New SqlParameter("@CompanyDetailId", If(String.IsNullOrWhiteSpace(companyDetailId), CType(DBNull.Value, Object), companyDetailId)),
-                    New SqlParameter("@DesignId", If(String.IsNullOrWhiteSpace(designType), CType(DBNull.Value, Object), designType)),
-                    New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
-                    New SqlParameter("@StartDate", startDate),
-                    New SqlParameter("@EndDate", endDate)
-                }
-                Dim thisData As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails", params)
-
                 Dim companyName As String = GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId & "'")
+                Dim companyDetailName As String = GetItemData("SELECT Name FROM CompanyDetails WHERE Id='" & companyId & "'")
+                Dim pageCompany As String = companyName & " - " & companyDetailName
 
-                Dim pageTitle As String = "REPORT - ORDER PRODUCT"
+                Dim pageTitle As String = "REPORT - ORDER DETAILS"
                 Dim doc As New Document(PageSize.A4.Rotate(), 25, 25, 125, 85)
                 Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
@@ -465,13 +462,23 @@ Public Class ReportClass
                 End If
 
                 Dim pageEvent As New ReportDataOrderEvents() With {
-                    .PageTitle = pageTitle, .PageCompany = companyName,
+                    .PageTitle = pageTitle, .PageCompany = pageCompany,
                     .PageCustomerName = customCustomer,
                     .PageStartDate = startDate, .PageEndDate = endDate
                 }
 
                 writer.PageEvent = pageEvent
                 doc.Open()
+
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@CompanyId", If(String.IsNullOrWhiteSpace(companyId), CType(DBNull.Value, Object), companyId)),
+                    New SqlParameter("@CompanyDetailId", If(String.IsNullOrWhiteSpace(companyDetailId), CType(DBNull.Value, Object), companyDetailId)),
+                    New SqlParameter("@DesignId", If(String.IsNullOrWhiteSpace(designType), CType(DBNull.Value, Object), designType)),
+                    New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
+                    New SqlParameter("@StartDate", startDate),
+                    New SqlParameter("@EndDate", endDate)
+                }
+                Dim thisData As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails", params)
 
                 If thisData IsNot Nothing AndAlso thisData.Columns.Count > 0 Then
                     Dim identityColumns As New List(Of String) From {"OrderId", "CustomerName", "ProductionDate", "ShipmentDate"}
@@ -641,22 +648,22 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderDetailExcel(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderDetail_Excel(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
         Try
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial
 
-            Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@CompanyId", If(String.IsNullOrWhiteSpace(companyId), CType(DBNull.Value, Object), companyId)),
-                New SqlParameter("@CompanyDetailId", If(String.IsNullOrWhiteSpace(companyDetailId), CType(DBNull.Value, Object), companyDetailId)),
-                New SqlParameter("@DesignId", If(String.IsNullOrWhiteSpace(designType), CType(DBNull.Value, Object), designType)),
-                New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
-                New SqlParameter("@StartDate", startDate),
-                New SqlParameter("@EndDate", endDate)
-            }
-            Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails", params)
-
             Using package As New ExcelPackage()
-                Dim ws = package.Workbook.Worksheets.Add("REPORT - ORDER PRODUCT")
+                Dim ws = package.Workbook.Worksheets.Add("REPORT - ORDER DETAILS")
+
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@CompanyId", If(String.IsNullOrWhiteSpace(companyId), CType(DBNull.Value, Object), companyId)),
+                    New SqlParameter("@CompanyDetailId", If(String.IsNullOrWhiteSpace(companyDetailId), CType(DBNull.Value, Object), companyDetailId)),
+                    New SqlParameter("@DesignId", If(String.IsNullOrWhiteSpace(designType), CType(DBNull.Value, Object), designType)),
+                    New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
+                    New SqlParameter("@StartDate", startDate),
+                    New SqlParameter("@EndDate", endDate)
+                }
+                Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails", params)
 
                 If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
                     ws.Cells(1, 1).Value = "NO DATA AVAILABLE"
@@ -781,8 +788,10 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderDetailCSV(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderDetail_CSV(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date) As Byte()
         Try
+            Dim sb As New StringBuilder()
+
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@CompanyId", If(String.IsNullOrWhiteSpace(companyId), CType(DBNull.Value, Object), companyId)),
                 New SqlParameter("@CompanyDetailId", If(String.IsNullOrWhiteSpace(companyDetailId), CType(DBNull.Value, Object), companyDetailId)),
@@ -791,9 +800,7 @@ Public Class ReportClass
                 New SqlParameter("@StartDate", startDate),
                 New SqlParameter("@EndDate", endDate)
             }
-
             Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails", params)
-            Dim sb As New StringBuilder()
 
             If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
                 Return Encoding.UTF8.GetBytes("")
@@ -836,10 +843,8 @@ Public Class ReportClass
                             cellValue = Convert.ToString(dr(column))
                         End If
                     End If
-
                     values.Add(EscapeCsv(cellValue))
                 Next
-
                 sb.AppendLine(String.Join(",", values))
             Next
 
@@ -849,12 +854,36 @@ Public Class ReportClass
             Return New Byte() {}
         End Try
     End Function
+
     ' END ORDER DETAILS
 
     ' START ORDER DETAILS CUSTOM
-    Public Function OrderDetailPDF_Custom(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date, reportType As String) As Byte()
+
+    Public Function OrderDetailCustom_PDF(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date, reportType As String) As Byte()
         Try
             Using ms As New MemoryStream()
+                Dim companyName As String = GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId & "'")
+                Dim companyDetailName As String = GetItemData("SELECT Name FROM CompanyDetails WHERE Id='" & companyId & "'")
+                Dim pageCompany As String = companyName & " - " & companyDetailName
+
+                Dim pageTitle As String = "REPORT - ORDER DETAIL (CUSTOM)"
+                Dim doc As New Document(PageSize.A4.Rotate(), 25, 25, 125, 85)
+                Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
+
+                Dim customCustomer As String = "All Customers"
+                If Not String.IsNullOrEmpty(customerId) Then
+                    customCustomer = GetItemData("SELECT CASE WHEN MAX(RunningLength) > 300 THEN STRING_AGG(CASE WHEN RunningLength <= 289 THEN Name END, ', ') WITHIN GROUP (ORDER BY Id) + ' and Others' ELSE STRING_AGG(Name, ', ') WITHIN GROUP (ORDER BY Id) END AS Name FROM (SELECT C.Id, C.Name, SUM(LEN(C.Name) + 2) OVER (ORDER BY C.Id) - 2 AS RunningLength FROM Customers C WHERE C.Id IN (SELECT TRY_CONVERT(INT, value) FROM STRING_SPLIT('" & customerId & "', ','))) X")
+                End If
+
+                Dim pageEvent As New ReportDataOrderEvents() With {
+                    .PageTitle = pageTitle, .PageCompany = pageCompany,
+                    .PageCustomerName = customCustomer,
+                    .PageStartDate = startDate, .PageEndDate = endDate
+                }
+
+                writer.PageEvent = pageEvent
+                doc.Open()
+
                 Dim params As New List(Of SqlParameter) From {
                     New SqlParameter("@CompanyId", companyId),
                     New SqlParameter("@CompanyDetailId", companyDetailId),
@@ -865,26 +894,6 @@ Public Class ReportClass
                     New SqlParameter("@ReportType", reportType)
                 }
                 Dim thisData As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails_Custom", params)
-
-                Dim companyName As String = GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId & "'")
-
-                Dim pageTitle As String = "REPORT - ORDER PRODUCT (CUSTOM)"
-                Dim doc As New Document(PageSize.A4.Rotate(), 25, 25, 125, 85)
-                Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
-
-                Dim customCustomer As String = "All Customers"
-                If Not String.IsNullOrEmpty(customerId) Then
-                    customCustomer = GetItemData("SELECT CASE WHEN MAX(RunningLength) > 300 THEN STRING_AGG(CASE WHEN RunningLength <= 289 THEN Name END, ', ') WITHIN GROUP (ORDER BY Id) + ' and Others' ELSE STRING_AGG(Name, ', ') WITHIN GROUP (ORDER BY Id) END AS Name FROM (SELECT C.Id, C.Name, SUM(LEN(C.Name) + 2) OVER (ORDER BY C.Id) - 2 AS RunningLength FROM Customers C WHERE C.Id IN (SELECT TRY_CONVERT(INT, value) FROM STRING_SPLIT('" & customerId & "', ','))) X")
-                End If
-
-                Dim pageEvent As New ReportDataOrderEvents() With {
-                    .PageTitle = pageTitle, .PageCompany = companyName,
-                    .PageCustomerName = customCustomer,
-                    .PageStartDate = startDate, .PageEndDate = endDate
-                }
-
-                writer.PageEvent = pageEvent
-                doc.Open()
 
                 If thisData IsNot Nothing AndAlso thisData.Columns.Count > 0 Then
                     Dim identityColumns As New List(Of String) From {"OrderId", "CustomerName", "ProductionDate", "ShipmentDate"}
@@ -1059,23 +1068,23 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderDetailExcel_Custom(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date, reportType As String) As Byte()
+    Public Function OrderDetailCustom_Excel(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date, reportType As String) As Byte()
         Try
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial
 
-            Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@CompanyId", companyId),
-                New SqlParameter("@CompanyDetailId", companyDetailId),
-                New SqlParameter("@DesignId", designType),
-                New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
-                New SqlParameter("@StartDate", startDate),
-                New SqlParameter("@EndDate", endDate),
-                New SqlParameter("@ReportType", reportType)
-            }
-            Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails_Custom", params)
-
             Using package As New ExcelPackage()
                 Dim ws = package.Workbook.Worksheets.Add("ORDER CUSTOM PRODUCT")
+
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@CompanyId", companyId),
+                    New SqlParameter("@CompanyDetailId", companyDetailId),
+                    New SqlParameter("@DesignId", designType),
+                    New SqlParameter("@CustomerId", If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId)),
+                    New SqlParameter("@StartDate", startDate),
+                    New SqlParameter("@EndDate", endDate),
+                    New SqlParameter("@ReportType", reportType)
+                }
+                Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails_Custom", params)
 
                 If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
                     ws.Cells(1, 1).Value = "No data available"
@@ -1201,8 +1210,10 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderDetailCSV_Custom(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date, reportType As String) As Byte()
+    Public Function OrderDetailCustom_CSV(companyId As String, companyDetailId As String, customerId As String, designType As String, startDate As Date, endDate As Date, reportType As String) As Byte()
         Try
+            Dim sb As New StringBuilder()
+
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@CompanyId", companyId),
                 New SqlParameter("@CompanyDetailId", companyDetailId),
@@ -1213,7 +1224,6 @@ Public Class ReportClass
                 New SqlParameter("@ReportType", reportType)
             }
             Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_OrderDetails", params)
-            Dim sb As New StringBuilder()
 
             If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
                 Return Encoding.UTF8.GetBytes("")
@@ -1269,15 +1279,19 @@ Public Class ReportClass
             Return New Byte() {}
         End Try
     End Function
+
     ' END ORDER DETAILS CUSTOM
 
     ' START ORDER DETAIL (FABRIC TYPE)
-    Public Function OrderFabricPDF(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
+
+    Public Function OrderFabric_PDF(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
         Try
             Using ms As New MemoryStream()
                 Dim companyName As String = GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId & "'")
+                Dim companyDetailName As String = GetItemData("SELECT Name FROM CompanyDetails WHERE Id='" & companyId & "'")
+                Dim pageCompany As String = companyName & " - " & companyDetailName
 
-                Dim pageTitle As String = "REPORT - ORDER DETAIL (FABRIC TYPE)"
+                Dim pageTitle As String = "REPORT - ORDER FABRIC TYPES"
                 Dim doc As New Document(PageSize.A4.Rotate(), 25, 25, 125, 85)
                 Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
@@ -1287,7 +1301,7 @@ Public Class ReportClass
                 End If
 
                 Dim pageEvent As New ReportDataOrderEvents() With {
-                    .PageTitle = pageTitle, .PageCompany = companyName,
+                    .PageTitle = pageTitle, .PageCompany = pageCompany,
                     .PageCustomerName = customCustomer,
                     .PageStartDate = startDate, .PageEndDate = endDate
                 }
@@ -1334,7 +1348,7 @@ Public Class ReportClass
                     New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
                     New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
                 }
-                Dim thisData As DataTable = GetDataTableSP("sp_ReportOrder_FabricType", params)
+                Dim thisData As DataTable = GetDataTableSP("sp_ReportOrder_Fabrics", params)
 
                 Dim bodyFont As New Font(Font.FontFamily.HELVETICA, 8, Font.NORMAL, New BaseColor(51, 65, 85))
                 Dim alternateBackground As New BaseColor(248, 250, 252)
@@ -1400,23 +1414,23 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderFabricExcel(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderFabric_Excel(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
         Try
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial
 
-            Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
-                New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
-                New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
-                    .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
-                },
-                New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
-                New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
-            }
-            Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_FabricType", params)
-
             Using package As New ExcelPackage()
                 Dim ws = package.Workbook.Worksheets.Add("FABRIC TYPE")
+
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
+                    New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
+                    New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
+                        .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
+                    },
+                    New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
+                    New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
+                }
+                Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_Fabrics", params)
 
                 If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
                     ws.Cells(1, 1).Value = "NO DATA AVAILABLE"
@@ -1568,20 +1582,20 @@ Public Class ReportClass
         End Try
     End Function
 
-    Public Function OrderFabricCSV(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
+    Public Function OrderFabric_CSV(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
         Try
+            Dim sb As New StringBuilder()
+
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
-                New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
-                New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
-                    .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
-                },
-                New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
-                New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
-            }
-
-            Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_FabricType", params)
-            Dim sb As New StringBuilder()
+                    New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
+                    New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
+                        .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
+                    },
+                    New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
+                    New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
+                }
+            Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_Fabrics", params)
 
             If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
                 Return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes("")).ToArray()
@@ -1619,7 +1633,359 @@ Public Class ReportClass
             Return New Byte() {}
         End Try
     End Function
+
     ' END ORDER DETAIL (FABRIC TYPE)
+
+    Public Function OrderFabricColour_PDF(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
+        Try
+            Using ms As New MemoryStream()
+                Dim companyName As String = GetItemData("SELECT Alias FROM Companys WHERE Id='" & companyId & "'")
+                Dim companyDetailName As String = GetItemData("SELECT Name FROM CompanyDetails WHERE Id='" & companyId & "'")
+                Dim pageCompany As String = companyName & " - " & companyDetailName
+
+                Dim pageTitle As String = "REPORT - ORDER FABRIC COLOURS"
+                Dim doc As New Document(PageSize.A4.Rotate(), 25, 25, 125, 85)
+                Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
+
+                Dim customCustomer As String = "All Customers"
+                If Not String.IsNullOrEmpty(customerId) Then
+                    customCustomer = GetItemData("SELECT CASE WHEN MAX(RunningLength) > 300 THEN STRING_AGG(CASE WHEN RunningLength <= 289 THEN Name END, ', ') WITHIN GROUP (ORDER BY Id) + ' and Others' ELSE STRING_AGG(Name, ', ') WITHIN GROUP (ORDER BY Id) END AS Name FROM (SELECT C.Id, C.Name, SUM(LEN(C.Name) + 2) OVER (ORDER BY C.Id) - 2 AS RunningLength FROM Customers C WHERE C.Id IN (SELECT TRY_CONVERT(INT, value) FROM STRING_SPLIT('" & customerId & "', ','))) X")
+                End If
+
+                Dim pageEvent As New ReportDataOrderEvents() With {
+                    .PageTitle = pageTitle, .PageCompany = pageCompany,
+                    .PageCustomerName = customCustomer,
+                    .PageStartDate = startDate, .PageEndDate = endDate
+                }
+
+                writer.PageEvent = pageEvent
+                doc.Open()
+
+                Dim table As New PdfPTable(3)
+                table.WidthPercentage = 100
+                table.SetWidths(New Single() {0.2F, 0.6F, 0.2F})
+                table.HeaderRows = 1
+                table.SplitLate = False
+                table.KeepTogether = False
+                table.SpacingBefore = 5
+                table.SpacingAfter = 5
+
+                Dim headerFont As New Font(Font.FontFamily.HELVETICA, 8, Font.BOLD, BaseColor.WHITE)
+                Dim headerBackground As New BaseColor(36, 52, 71)
+                Dim borderColor As New BaseColor(226, 232, 240)
+
+                Dim headers As String() = {"NO", "FABRIC COLOUR", "TOTAL"}
+
+                For Each header As String In headers
+                    Dim cell As New PdfPCell(New Phrase(header, headerFont))
+                    cell.BackgroundColor = headerBackground
+                    cell.HorizontalAlignment = Element.ALIGN_CENTER
+                    cell.VerticalAlignment = Element.ALIGN_MIDDLE
+                    cell.PaddingTop = 9
+                    cell.PaddingBottom = 9
+                    cell.PaddingLeft = 5
+                    cell.PaddingRight = 5
+                    cell.BorderColor = borderColor
+                    cell.BorderWidth = 0.5F
+                    cell.Border = Rectangle.BOX
+                    table.AddCell(cell)
+                Next
+
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
+                    New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
+                    New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
+                        .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
+                    },
+                    New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
+                    New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
+                }
+                Dim thisData As DataTable = GetDataTableSP("sp_ReportOrder_FabricColours", params)
+
+                Dim bodyFont As New Font(Font.FontFamily.HELVETICA, 8, Font.NORMAL, New BaseColor(51, 65, 85))
+                Dim alternateBackground As New BaseColor(248, 250, 252)
+                Dim whiteBackground As BaseColor = BaseColor.WHITE
+
+                If thisData.Rows.Count > 0 Then
+                    For i As Integer = 0 To thisData.Rows.Count - 1
+                        Dim FabricColoursType As String = thisData.Rows(i)("FabricColour").ToString()
+                        Dim FabricColoursTotal As String = thisData.Rows(i)("Total").ToString()
+
+                        Dim isTotal As Boolean = String.Equals(FabricColoursType.Trim(), "TOTAL", StringComparison.OrdinalIgnoreCase)
+
+                        Dim noUrut As String = If(isTotal, "", (i + 1).ToString())
+
+                        Dim rowBackground As BaseColor
+
+                        If isTotal Then
+                            rowBackground = New BaseColor(219, 234, 254)
+                        Else
+                            rowBackground = If(i Mod 2 = 0, whiteBackground, alternateBackground)
+                        End If
+
+                        Dim rowFont As Font = If(isTotal, New Font(Font.FontFamily.HELVETICA, 8, Font.BOLD, New BaseColor(31, 41, 55)), bodyFont)
+
+                        Dim values As String() = {noUrut, FabricColoursType, FabricColoursTotal}
+
+                        For col As Integer = 0 To values.Length - 1
+                            Dim cell As New PdfPCell(New Phrase(If(String.IsNullOrWhiteSpace(values(col)), "-", values(col)), rowFont))
+                            cell.BackgroundColor = rowBackground
+                            cell.VerticalAlignment = Element.ALIGN_MIDDLE
+                            cell.PaddingTop = 7
+                            cell.PaddingBottom = 7
+                            cell.PaddingLeft = 6
+                            cell.PaddingRight = 6
+                            cell.BorderColor = borderColor
+                            cell.BorderWidth = 0.5F
+                            cell.Border = Rectangle.BOX
+                            cell.HorizontalAlignment = Element.ALIGN_CENTER
+
+                            table.AddCell(cell)
+                        Next
+                    Next
+                Else
+                    Dim emptyCell As New PdfPCell(New Phrase("NO ORDER RECORDS FOUND FOR THE SELECTED PERIOD !", New Font(Font.FontFamily.HELVETICA, 9, Font.ITALIC, New BaseColor(107, 114, 128))))
+                    emptyCell.Colspan = 6
+                    emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
+                    emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                    emptyCell.PaddingTop = 18
+                    emptyCell.PaddingBottom = 18
+                    emptyCell.BackgroundColor = New BaseColor(248, 250, 252)
+                    emptyCell.BorderColor = borderColor
+                    emptyCell.BorderWidth = 0.5F
+                    table.AddCell(emptyCell)
+                End If
+
+                doc.Add(table)
+                doc.Close()
+
+                Return ms.ToArray()
+            End Using
+        Catch ex As Exception
+            Return New Byte() {}
+        End Try
+    End Function
+
+    Public Function OrderFabricColour_Excel(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
+        Try
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial
+
+            Using package As New ExcelPackage()
+                Dim ws = package.Workbook.Worksheets.Add("FABRIC COLOUR")
+
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
+                    New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
+                    New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
+                        .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
+                    },
+                    New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
+                    New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
+                }
+                Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_FabricColours", params)
+
+                If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
+                    ws.Cells(1, 1).Value = "NO DATA AVAILABLE"
+                    Return package.GetAsByteArray()
+                End If
+
+                ' VALIDATE COLUMNS
+                Dim selectedColumns As String() = {"FabricColour", "Total"}
+
+                For Each columnName As String In selectedColumns
+                    If Not thisTable.Columns.Contains(columnName) Then
+                        Throw New Exception("Column not found: " & columnName)
+                    End If
+                Next
+
+                Dim columnCount As Integer = 3
+
+                ' HEADER
+                Dim headers As String() = {"NO", "FABRIC COLOUR", "TOTAL"}
+
+                For col As Integer = 0 To columnCount - 1
+                    ws.Cells(1, col + 1).Value = headers(col)
+                Next
+
+                ' HEADER STYLE
+                Using rng = ws.Cells(1, 1, 1, columnCount)
+                    rng.Style.Font.Bold = True
+                    rng.Style.Font.Size = 10
+                    rng.Style.Font.Color.SetColor(System.Drawing.Color.White)
+
+                    rng.Style.Fill.PatternType = ExcelFillStyle.Solid
+                    rng.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(36, 52, 71))
+
+                    rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Center
+
+                    rng.Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                    rng.Style.Border.Bottom.Color.SetColor(System.Drawing.Color.FromArgb(220, 226, 232))
+                End Using
+
+                ws.Row(1).Height = 25
+
+                ' DATA
+                Dim rowIndex As Integer = 2
+                Dim noUrut As Integer = 1
+
+                Dim bodyColor As System.Drawing.Color = System.Drawing.Color.FromArgb(51, 65, 85)
+                Dim totalBackground As System.Drawing.Color = System.Drawing.Color.FromArgb(219, 234, 254)
+                Dim alternateBackground As System.Drawing.Color = System.Drawing.Color.FromArgb(248, 250, 252)
+                Dim borderColor As System.Drawing.Color = System.Drawing.Color.FromArgb(226, 232, 240)
+
+                If thisTable.Rows.Count > 0 Then
+                    For Each dr As DataRow In thisTable.Rows
+                        Dim fabricColour As String = Convert.ToString(dr("FabricColour"))
+                        Dim fabricColourTotal As Object = If(dr.IsNull("Total"), Nothing, dr("Total"))
+
+                        Dim isTotal As Boolean = String.Equals(fabricColour.Trim(), "TOTAL", StringComparison.OrdinalIgnoreCase)
+
+                        ' NO
+                        ws.Cells(rowIndex, 1).Value = If(isTotal, Nothing, CType(noUrut, Object))
+
+                        ' FabricColours TYPE
+                        ws.Cells(rowIndex, 2).Value = fabricColour
+
+                        ' TOTAL
+                        ws.Cells(rowIndex, 3).Value = fabricColourTotal
+
+                        ' ROW STYLE
+                        Using rng = ws.Cells(rowIndex, 1, rowIndex, columnCount)
+                            rng.Style.Font.Name = "Arial"
+                            rng.Style.Font.Size = 10
+
+                            rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                            rng.Style.VerticalAlignment = ExcelVerticalAlignment.Center
+
+                            rng.Style.Border.Bottom.Style = ExcelBorderStyle.Thin
+                            rng.Style.Border.Bottom.Color.SetColor(borderColor)
+
+                            rng.Style.Border.Left.Style = ExcelBorderStyle.Thin
+                            rng.Style.Border.Left.Color.SetColor(borderColor)
+
+                            rng.Style.Border.Right.Style = ExcelBorderStyle.Thin
+                            rng.Style.Border.Right.Color.SetColor(borderColor)
+
+                            If isTotal Then
+                                rng.Style.Font.Bold = True
+                                rng.Style.Font.Color.SetColor(System.Drawing.Color.FromArgb(31, 41, 55))
+
+                                rng.Style.Fill.PatternType = ExcelFillStyle.Solid
+                                rng.Style.Fill.BackgroundColor.SetColor(totalBackground)
+                            Else
+                                rng.Style.Font.Color.SetColor(bodyColor)
+
+                                If rowIndex Mod 2 = 1 Then
+                                    rng.Style.Fill.PatternType = ExcelFillStyle.Solid
+                                    rng.Style.Fill.BackgroundColor.SetColor(alternateBackground)
+                                End If
+                            End If
+                        End Using
+
+                        ws.Row(rowIndex).Height = 22
+
+                        If Not isTotal Then
+                            noUrut += 1
+                        End If
+
+                        rowIndex += 1
+                    Next
+                Else
+                    ws.Cells(2, 1).Value = "NO ORDER RECORDS FOUND FOR THE SELECTED PERIOD !"
+
+                    Using rng = ws.Cells(2, 1, 2, columnCount)
+                        rng.Merge = True
+                        rng.Style.Font.Italic = True
+                        rng.Style.Font.Color.SetColor(System.Drawing.Color.FromArgb(107, 114, 128))
+                        rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center
+                        rng.Style.VerticalAlignment = ExcelVerticalAlignment.Center
+
+                        rng.Style.Fill.PatternType = ExcelFillStyle.Solid
+                        rng.Style.Fill.BackgroundColor.SetColor(alternateBackground)
+                    End Using
+
+                    ws.Row(2).Height = 30
+                    rowIndex += 1
+                End If
+
+                ' COLUMN WIDTHS
+                ws.Column(1).Width = 15
+                ws.Column(2).Width = 50
+                ws.Column(3).Width = 20
+
+                ' FREEZE HEADER
+                ws.View.FreezePanes(2, 1)
+
+                ' FILTER
+                ws.Cells(1, 1, Math.Max(1, rowIndex - 1), columnCount).AutoFilter = True
+
+                ' PRINT SETTINGS
+                ws.PrinterSettings.Orientation = eOrientation.Landscape
+                ws.PrinterSettings.FitToPage = True
+                ws.PrinterSettings.FitToWidth = 1
+                ws.PrinterSettings.FitToHeight = 0
+
+                Return package.GetAsByteArray()
+            End Using
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("OrderFabricColoursExcel Error: " & ex.ToString())
+            Return New Byte() {}
+        End Try
+    End Function
+
+    Public Function OrderFabricColour_CSV(companyId As String, companyDetailId As String, customerId As String, startDate As Date, endDate As Date) As Byte()
+        Try
+            Dim sb As New StringBuilder()
+
+            Dim params As New List(Of SqlParameter) From {
+                New SqlParameter("@CompanyId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyId)},
+                New SqlParameter("@CompanyDetailId", SqlDbType.Int) With {.Value = Convert.ToInt32(companyDetailId)},
+                New SqlParameter("@CustomerId", SqlDbType.VarChar, -1) With {
+                    .Value = If(String.IsNullOrWhiteSpace(customerId), CType(DBNull.Value, Object), customerId.Trim())
+                },
+                New SqlParameter("@StartDate", SqlDbType.Date) With {.Value = startDate.Date},
+                New SqlParameter("@EndDate", SqlDbType.Date) With {.Value = endDate.Date}
+            }
+
+            Dim thisTable As DataTable = GetDataTableSP("sp_ReportOrder_FabricColours", params)
+
+            If thisTable Is Nothing OrElse thisTable.Columns.Count = 0 Then
+                Return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes("")).ToArray()
+            End If
+
+            ' VALIDATE COLUMNS
+            If Not thisTable.Columns.Contains("FabricColour") OrElse Not thisTable.Columns.Contains("Total") Then
+                Throw New Exception("Required columns not found in stored procedure result.")
+            End If
+
+            ' HEADER
+            Dim headers As String() = {"NO", "FABRIC COLOUR", "TOTAL"}
+
+            sb.AppendLine(String.Join(",", headers.Select(Function(h) EscapeCsv(h))))
+
+            ' DATA
+            Dim noUrut As Integer = 1
+
+            For Each dr As DataRow In thisTable.Rows
+                Dim fabricColour As String = Convert.ToString(dr("FabricColour"))
+                Dim fabricColourTotal As String = If(dr.IsNull("Total"), "", Convert.ToString(dr("Total")))
+
+                Dim isTotal As Boolean = String.Equals(fabricColour.Trim(), "TOTAL")
+                Dim no As String = If(isTotal, "", noUrut.ToString())
+                Dim values As String() = {no, fabricColour, fabricColourTotal}
+                sb.AppendLine(String.Join(",", values.Select(Function(v) EscapeCsv(v))))
+
+                If Not isTotal Then
+                    noUrut += 1
+                End If
+            Next
+            Return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray()
+        Catch ex As Exception
+            System.Diagnostics.Debug.WriteLine("OrderFabricColoursCSV Error: " & ex.ToString())
+            Return New Byte() {}
+        End Try
+    End Function
 End Class
 
 Public Class ReportDataOrderEvents
