@@ -75,10 +75,26 @@
                                     <div class="form-body">
                                         <div class="row">
                                             <div class="col-12 col-sm-12 col-lg-3">
-                                                <label>Type</label>
+                                                <label>Saphora Type</label>
                                             </div>
                                             <div class="col-12 col-sm-12 col-lg-4 form-group">
                                                 <select id="blindtype" class="form-select"></select>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12 col-sm-12 col-lg-3">
+                                                <label>Slat Type</label>
+                                            </div>
+                                            <div class="col-12 col-sm-12 col-lg-3 form-group">
+                                                <select id="tubetype" class="form-select"></select>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12 col-sm-12 col-lg-3">
+                                                <label>Control Type</label>
+                                            </div>
+                                            <div class="col-12 col-sm-12 col-lg-3 form-group">
+                                                <select id="controltype" class="form-select"></select>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -331,5 +347,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Saphora.js?v=1.0.0"></script>
+    <script src="/Scripts/Bintang/Saphora.js?v=1.0.1"></script>
 </asp:Content>

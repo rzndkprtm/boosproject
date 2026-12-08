@@ -13471,6 +13471,8 @@ Partial Class Order_Method
         Dim result = New With {
             .ItemData = itemDetail,
             .BlindTypes = ListData(blindReq),
+            .TubeTypes = ListData(tubeReq),
+            .ControlTypes = ListData(controlReq),
             .ColourTypes = ListData(colourReq),
             .Mountings = ListData(mountingReq),
             .Fabrics = ListData(fabricReq),
@@ -13677,8 +13679,8 @@ Partial Class Order_Method
         Dim result = New With {
             .ItemData = itemDetail,
             .BlindTypes = ListData(blindReq),
-            .ControlTypes = ListData(controlReq),
             .TubeTypes = ListData(tubeReq),
+            .ControlTypes = ListData(controlReq),
             .ColourTypes = ListData(colourReq),
             .Mountings = ListData(mountingReq),
             .Fabrics = ListData(fabricReq),

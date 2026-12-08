@@ -78,6 +78,8 @@ async function bindItemOrder(itemId, companyDetailId, orderStatus, roleAccess, a
         const data = response.d;
 
         fillSelect("#blindtype", data.BlindTypes);
+        fillSelect("#tubetype", data.TubeTypes);
+        fillSelect("#controltype", data.ControlTypes);
         fillSelect("#colourtype", data.ColourTypes);
         fillSelect("#mounting", data.Mountings);
         fillSelect("#fabrictype", data.Fabrics);
@@ -88,7 +90,7 @@ async function bindItemOrder(itemId, companyDetailId, orderStatus, roleAccess, a
         document.getElementById("divloader").style.display = "none";
         document.getElementById("divorder").style.display = "";
 
-        visibleDetail(data.ItemData.BlindType, data.ItemData.ProductId);
+        visibleDetail(data.ItemData.BlindType, data.ItemData.TubeType, data.ItemData.ControlType, data.ItemData.ProductId);
         visibleCustomControlLength(data.ItemData.ControlLength);
     } catch (error) {
         document.getElementById("divloader").style.display = "none";
@@ -440,20 +442,140 @@ function bindBlindType(designType) {
         });
     });
 }
-function bindColourType(blindType) {
+function bindTubeType(blindType) {
     return new Promise((resolve, reject) => {
-        const colourtype = document.getElementById("colourtype");
-        colourtype.innerHTML = "";
+        const tubetype = document.getElementById("tubetype");
+        tubetype.innerHTML = "";
 
         if (!blindType) {
-            const selectedValue = colourtype.value || "";
+            const selectedValue = tubetype.value || "";
             Promise.all([
-                visibleDetail(blindType, selectedValue)
+                bindControlType(blindType, selectedValue)
             ]).then(resolve).catch(reject);
             return;
         }
 
-        const listData = { type: "ColourType", companydetailid: companyDetailId, blindtype: blindType, tubetype: '9', controltype: '17', orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+        let listData = { type: "TubeType", companydetailid: companyDetailId, blindtype: blindType, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+
+        $.ajax({
+            type: "POST",
+            url: "Method.aspx/ListData",
+            data: JSON.stringify({ data: listData }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (Array.isArray(response.d)) {
+                    tubetype.innerHTML = "";
+
+                    if (response.d.length > 1) {
+                        const defaultOption = document.createElement("option");
+                        defaultOption.text = "";
+                        defaultOption.value = "";
+                        tubetype.add(defaultOption);
+                    }
+
+                    response.d.forEach(function (item) {
+                        const option = document.createElement("option");
+                        option.value = item.Value;
+                        option.text = item.Text;
+                        tubetype.add(option);
+                    });
+
+                    if (response.d.length === 1) {
+                        tubetype.selectedIndex = 0;
+                    }
+
+                    const selectedValue = tubetype.value || "";
+                    Promise.all([
+                        bindControlType(blindType, selectedValue)
+                    ]).then(resolve).catch(reject);
+                } else {
+                    const selectedValue = tubetype.value || "";
+                    Promise.all([
+                        bindControlType(blindType, selectedValue)
+                    ]).then(resolve).catch(reject);
+                }
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
+function bindControlType(blindType, tubeType) {
+    return new Promise((resolve, reject) => {
+        const controltype = document.getElementById("controltype");
+        controltype.innerHTML = "";
+
+        if (!blindType || !tubeType) {
+            const selectedValue = controltype.value || "";
+            Promise.all([
+                bindColourType(blindType, tubeType, selectedValue)
+            ]).then(resolve).catch(reject);
+            return;
+        }
+
+        let listData = { type: "ControlType", companydetailid: companyDetailId, blindtype: blindType, tubetype: tubeType, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+
+        $.ajax({
+            type: "POST",
+            url: "Method.aspx/ListData",
+            data: JSON.stringify({ data: listData }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (Array.isArray(response.d)) {
+                    controltype.innerHTML = "";
+
+                    if (response.d.length > 1) {
+                        const defaultOption = document.createElement("option");
+                        defaultOption.text = "";
+                        defaultOption.value = "";
+                        controltype.add(defaultOption);
+                    }
+
+                    response.d.forEach(function (item) {
+                        const option = document.createElement("option");
+                        option.value = item.Value;
+                        option.text = item.Text;
+                        controltype.add(option);
+                    });
+
+                    if (response.d.length === 1) {
+                        controltype.selectedIndex = 0;
+                    }
+
+                    const selectedValue = controltype.value || "";
+                    Promise.all([
+                        bindColourType(blindType, tubeType, selectedValue)
+                    ]).then(resolve).catch(reject);
+                } else {
+                    const selectedValue = controltype.value || "";
+                    Promise.all([
+                        bindColourType(blindType, tubeType, selectedValue)
+                    ]).then(resolve).catch(reject);
+                }
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
+function bindColourType(blindType, tubeType, controlType) {
+    return new Promise((resolve, reject) => {
+        const colourtype = document.getElementById("colourtype");
+        colourtype.innerHTML = "";
+
+        if (!blindType || !tubeType || !controlType) {
+            const selectedValue = colourtype.value || "";
+            Promise.all([
+                visibleDetail(blindType, tubeType, controlType, selectedValue)
+            ]).then(resolve).catch(reject);
+            return;
+        }
+
+        const listData = { type: "ColourType", companydetailid: companyDetailId, blindtype: blindType, tubetype: tubeType, controltype: controlType, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
 
         $.ajax({
             type: "POST",
@@ -485,12 +607,12 @@ function bindColourType(blindType) {
 
                     const selectedValue = colourtype.value || "";
                     Promise.all([
-                        visibleDetail(blindType, selectedValue)
+                        visibleDetail(blindType, tubeType, controlType, selectedValue)
                     ]).then(resolve).catch(reject);
                 } else {
                     const selectedValue = colourtype.value || "";
                     Promise.all([
-                        visibleDetail(blindType, selectedValue)
+                        visibleDetail(blindType, tubeType, controlType, selectedValue)
                     ]).then(resolve).catch(reject);
                 }
             },
@@ -656,7 +778,7 @@ function bindFabricColour(fabricType) {
     });
 }
 
-function visibleDetail(blindtype, colourtype) {
+function visibleDetail(blindtype, tubetype, controltype, colourtype) {
     return new Promise((resolve) => {
         const detail = document.getElementById("divdetail");
         const markup = document.getElementById("divmarkup");
@@ -670,7 +792,7 @@ function visibleDetail(blindtype, colourtype) {
         toggleDisplay(detail, false);
         divsToHide.forEach(id => toggleDisplay(document.getElementById(id), false));
 
-        if (!blindtype || !colourtype) return resolve();
+        if (!blindtype || !tubetype || !controltype || !colourtype) return resolve();
 
         toggleDisplay(detail, true);
 
@@ -756,7 +878,7 @@ function controlForm(status, isEditItem, isCopyItem) {
 
     document.getElementById("submit").style.display = status ? "none" : "";
 
-    const inputs = ["blindtype", "colourtype", "qty", "room", "mounting", "stackposition", "controlposition", "wandcolour", "controllength", "controllengthvalue", "bracketextension", "width", "drop", "fabrictype", "fabriccolour", "notes", "markup"];
+    const inputs = ["blindtype", "tubetype", "controltype", "colourtype", "qty", "room", "mounting", "stackposition", "controlposition", "wandcolour", "controllength", "controllengthvalue", "bracketextension", "width", "drop", "fabrictype", "fabriccolour", "notes", "markup"];
 
     inputs.forEach(id => {
         const inputElement = document.getElementById(id);
@@ -774,6 +896,8 @@ function controlForm(status, isEditItem, isCopyItem) {
 function setFormValues(itemData) {
     const mapping = {
         blindtype: "BlindType",
+        tubetype: "TubeType",
+        controltype: "ControlType",
         colourtype: "ProductId",
         qty: "Qty",
         room: "Room",
@@ -823,7 +947,7 @@ function fillSelect(selector, list, selected = null) {
 function submitProcess() {
     toggleButtonState(true, "Processing...");
 
-    const fields = ["blindtype", "colourtype", "qty", "room", "mounting", "stackposition", "controlposition", "wandcolour", "controllength", "controllengthvalue", "bracketextension", "width", "drop", "fabrictype", "fabriccolour", "notes", "markup"];
+    const fields = ["blindtype", "tubetype", "controltype", "colourtype", "qty", "room", "mounting", "stackposition", "controlposition", "wandcolour", "controllength", "controllengthvalue", "bracketextension", "width", "drop", "fabrictype", "fabriccolour", "notes", "markup"];
 
     const formData = {
         headerid: headerId,
@@ -891,16 +1015,35 @@ function updateLinkDetail(myId) {
 }
 
 $("#blindtype").on("change", function () {
-    bindColourType($(this).val());
+    bindTubeType($(this).val());
     bindMounting($(this).val());
+
+    document.getElementById("controllength").value = "";
+});
+$("#tubetype").on("change", function () {
+    const blindtype = document.getElementById("blindtype").value;
+    const tubetype = $(this).val();
+
+    bindControlType(blindtype, tubetype);
+
+    document.getElementById("controllength").value = "";
+});
+$("#controltype").on("change", function () {
+    const blindtype = document.getElementById("blindtype").value;
+    const tubetype = document.getElementById("tubetype").value;
+    const controltype = $(this).val();
+
+    bindColourType(blindtype, tubetype, controltype);
 
     document.getElementById("controllength").value = "";
 });
 $("#colourtype").on("change", function () {
     const blindtype = document.getElementById("blindtype").value;
+    const tubetype = document.getElementById("tubetype").value;
+    const controltype = document.getElementById("controltype").value;
     const colourtype = $(this).val();
 
-    visibleDetail(blindtype, colourtype);
+    visibleDetail(blindtype, tubetype, controltype, colourtype);
 
     const controllength = document.getElementById("controllength").value;
     visibleCustomControlLength(controllength);
