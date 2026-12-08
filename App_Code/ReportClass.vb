@@ -333,11 +333,7 @@ Public Class ReportClass
 
                         If dr.IsNull(columnName) Then
                             cell.Value = Nothing
-
-                        ElseIf columnName = "SubmittedDate" OrElse
-                           columnName = "ProductionDate" OrElse
-                           columnName = "ShipmentDate" Then
-
+                        ElseIf columnName = "SubmittedDate" OrElse columnName = "ProductionDate" OrElse columnName = "ShipmentDate" Then
                             Dim dateValue As DateTime
 
                             If DateTime.TryParse(Convert.ToString(dr(columnName)), dateValue) Then
@@ -346,7 +342,6 @@ Public Class ReportClass
                             Else
                                 cell.Value = Nothing
                             End If
-
                         Else
                             cell.Value = dr(columnName)
                         End If
@@ -370,9 +365,9 @@ Public Class ReportClass
 
                 ' COLUMN WIDTHS
                 ws.Column(1).Width = 15
-                ws.Column(2).Width = 30
-                ws.Column(3).Width = 20
-                ws.Column(4).Width = 30
+                ws.Column(2).Width = 50
+                ws.Column(3).Width = 30
+                ws.Column(4).Width = 60
                 ws.Column(5).Width = 20
                 ws.Column(6).Width = 20
                 ws.Column(7).Width = 20
