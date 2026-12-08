@@ -143,7 +143,7 @@ Partial Class Setting_Specification_Product_Default
         Session("ActiveProduct") = ddlStatusSort.SelectedValue
         Session("SearchProduct") = txtSearch.Text
 
-        Response.Redirect("~/setting/specification/product/colourtype", False)
+        Response.Redirect("~/setting/specification/product/colour", False)
     End Sub
 
     Protected Sub ddlDesignSort_SelectedIndexChanged(sender As Object, e As EventArgs)
