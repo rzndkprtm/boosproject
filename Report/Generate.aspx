@@ -23,15 +23,15 @@
     <div class="page-content">
         <section class="row">
             <div class="col-12 col-sm-12 col-lg-8">
-                <asp:UpdatePanel ID="updateData" runat="server" UpdateMode="Conditional">
-                    <ContentTemplate>
-                        <div class="card">
-                            <div class="card-header">
-                                <h4 class="card-title">Generate Form</h4>
-                            </div>
-                            <div class="card-body">
-                                <div class="form form-vertical">
-                                    <div class="form-body">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">Generate Form</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="form form-vertical">
+                            <div class="form-body">
+                                <asp:UpdatePanel ID="updateData" runat="server" UpdateMode="Conditional">
+                                    <ContentTemplate>
                                         <div class="row mb-2">
                                             <div class="col-12 col-sm-12 col-lg-6 form-group">
                                                 <label class="form-label">File Type</label>
@@ -49,7 +49,8 @@
                                                     <asp:ListItem Value="OrderHeaders" Text="Order Header"></asp:ListItem>
                                                     <asp:ListItem Value="OrderDetails" Text="Order Detail (Product)"></asp:ListItem>
                                                     <asp:ListItem Value="OrderDetails_Custom" Text="Order Detail (Product) Custom"></asp:ListItem>
-                                                    <%--<asp:ListItem Value="Customer (List)" Text="Customer (List)"></asp:ListItem>--%>
+                                                    <asp:ListItem Value="Fabrics" Text="Order Detail (Fabric Type)"></asp:ListItem>
+                                                    <asp:ListItem Value="FabricColours" Text="Order Detail (Fabric Colour)"></asp:ListItem>
                                                 </asp:DropDownList>
                                             </div>
                                         </div>
@@ -93,22 +94,22 @@
                                                 <asp:TextBox runat="server" ID="txtEndDate" CssClass="form-control" TextMode="Date"></asp:TextBox>
                                             </div>
                                         </div>
-                                        <div class="row mt-3" runat="server" id="divError">
-                                            <div class="col-12">
-                                                <div class="alert alert-danger">
-                                                    <span runat="server" id="msgError"></span>
-                                                </div>
-                                            </div>
+                                    </ContentTemplate>
+                                </asp:UpdatePanel>
+                                <div class="row mt-3" runat="server" id="divError">
+                                    <div class="col-12">
+                                        <div class="alert alert-danger">
+                                            <span runat="server" id="msgError"></span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </ContentTemplate>
-                </asp:UpdatePanel>
-                <div class="card-footer text-start">
-                    <asp:Button runat="server" ID="btnSubmit" CssClass="btn btn-primary" Text="Submit" OnClick="btnSubmit_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
-                    <asp:Button runat="server" ID="btnCancel" CssClass="btn btn-danger" Text="Cancel" OnClick="btnCancel_Click" />
+                    </div>
+                    <div class="card-footer text-center">
+                        <asp:Button runat="server" ID="btnSubmit" CssClass="btn btn-primary" Text="Submit" OnClick="btnSubmit_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
+                        <asp:Button runat="server" ID="btnCancel" CssClass="btn btn-danger" Text="Cancel" OnClick="btnCancel_Click" />
+                    </div>
                 </div>
             </div>
         </section>

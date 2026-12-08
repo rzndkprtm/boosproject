@@ -102,7 +102,7 @@ Partial Class Report_Default
                     New SqlParameter("@EndDate", txtEndDate.Text),
                     New SqlParameter("@CompanyId", If(String.IsNullOrEmpty(ddlCompany.SelectedValue), CType(DBNull.Value, Object), ddlCompany.SelectedValue))
                 }
-                gvFabric.DataSource = reportClass.GetDataTableSP("sp_ReportOrder_FabricType", fabrics)
+                gvFabric.DataSource = reportClass.GetDataTableSP("sp_Report_FabricType", fabrics)
                 gvFabric.DataBind()
 
                 Dim fabricColours As New List(Of SqlParameter) From {
@@ -111,7 +111,7 @@ Partial Class Report_Default
                     New SqlParameter("@EndDate", txtEndDate.Text),
                     New SqlParameter("@CompanyId", If(String.IsNullOrEmpty(ddlCompany.SelectedValue), CType(DBNull.Value, Object), ddlCompany.SelectedValue))
                 }
-                gvFabricColour.DataSource = reportClass.GetDataTableSP("sp_ReportOrder_FabricColour", fabricColours)
+                gvFabricColour.DataSource = reportClass.GetDataTableSP("sp_Report_FabricColour", fabricColours)
                 gvFabricColour.DataBind()
 
                 Dim chains As New List(Of SqlParameter) From {

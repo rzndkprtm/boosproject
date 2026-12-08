@@ -1,5 +1,4 @@
 ﻿Imports System.Data
-Imports System.Data.SqlClient
 
 Partial Class Report_Generate
     Inherits Page
@@ -73,7 +72,7 @@ Partial Class Report_Generate
                     Exit Sub
                 End If
                 If ddlProductGroup.SelectedValue = "" Then
-                    MessageError(True, "DESIGN TYPE IS REQUIRED !")
+                    MessageError(True, "PRODUCT GROUP IS REQUIRED !")
                     Exit Sub
                 End If
             End If
@@ -98,7 +97,7 @@ Partial Class Report_Generate
 
                         Dim pdfBytes As Byte() = reportClass.OrderHeaderPDF(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, txtStartDate.Text, txtEndDate.Text)
 
-                        Dim fileName As String = "REPORT_ORDER_HEADERS_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
+                        Dim fileName As String = "REPORT_ORDER_HEADERS_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
 
                         Response.Clear()
                         Response.ContentType = "application/pdf"
@@ -115,7 +114,7 @@ Partial Class Report_Generate
 
                         Dim excelBytes As Byte() = reportClass.OrderHeaderExcel(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, CDate(txtStartDate.Text), CDate(txtEndDate.Text))
 
-                        Dim fileName As String = "REPORT_ORDER_HEADERS_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
+                        Dim fileName As String = "REPORT_ORDER_HEADERS_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
 
                         Response.Clear()
                         Response.ClearContent()
@@ -138,7 +137,7 @@ Partial Class Report_Generate
 
                         Dim csvBytes As Byte() = reportClass.OrderHeaderCSV(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, txtStartDate.Text, txtEndDate.Text)
 
-                        Dim fileName As String = "REPORT_ORDER_HEADERS_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
+                        Dim fileName As String = "REPORT_ORDER_HEADERS_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
 
                         Response.Clear()
                         Response.ContentType = "text/csv"
@@ -160,7 +159,7 @@ Partial Class Report_Generate
 
                         Dim pdfBytes As Byte() = reportClass.OrderDetailPDF(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
 
-                        Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
+                        Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
 
                         Response.Clear()
                         Response.ContentType = "application/pdf"
@@ -177,7 +176,7 @@ Partial Class Report_Generate
 
                         Dim excelBytes As Byte() = reportClass.OrderDetailExcel(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
 
-                        Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
+                        Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
 
                         Response.Clear()
                         Response.ClearContent()
@@ -200,7 +199,7 @@ Partial Class Report_Generate
 
                         Dim csvBytes As Byte() = reportClass.OrderDetailCSV(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text)
 
-                        Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
+                        Dim fileName As String = "REPORT_ORDER_PRODUCT_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
 
                         Response.Clear()
                         Response.ContentType = "text/csv"
@@ -222,7 +221,7 @@ Partial Class Report_Generate
 
                         Dim pdfBytes As Byte() = reportClass.OrderDetailPDF_Custom(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text, ddlProductGroup.SelectedValue)
 
-                        Dim fileName As String = "REPORT_ORDER_CUSTOM_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
+                        Dim fileName As String = "REPORT_ORDER_CUSTOM_PRODUCT_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
 
                         Response.Clear()
                         Response.ContentType = "application/pdf"
@@ -262,7 +261,69 @@ Partial Class Report_Generate
 
                         Dim csvBytes As Byte() = reportClass.OrderDetailCSV_Custom(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, ddlDesignType.SelectedValue, txtStartDate.Text, txtEndDate.Text, ddlProductGroup.SelectedValue)
 
-                        Dim fileName As String = "REPORT_ORDER_CUSTOM_PRODUCT_" & companyName.Replace(" ", "_") & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
+                        Dim fileName As String = "REPORT_ORDER_CUSTOM_PRODUCT_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
+
+                        Response.Clear()
+                        Response.ContentType = "text/csv"
+
+                        Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName)
+                        Response.BinaryWrite(csvBytes)
+                        Response.Flush()
+                        Response.End()
+                    End If
+                End If
+                If ddlDataType.SelectedValue = "Fabrics" Then
+                    Dim companyName As String = reportClass.GetItemData("SELECT Alias FROM Companys WHERE Id='" & ddlCompany.SelectedValue & "'")
+
+                    If ddlFileType.SelectedValue = "PDF" Then
+                        Dim customerId As String = String.Empty
+                        If Not lbCustomer.SelectedValue = "" Then
+                            customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
+                        End If
+
+                        Dim pdfBytes As Byte() = reportClass.OrderFabricPDF(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, txtStartDate.Text, txtEndDate.Text)
+
+                        Dim fileName As String = "REPORT_ORDER_DETAIL_FABRICTYPE_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".pdf"
+
+                        Response.Clear()
+                        Response.ContentType = "application/pdf"
+                        Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName)
+                        Response.BinaryWrite(pdfBytes)
+                        Response.Flush()
+                        Response.End()
+                    End If
+                    If ddlFileType.SelectedValue = "EXCEL" Then
+                        Dim customerId As String = String.Empty
+                        If Not lbCustomer.SelectedValue = "" Then
+                            customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
+                        End If
+
+                        Dim excelBytes As Byte() = reportClass.OrderFabricExcel(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, CDate(txtStartDate.Text), CDate(txtEndDate.Text))
+
+                        Dim fileName As String = "REPORT_ORDER_DETAIL_FABRICTYPE_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".xlsx"
+
+                        Response.Clear()
+                        Response.ClearContent()
+                        Response.ClearHeaders()
+
+                        Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName)
+                        Response.BinaryWrite(excelBytes)
+
+                        Response.Flush()
+                        Response.SuppressContent = True
+
+                        HttpContext.Current.ApplicationInstance.CompleteRequest()
+                    End If
+                    If ddlFileType.SelectedValue = "CSV" Then
+                        Dim customerId As String = String.Empty
+                        If Not lbCustomer.SelectedValue = "" Then
+                            customerId = String.Join(",", lbCustomer.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Value))
+                        End If
+
+                        Dim csvBytes As Byte() = reportClass.OrderFabricCSV(ddlCompany.SelectedValue, ddlCompanyDetail.SelectedValue, customerId, txtStartDate.Text, txtEndDate.Text)
+
+                        Dim fileName As String = "REPORT_ORDER_DETAILS_FABRICTYPE_" & companyName & "_" & txtStartDate.Text & "_TO_" & txtEndDate.Text & ".csv"
 
                         Response.Clear()
                         Response.ContentType = "text/csv"
@@ -395,6 +456,12 @@ Partial Class Report_Generate
                 divCustomer.Visible = True
                 divDesignType.Visible = True
                 divProductGroup.Visible = True
+            End If
+            If dataType = "Fabrics" Then
+                divCustomer.Visible = True
+            End If
+            If dataType = "FabricColours" Then
+                divCustomer.Visible = True
             End If
         Catch ex As Exception
         End Try
