@@ -12808,6 +12808,7 @@ Partial Class Order_Method
         Next
 
         Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
         Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
         Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
         Dim subTypeReq As New JSONList With {.type = "SubType", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
@@ -12815,6 +12816,7 @@ Partial Class Order_Method
         Dim result = New With {
             .ItemData = itemDetail,
             .BlindTypes = ListData(blindReq),
+            .ControlTypes = ListData(controlReq),
             .ColourTypes = ListData(colourReq),
             .Mountings = ListData(mountingReq),
             .SubTypes = ListData(subTypeReq)

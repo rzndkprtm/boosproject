@@ -80,6 +80,7 @@ async function bindItemOrder(itemId, companyDetailId, orderStatus, roleAccess, a
 
         fillSelect("#blindtype", data.BlindTypes);
         fillSelect("#colourtype", data.ColourTypes);
+        fillSelect("#colourtype", data.ColourTypes);
         fillSelect("#mounting", data.Mountings);
         fillSelect("#subtype", data.SubTypes);
 
@@ -322,6 +323,26 @@ function getBlindName(blindType) {
         });
     });
 }
+function getControlName(controlType) {
+    if (!controlType) return;
+
+    const type = "ControlName";
+    return new Promise((resolve, reject) => {
+        $.ajax({
+            type: "POST",
+            url: "Method.aspx/StringData",
+            data: JSON.stringify({ type: type, dataId: controlType }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                resolve(response.d);
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
 function getFormAction(itemAction) {
     const pageAction = document.getElementById("pageaction");
     const submitButton = document.getElementById("submit");
@@ -360,8 +381,8 @@ function bindBlindType(designType) {
         if (!designType) {
             const selectedValue = blindtype.value || "";
             Promise.all([
+                bindControlType(selectedValue),
                 bindMounting(selectedValue),
-                bindColourType(selectedValue)
             ]).then(resolve).catch(reject);
             return;
         }
@@ -398,14 +419,14 @@ function bindBlindType(designType) {
 
                     const selectedValue = blindtype.value || "";
                     Promise.all([
+                        bindControlType(selectedValue),
                         bindMounting(selectedValue),
-                        bindColourType(selectedValue)
                     ]).then(resolve).catch(reject);
                 } else {
                     const selectedValue = blindtype.value || "";
                     Promise.all([
+                        bindControlType(selectedValue),
                         bindMounting(selectedValue),
-                        bindColourType(selectedValue)
                     ]).then(resolve).catch(reject);
                 }
             },
@@ -415,12 +436,72 @@ function bindBlindType(designType) {
         });
     });
 }
-function bindColourType(blindType) {
+function bindControlType(blindType) {
+    return new Promise((resolve, reject) => {
+        const controltype = document.getElementById("controltype");
+        controltype.innerHTML = "";
+
+        if (!blindType) {
+            const selectedValue = controltype.value || "";
+            Promise.all([
+                bindColourType(blindType, selectedValue)
+            ]).then(resolve).catch(reject);
+            return;
+        }
+
+        let listData = { type: "ControlType", companydetailid: companyDetailId, blindtype: blindType, tubetype: '9', orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+
+        $.ajax({
+            type: "POST",
+            url: "Method.aspx/ListData",
+            data: JSON.stringify({ data: listData }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (Array.isArray(response.d)) {
+                    controltype.innerHTML = "";
+
+                    if (response.d.length > 1) {
+                        const defaultOption = document.createElement("option");
+                        defaultOption.text = "";
+                        defaultOption.value = "";
+                        controltype.add(defaultOption);
+                    }
+
+                    response.d.forEach(function (item) {
+                        const option = document.createElement("option");
+                        option.value = item.Value;
+                        option.text = item.Text;
+                        controltype.add(option);
+                    });
+
+                    if (response.d.length === 1) {
+                        controltype.selectedIndex = 0;
+                    }
+
+                    const selectedValue = controltype.value || "";
+                    Promise.all([
+                        bindColourType(blindType, selectedValue)
+                    ]).then(resolve).catch(reject);
+                } else {
+                    const selectedValue = controltype.value || "";
+                    Promise.all([
+                        bindColourType(blindType, selectedValue)
+                    ]).then(resolve).catch(reject);
+                }
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
+function bindColourType(blindType, controlType) {
     return new Promise((resolve, reject) => {
         const colourtype = document.getElementById("colourtype");
         colourtype.innerHTML = "";
 
-        if (!blindType) {
+        if (!blindType || !controlType) {
             const selectedValue = colourtype.value || "";
             Promise.all([
                 bindSubType(blindType, selectedValue)
@@ -428,7 +509,7 @@ function bindColourType(blindType) {
             return;
         }
 
-        const listData = { type: "ColourType", blindtype: blindType, companydetailid: companyDetailId, tubetype: "9", controltype: "17", orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+        const listData = { type: "ColourType", blindtype: blindType, companydetailid: companyDetailId, tubetype: "9", controltype: controlType, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
 
         $.ajax({
             type: "POST",
@@ -587,7 +668,7 @@ function visiblePageDetail(colourType, subType) {
         const detail = document.getElementById("divdetail");
         const markup = document.getElementById("divmarkup");
 
-        const divsToHide = ["divfirstblind", "divfirstend", "divsecondblind", "divsecondend", "divcontrolposition", "divtilterposition", "divwidthb", "divdropb", "divcordlength", "divwandlength", "divcordlengthb", "divwandlengthb", "divcordlengthvalue", "divwandlengthvalue", "divcordlengthvalueb", "divwandlengthvalueb", "divcutout", "divcutoutdetail", "divcutoutb", "divcutoutdetailb"].map(id => document.getElementById(id));
+        const divsToHide = ["divcontroltype", "divfirstblind", "divfirstend", "divsecondblind", "divsecondend", "divcontrolposition", "divtilterposition", "divwidthb", "divdropb", "divcordlength", "divwandlength", "divcordlengthb", "divwandlengthb", "divcordlengthvalue", "divwandlengthvalue", "divcordlengthvalueb", "divwandlengthvalueb", "divcutout", "divcutoutdetail", "divcutoutb", "divcutoutdetailb"].map(id => document.getElementById(id));
 
         const toggleDisplay = (el, show) => {
             if (el) el.style.display = show ? "" : "none";
@@ -707,7 +788,7 @@ function controlForm(status, isEditItem, isCopyItem) {
 
     document.getElementById("submit").style.display = status ? "none" : "";
 
-    const inputs = ["blindtype", "colourtype", "qty", "room", "mounting", "subtype", "controlposition", "tilterposition", "width", "drop", "widthb", "dropb", "controllength", "controllengthvalue", "controllengthb", "controllengthvalueb", "wandlength", "wandlengthvalue", "wandlengthb", "wandlengthvalueb", "supply", "cutout", "cuttopleftwidth", "cuttopleftheight", "cuttoprightwidth", "cuttoprightheight", "cutbottomleftwidth", "cutbottomleftheight", "cutbottomrightwidth", "cutbottomrightheight", "cutoutb", "cuttopleftwidthb", "cuttopleftheightb", "cuttoprightwidthb", "cuttoprightheightb", "cutbottomleftwidthb", "cutbottomleftheightb", "cutbottomrightwidthb", "cutbottomrightheightb", "notes", "markup"];
+    const inputs = ["blindtype", "controltype", "colourtype", "qty", "room", "mounting", "subtype", "controlposition", "tilterposition", "width", "drop", "widthb", "dropb", "controllength", "controllengthvalue", "controllengthb", "controllengthvalueb", "wandlength", "wandlengthvalue", "wandlengthb", "wandlengthvalueb", "supply", "cutout", "cuttopleftwidth", "cuttopleftheight", "cuttoprightwidth", "cuttoprightheight", "cutbottomleftwidth", "cutbottomleftheight", "cutbottomrightwidth", "cutbottomrightheight", "cutoutb", "cuttopleftwidthb", "cuttopleftheightb", "cuttoprightwidthb", "cuttoprightheightb", "cutbottomleftwidthb", "cutbottomleftheightb", "cutbottomrightwidthb", "cutbottomrightheightb", "notes", "markup"];
 
     inputs.forEach(id => {
         const inputElement = document.getElementById(id);
@@ -743,6 +824,7 @@ function fillSelect(selector, list, selected = null) {
 function setFormValues(itemData) {
     const mapping = {
         blindtype: "BlindType",
+        controltype: "ControlType",
         colourtype: "ProductId",
         qty: "Qty",
         room: "Room",
@@ -805,7 +887,7 @@ function setFormValues(itemData) {
 function submitProcess() {
     toggleButtonState(true, "Processing...");
 
-    const fields = ["blindtype", "colourtype", "qty", "room", "mounting", "subtype", "controlposition", "tilterposition", "width", "drop", "widthb", "dropb", "controllength", "wandlength", "controllengthb", "wandlengthb", "controllengthvalue", "wandlengthvalue", "controllengthvalueb", "wandlengthvalueb", "supply", "notes", "cutout", "cuttopleftwidth", "cuttopleftheight", "cuttoprightwidth", "cuttoprightheight", "cutbottomleftwidth", "cutbottomleftheight", "cutbottomrightwidth", "cutbottomrightheight", "cutoutb", "cuttopleftwidthb", "cuttopleftheightb", "cuttoprightwidthb", "cuttoprightheightb", "cutbottomleftwidthb", "cutbottomleftheightb", "cutbottomrightwidthb", "cutbottomrightheightb", "markup"];
+    const fields = ["blindtype", "controltype", "colourtype", "qty", "room", "mounting", "subtype", "controlposition", "tilterposition", "width", "drop", "widthb", "dropb", "controllength", "wandlength", "controllengthb", "wandlengthb", "controllengthvalue", "wandlengthvalue", "controllengthvalueb", "wandlengthvalueb", "supply", "notes", "cutout", "cuttopleftwidth", "cuttopleftheight", "cuttoprightwidth", "cuttoprightheight", "cutbottomleftwidth", "cutbottomleftheight", "cutbottomrightwidth", "cutbottomrightheight", "cutoutb", "cuttopleftwidthb", "cuttopleftheightb", "cuttoprightwidthb", "cuttoprightheightb", "cutbottomleftwidthb", "cutbottomleftheightb", "cutbottomrightwidthb", "cutbottomrightheightb", "markup"];
 
     const formData = {
         headerid: headerId,
@@ -944,9 +1026,15 @@ function updateLinkDetail(myId) {
 }
 
 $("#blindtype").on("change", function () {
+    bindControlType($(this).val());
     bindMounting($(this).val());
-    bindColourType($(this).val());
 });
+$("#controltype").on("change", function () {
+    const blindtype = document.getElementById("blindtype").value;
+
+    bindColourType(blindtype, $(this).val());
+});
+
 $("#colourtype").on("change", function () {
     const blindtype = document.getElementById("blindtype").value;
     bindSubType(blindtype, $(this).val());
