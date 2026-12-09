@@ -523,7 +523,7 @@ Partial Class Order_Upload
                                         Dim blindName_Fix As String = blindType
                                         If blindType = "Top Down Bottom Up" Then blindName_Fix = "TDBU"
 
-                                        Dim blindId As String = orderClass.GetItemData("SELECT Id FROM Blinds CROSS APPLY STRING_SPLIT(CompanyDetailId, ',') AS companyArray WHERE DesignId='" & designId & "' AND Name='" & blindName_Fix & "' AND companyArray.value='" & companyDetailId & "' AND Active=1")
+                                        Dim blindId As String = orderClass.GetItemData("SELECT Id FROM Blinds CROSS APPLY STRING_SPLIT(CompanyDetailId, ',') AS companyArray WHERE DesignId='" & designId & "' AND Name='" & blindName_Fix & "' AND companyArray.value='" & companyDetailId & "' AND Status='Active'")
                                         If String.IsNullOrEmpty(blindId) Then
                                             Dim thisAlert As String = String.Format("THE ORDER TYPE IN ITEM {0} IS NOT REGISTERED. PLEASE CHECK AGAIN. !", itemNumber)
                                             MessageError(True, thisAlert)
@@ -821,7 +821,7 @@ Partial Class Order_Upload
                                             Exit For
                                         End If
 
-                                        Dim blindId As String = orderClass.GetItemData("SELECT Id FROM Blinds CROSS APPLY STRING_SPLIT(CompanyDetailId, ',') AS companyArray WHERE DesignId='" & designId & "' AND Name='" & blindName_Fix & "' AND companyArray.value='" & companyDetailId & "' AND Active=1")
+                                        Dim blindId As String = orderClass.GetItemData("SELECT Id FROM Blinds CROSS APPLY STRING_SPLIT(CompanyDetailId, ',') AS companyArray WHERE DesignId='" & designId & "' AND Name='" & blindName_Fix & "' AND companyArray.value='" & companyDetailId & "' AND Status='Active'")
                                         If String.IsNullOrEmpty(blindId) Then
                                             MessageError(True, "YOUR ORDER TYPE NOT REGISTERED YET !")
                                             Exit For
@@ -2447,7 +2447,7 @@ Partial Class Order_Upload
                                             Exit For
                                         End If
 
-                                        Dim blindId As String = orderClass.GetItemData("SELECT Id FROM Blinds CROSS APPLY STRING_SPLIT(CompanyDetailId, ',') AS companyArray WHERE DesignId='" & designId & "' AND Name='" & blindName_Fix & "' AND companyArray.value='" & companyDetailId & "' AND Active=1")
+                                        Dim blindId As String = orderClass.GetItemData("SELECT Id FROM Blinds CROSS APPLY STRING_SPLIT(CompanyDetailId, ',') AS companyArray WHERE DesignId='" & designId & "' AND Name='" & blindName_Fix & "' AND companyArray.value='" & companyDetailId & "' AND Status='Active'")
                                         If String.IsNullOrEmpty(blindId) Then
                                             Dim thisAlert As String = String.Format("THE ORDER TYPE IN ITEM {0} IS NOT REGISTERED. PLEASE CHECK AGAIN. !", itemNumber)
                                             MessageError(True, thisAlert)
