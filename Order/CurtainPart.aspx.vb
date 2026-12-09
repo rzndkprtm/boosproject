@@ -1,5 +1,4 @@
-﻿
-Partial Class Order_CurtainPart
-    Inherits System.Web.UI.Page
+﻿Partial Class Order_CurtainPart
+    Inherits Page
 
 End Class

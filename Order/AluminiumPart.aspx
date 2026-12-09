@@ -85,7 +85,7 @@
                                             <div class="col-12 col-sm-12 col-lg-3">
                                                 <label>Product</label>
                                             </div>
-                                            <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                            <div class="col-12 col-sm-12 col-lg-6 form-group">
                                                 <select id="colourtype" class="form-select"></select>
                                             </div>
                                         </div>
@@ -99,11 +99,22 @@
                                                     <input type="number" id="qty" class="form-control" autocomplete="off" placeholder="Quantity" value="1" />
                                                 </div>
                                             </div>
+                                            <div class="row" id="divwidth">
+                                                <div class="col-12 col-sm-12 col-lg-3">
+                                                    <label>Width</label>
+                                                </div>
+                                                <div class="col-12 col-sm-12 col-lg-3 form-group">
+                                                    <div class="input-group">
+                                                        <input type="number" id="width" class="form-control" autocomplete="off" placeholder="Width ...." />
+                                                        <span class="input-group-text">mm</span>
+                                                    </div>
+                                                </div>
+                                            </div>
                                             <div class="row" id="divwandlength">
                                                 <div class="col-12 col-sm-12 col-lg-3">
                                                     <label>Wand Length</label>
                                                 </div>
-                                                <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                                <div class="col-12 col-sm-12 col-lg-3 form-group">
                                                     <div class="input-group">
                                                         <input type="number" id="wandlengthvalue" class="form-control" autocomplete="off" placeholder="Length ...." />
                                                         <span class="input-group-text">mm</span>
@@ -196,5 +207,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/AluminiumPart.js?v=1.0.0"></script>
+    <script src="/Scripts/Bintang/AluminiumPart.js?v=1.0.1"></script>
 </asp:Content>

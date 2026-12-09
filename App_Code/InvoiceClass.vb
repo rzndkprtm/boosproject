@@ -958,6 +958,10 @@ Public Class InvoiceClass
                     itemDescription = invoiceName
                     namaBarang = designName
                 End If
+                If designName = "Door Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
                 If designName = "Roller Part" Then
                     itemDescription = invoiceName
                     namaBarang = designName

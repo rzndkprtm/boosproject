@@ -1,5 +1,4 @@
-﻿
-Partial Class Order_DesignShadesPart
-    Inherits System.Web.UI.Page
+﻿Partial Class Order_DesignShadesPart
+    Inherits Page
 
 End Class

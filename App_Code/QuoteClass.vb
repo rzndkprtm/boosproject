@@ -604,6 +604,15 @@ Public Class QuoteClass
                 If designName = "Cellular Shades Part" Then
                     itemDescription = invoiceName
                 End If
+                If designName = "Curtain Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Design Shades Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Door Part" Then
+                    itemDescription = invoiceName
+                End If
                 If designName = "Evolve Part Express" Then
                     itemDescription = invoiceName
                 End If
@@ -1249,6 +1258,15 @@ Public Class QuoteClass
                 If designName = "Cellular Shades Part" Then
                     itemDescription = productName
                 End If
+                If designName = "Curtain Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Design Shades Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Door Part" Then
+                    itemDescription = productName
+                End If
                 If designName = "Evolve Part Express" Then
                     itemDescription = productName
                 End If
@@ -1883,6 +1901,15 @@ Public Class QuoteClass
                     itemDescription = productName
                 End If
                 If designName = "Cellular Shades Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Curtain Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Design Shades Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Door Part" Then
                     itemDescription = productName
                 End If
                 If designName = "Evolve Part Express" Then

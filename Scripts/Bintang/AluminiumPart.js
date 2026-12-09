@@ -305,6 +305,26 @@ function getBlindName(blindType) {
         });
     });
 }
+function getProductName(colourType) {
+    if (!colourType) return;
+
+    const type = "ProductName";
+    return new Promise((resolve, reject) => {
+        $.ajax({
+            type: "POST",
+            url: "Method.aspx/StringData",
+            data: JSON.stringify({ type: type, dataId: colourType }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                resolve(response.d);
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
 function getFormAction(itemAction) {
     const pageAction = document.getElementById("pageaction");
     const submitButton = document.getElementById("submit");
@@ -463,7 +483,7 @@ function visiblePageDetail(blindType, colourType) {
         const detail = document.getElementById("divdetail");
         const markup = document.getElementById("divmarkup");
 
-        const divsToHide = ["divwandlength"].map(id => document.getElementById(id));
+        const divsToHide = ["divwidth", "divwandlength"].map(id => document.getElementById(id));
 
         const toggleDisplay = (el, show) => {
             if (el) el.style.display = show ? "" : "none";
@@ -480,8 +500,23 @@ function visiblePageDetail(blindType, colourType) {
 
         toggleDisplay(detail, true);
 
-        getBlindName(blindType).then(blindName => {
-            let divShow = [];
+        Promise.all([
+            getBlindName(blindType),
+            getProductName(colourType)
+        ]).then(([blindName, productName]) => {
+            const divShow = [];
+
+            if (blindName === "Aluminium Part") {
+                if (productName === "Bottom Rail 10mm x 19mm") {
+                    divShow.push("divwidth");
+                }
+                if (productName === "Head Rail 23.8mm x 24.8mm") {
+                    divShow.push("divwidth");
+                }
+                if (productName === "Wand Clear") {
+                    divShow.push("divwandlength");
+                }
+            }
 
             divShow.forEach(id => toggleDisplay(document.getElementById(id), true));
 
@@ -491,7 +526,7 @@ function visiblePageDetail(blindType, colourType) {
 
             resolve();
         }).catch(error => {
-            reject(error);
+            resolve();
         });
     });
 }
@@ -535,7 +570,7 @@ function controlForm(status, isEditItem, isCopyItem) {
 
     document.getElementById("submit").style.display = status ? "none" : "";
 
-    const inputs = ["blindtype", "colourtype", "qty", "wandlengthvalue", "notes", "markup"];
+    const inputs = ["blindtype", "colourtype", "qty", "width", "wandlengthvalue", "notes", "markup"];
 
     inputs.forEach(id => {
         const inputElement = document.getElementById(id);
@@ -555,6 +590,7 @@ function setFormValues(itemData) {
         blindtype: "BlindType",
         colourtype: "ProductId",
         qty: "Qty",
+        width: "Width",
         wandlengthvalue: "WandLengthValue",
         notes: "Notes",
         markup: "MarkUp"
@@ -591,7 +627,7 @@ function fillSelect(selector, list, selected = null) {
 function submitProcess() {
     toggleButtonState(true, "Processing...");
 
-    const fields = ["blindtype", "colourtype", "qty", "wandlengthvalue", "notes", "markup"];
+    const fields = ["blindtype", "colourtype", "qty", "width", "wandlengthvalue", "notes", "markup"];
 
     const formData = {
         headerid: headerId,

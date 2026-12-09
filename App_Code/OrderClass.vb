@@ -2420,6 +2420,18 @@ Public Class OrderClass
                     If designName = "Aluminium Part" Then
                         isBig = True
                     End If
+                    If designName = "Cellular Shades Part" Then
+                        isBig = True
+                    End If
+                    If designName = "Curtain Part" Then
+                        isBig = True
+                    End If
+                    If designName = "Design Shades Part" Then
+                        isBig = True
+                    End If
+                    If designName = "Door Part" Then
+                        isBig = True
+                    End If
                     If designName = "Venetian Part" Then
                         isBig = True
                     End If

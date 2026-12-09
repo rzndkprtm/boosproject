@@ -477,7 +477,7 @@ function visiblePageDetail(blindType, colourType) {
         getBlindName(blindType).then(blindName => {
             let divShow = [];
 
-            if (blindName === "Bottom Rail") {
+            if (blindName === "Bottom Rail" || blindName === "Head Rail" || blindName === "Middle Rail") {
                 divShow.push("divwidth");
             }
 
