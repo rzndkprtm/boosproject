@@ -10,6 +10,25 @@
         .grid-container th:first-child { z-index: 5; background: #f5f5f5; }
         .grid-container tr:last-child td { position: sticky; bottom: 0; background: #f5f5f5; z-index: 3; }
         .grid-container tr:last-child td:first-child { left: 0; z-index: 6; background: #f5f5f5; }
+        .report-filter-card { border: 1px solid #e9ecef;  border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035); overflow: hidden; }
+        .report-filter-card .card-header { background: #fff; border-bottom: 1px solid #f0f0f0; padding: 16px 20px; }
+        .report-filter-card .card-title { font-size: 16px; font-weight: 600; margin: 0; color: #25396f; }
+        .report-filter-card .card-body { padding: 20px; }
+        .report-filter-card .filter-label { display: block; font-size: 12px; font-weight: 600; color: #6c757d; margin-bottom: 7px; }
+        .report-filter-card .form-control, .report-filter-card .form-select { height: 42px; border-radius: 6px; border-color: #dce1e8; font-size: 13px; box-shadow: none; }
+        .report-filter-card .form-control:focus, .report-filter-card .form-select:focus { border-color: #6078d0; box-shadow: 0 0 0 2px rgba(96, 120, 208, 0.10); }
+        .report-filter-card .filter-actions { display: flex; gap: 8px; align-items: center; }
+        .report-filter-card .filter-actions .btn { height: 42px; padding: 0 18px; border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .report-filter-card .btn-filter-submit { flex: 1; }
+        .report-filter-card .btn-filter-cancel { background: #fff; border: 1px solid #e0e0e0; color: #6c757d; }
+        .report-filter-card .btn-filter-cancel:hover { background: #f5f5f5; border-color: #d0d0d0; }
+        @media (max-width: 991.98px) {
+            .report-filter-card .filter-actions { margin-top: 4px; }
+        }
+        @media (max-width: 575.98px) {
+            .report-filter-card .card-body { padding: 16px; }
+            .report-filter-card .filter-actions { width: 100%; }
+        }
     </style>
     <div class="page-heading">
         <div class="page-title">
@@ -32,7 +51,7 @@
     <div class="page-content">
         <section class="row mb-4">
             <div class="col-12 d-flex justify-content-end flex-wrap gap-2">
-                <asp:Button runat="server" ID="btnGenerate" CssClass="btn btn-success" Text="Generate Report" OnClick="btnGenerate_Click" />
+                <asp:Button runat="server" ID="btnGenerate" CssClass="btn btn-secondary" Text="Generate Report" OnClick="btnGenerate_Click" />
             </div>
         </section>
         <section class="row mb-3" runat="server" id="divError">
@@ -42,44 +61,42 @@
                 </div>
             </div>
         </section>
-        <section class="row">
-            <div class="col-12 col-sm-12 col-lg-6">
-                <div class="card">
+        <section class="row mb-4">
+            <div class="col-12">
+                <div class="card report-filter-card mb-0">
                     <div class="card-header">
                         <h4 class="card-title">Report Filters</h4>
                     </div>
                     <div class="card-body">
-                        <div class="form form-vertical">
-                            <div class="row">
-                                <div class="col-12 col-sm-12 col-lg-6 form-group">
-                                    <label class="form-label">Company</label>
-                                    <asp:DropDownList runat="server" ID="ddlCompany" CssClass="form-select"></asp:DropDownList>
-                                </div>
-                                <div class="col-12 col-sm-12 col-lg-6 form-group">
-                                    <label class="form-label">Status</label>
-                                    <asp:DropDownList runat="server" ID="ddlStatus" CssClass="form-select">
-                                        <asp:ListItem Value="" Text=""></asp:ListItem>
-                                        <asp:ListItem Value="Unsubmitted" Text="Unsubmitted"></asp:ListItem>
-                                        <asp:ListItem Value="Submitted" Text="Submitted"></asp:ListItem>
-                                        <asp:ListItem Value="In Production" Text="In Production"></asp:ListItem>
-                                    </asp:DropDownList>
-                                </div>
+                        <div class="row mt-1 g-3 align-items-end">
+                            <div class="col-12 col-lg-3">
+                                <label class="filter-label">COMPANY</label>
+                                <asp:DropDownList runat="server" ID="ddlCompany" CssClass="form-select"></asp:DropDownList>
                             </div>
-                            <div class="row">
-                                <div class="col-12 col-sm-12 col-lg-6 form-group">
-                                    <label class="form-label">Start Date</label>
-                                    <asp:TextBox runat="server" ID="txtStartDate" CssClass="form-control" TextMode="Date"></asp:TextBox>
-                                </div>
-                                <div class="col-12 col-sm-12 col-lg-6 form-group">
-                                    <label class="form-label">End Date</label>
-                                    <asp:TextBox runat="server" ID="txtEndDate" CssClass="form-control" TextMode="Date"></asp:TextBox>
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <label class="filter-label">STATUS ORDER</label>
+                                <asp:DropDownList runat="server" ID="ddlStatus" CssClass="form-select">
+                                    <asp:ListItem Value="" Text=""></asp:ListItem>
+                                    <asp:ListItem Value="Unsubmitted" Text="Unsubmitted"></asp:ListItem>
+                                    <asp:ListItem Value="Submitted" Text="Submitted"></asp:ListItem>
+                                    <asp:ListItem Value="In Production" Text="In Production"></asp:ListItem>
+                                </asp:DropDownList>
+                            </div>
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <label class="filter-label">START DATE</label>
+                                <asp:TextBox runat="server" ID="txtStartDate" CssClass="form-control" TextMode="Date"></asp:TextBox>
+                            </div>
+                            <div class="col-12 col-sm-6 col-lg-2">
+                                <label class="filter-label">END DATE</label>
+                                <asp:TextBox runat="server" ID="txtEndDate" CssClass="form-control" TextMode="Date"></asp:TextBox>
+                            </div>
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <div class="filter-actions">
+                                    <asp:Button runat="server" ID="btnSubmit" CssClass="btn btn-success btn-filter-submit" Text="Submit" OnClick="btnSubmit_Click" />
+                                    <asp:Button runat="server" ID="btnCancel" CssClass="btn btn-filter-cancel" Text="Cancel" OnClick="btnCancel_Click" />
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="card-footer text-center">
-                        <asp:Button runat="server" ID="btnSubmit" CssClass="btn btn-primary" Text="Submit" OnClick="btnSubmit_Click" />
-                        <asp:Button runat="server" ID="btnCancel" CssClass="btn btn-danger" Text="Cancel" OnClick="btnCancel_Click" />
                     </div>
                 </div>
             </div>

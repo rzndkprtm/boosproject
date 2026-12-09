@@ -121,7 +121,36 @@
                     <div class="card-header">
                         <h4 class="card-title text-center">Information</h4>
                     </div>
-                    <div class="card-body"></div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6 class="fw-bold mb-1">Order Number</h6>
+                            <ul class="mb-0">
+                                <li>Maximum 30 characters, including spaces.</li>
+                                <li>Cannot contain the following characters: <code>,</code>, <code>'</code>, or <code>;</code>.</li>
+                                <li>Each Order Number must be unique and cannot be reused from a previous order.</li>
+                            </ul>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="fw-bold mb-1">Order Name</h6>
+                            <ul class="mb-0">
+                                <li>Cannot contain the following characters: <code>,</code>, <code>'</code>, or <code>;</code>.</li>
+                            </ul>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="fw-bold mb-1">Order Note</h6>
+                            <p class="mb-0">
+                                Use this field to provide general instructions or additional information
+                                to our team regarding your order.
+                            </p>
+                        </div>
+                        <div class="mb-0">
+                            <h6 class="fw-bold mb-1">Order Delivery</h6>
+                            <ul class="mb-0">
+                                <li><strong>Default:</strong> Your order will be delivered to the address currently registered in our system.</li>
+                                <li><strong>Special:</strong> You will be required to provide an alternative delivery address. Additional delivery charges may apply.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

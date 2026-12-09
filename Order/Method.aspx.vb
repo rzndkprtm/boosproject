@@ -2384,7 +2384,7 @@ Partial Class Order_Method
             If String.IsNullOrEmpty(data.fabrictypeb) Then Return "BOTTOM FABRIC TYPE IS REQUIRED !"
             If String.IsNullOrEmpty(data.fabriccolourb) Then Return "BOTTOM FABRIC COLOUR IS REQUIRED !"
             If data.fabriccolour = data.fabriccolourb Then Return "PLEASE CHECK YOUR BOTH FABRIC COLOUR !"
-            If factory = factoryb Then Return "PLEASE SELECT FABRICS WITH THE SAME SERVICE TYPE: EXPRESS AND EXPRESS OR REGULAR AND REGULAR !"
+            If factory <> factoryb Then Return "PLEASE SELECT FABRICS WITH THE SAME SERVICE TYPE: EXPRESS AND EXPRESS OR REGULAR AND REGULAR !"
         End If
         If data.mounting.Contains("Opening Size") AndAlso (factory = "Regular" OrElse factory = "Regular") Then Return "FOR REGULAR FABRIC, PLEASE USE MOUNTING WITH MAKE SIZE. !"
         If String.IsNullOrEmpty(data.width) Then Return "WIDTH IS REQUIRED !"
