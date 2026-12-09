@@ -66,7 +66,7 @@
                                             <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" />
                                             <asp:BoundField DataField="OrderId" HeaderText="Order #" />
                                             <asp:BoundField DataField="ItemDescription" HeaderText="Item" />
-                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="100px">
+                                            <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
                                                     <a class="btn btn-sm btn-primary" id="aDetail" href='<%# Page.ResolveUrl("~/order/costing/edit?orderid=" & Eval("HeaderId") & "&itemid=" & Eval("ItemId")) %>'>Detail</a>
                                                 </ItemTemplate>

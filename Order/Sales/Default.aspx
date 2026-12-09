@@ -116,7 +116,7 @@
                                                     <asp:LinkButton runat="server" Text="Full Description" CssClass="text-primary text-decoration-none" CausesValidation="false" Visible='<%# If(Eval("FactoryDescription"), "").ToString().Length > 100 %>' OnClientClick='<%# "showDescription(" & System.Web.HttpUtility.JavaScriptStringEncode(If(Eval("FactoryDescription"), "").ToString(), True) & "); return false;" %>'></asp:LinkButton>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField ItemStyle-Width="100px" ItemStyle-HorizontalAlign="Center">
+                                            <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                     <ul class="dropdown-menu">

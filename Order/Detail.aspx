@@ -457,7 +457,7 @@
                                                 <%# BindMarkUp(Eval("MarkUp")) %>
                                             </ItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:TemplateField ItemStyle-Width="130px" ItemStyle-HorizontalAlign="Center">
+                                        <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                             <ItemTemplate>
                                                 <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                 <ul class="dropdown-menu">

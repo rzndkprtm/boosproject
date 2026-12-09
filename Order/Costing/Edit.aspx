@@ -75,7 +75,7 @@
                                             <asp:Label runat="server" Text="-" Visible='<%# Eval("Type").ToString() = "Note" %>'></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField ItemStyle-Width="150px">
+                                    <asp:TemplateField ItemStyle-Width="150px" ItemStyle-HorizontalAlign="Center">
                                         <ItemTemplate>
                                             <button type="button" class="btn btn-success btn-sm btn-update-costing" disabled="disabled" data-id='<%# Eval("Id") %>' data-bs-toggle="modal" data-bs-target="#modalUpdate" onclick="showUpdate(this.getAttribute('data-id'));">Update</button>
                                             <a class="btn btn-danger btn-sm" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalDelete" onclick='<%# String.Format("return showDelete(`{0}`);", Eval("Id").ToString()) %>'>Delete</a>

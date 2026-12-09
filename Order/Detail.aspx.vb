@@ -1842,11 +1842,7 @@ Partial Class Order_Detail
             ElseIf e.CommandName = "EditCosting" Then
                 MessageError(False, String.Empty)
                 Try
-                    'url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblHeaderId.Text, dataId)
-                    'Response.Redirect(url, False)
-                    Dim queryString As String = String.Format("headerid={0}&itemid={1}", lblHeaderId.Text, dataId)
-                    Dim contextId As String = InsertContext(queryString)
-                    url = String.Format("~/order/editcosting?boos={0}", contextId)
+                    url = String.Format("~/order/costing/edit?orderid={0}&itemid={1}&returnpage=detail", lblHeaderId.Text, dataId)
                     Response.Redirect(url, False)
                 Catch ex As Exception
                     MessageError(True, ex.ToString())

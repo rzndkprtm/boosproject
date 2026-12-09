@@ -102,7 +102,7 @@
                                                     <a class="btn btn-sm btn-secondary" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalShipment" onclick='<%# String.Format("return showShipment(`{0}`, `{1:dd MMM yyyy}`, `{2}`, `{3}`);", Eval("ShipmentNo").ToString(), Eval("Shipped"), Eval("ConNote").ToString(), Eval("Courier").ToString()) %>'>Show</a>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField ItemStyle-Width="150px" ItemStyle-HorizontalAlign="Center">
+                                            <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
                                                     <a class="btn btn-sm btn-primary" id="aDetail" href='<%# Page.ResolveUrl("~/order/archive/detail?orderid=" & Eval("OrdID").ToString()) %>'>Detail</a>
                                                 </ItemTemplate>
