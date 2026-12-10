@@ -103,7 +103,7 @@
                                                 <div class="col-12 col-sm-12 col-lg-3">
                                                     <label>Width</label>
                                                 </div>
-                                                <div class="col-12 col-sm-12 col-lg-3 form-group">
+                                                <div class="col-12 col-sm-12 col-lg-4 form-group">
                                                     <div class="input-group">
                                                         <input type="number" id="width" class="form-control" autocomplete="off" placeholder="Width ...." />
                                                         <span class="input-group-text">mm</span>
@@ -196,5 +196,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/CellularShadesPart.js?v=1.0.2"></script>
+    <script src="/Scripts/WebParts/CellularShadesPart.js?v=1.0.0"></script>
 </asp:Content>

@@ -236,5 +236,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/VenetianPart.js?v=1.0.0"></script>
+    <script src="/Scripts/WebParts/VenetianPart.js?v=1.0.0"></script>
 </asp:Content>

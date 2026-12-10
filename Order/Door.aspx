@@ -538,5 +538,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Door.js?v=1.0.0"></script>
+    <script src="/Scripts/WebItems/Door.js?v=1.0.0"></script>
 </asp:Content>

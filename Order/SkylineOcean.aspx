@@ -616,5 +616,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/SkylineOcean.js?v=1.0.3"></script>
+    <script src="/Scripts/WebItems/SkylineOcean.js?v=1.0.0"></script>
 </asp:Content>

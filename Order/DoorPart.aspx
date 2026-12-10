@@ -185,5 +185,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/DoorPart.js?v=1.0.0"></script>
+    <script src="/Scripts/WebParts/DoorPart.js?v=1.0.0"></script>
 </asp:Content>

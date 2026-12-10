@@ -412,5 +412,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Vertical.js?v=1.0.0"></script>
+    <script src="/Scripts/WebItems/Vertical.js?v=1.0.0"></script>
 </asp:Content>

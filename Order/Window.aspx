@@ -372,5 +372,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Window.js?v=1.0.0"></script>
+    <script src="/Scripts/WebItems/Window.js?v=1.0.0"></script>
 </asp:Content>

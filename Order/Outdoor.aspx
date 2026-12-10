@@ -305,5 +305,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Outdoor.js?v=1.0.0"></script>
+    <script src="/Scripts/WebItems/Outdoor.js?v=1.0.0"></script>
 </asp:Content>

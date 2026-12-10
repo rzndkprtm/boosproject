@@ -64,9 +64,9 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="Id" HeaderText="ID" />
-                                            <asp:BoundField DataField="TicketNo" HeaderText="TicketNo" />
+                                            <asp:BoundField DataField="TicketNo" HeaderText="Ticket No" />
                                             <asp:BoundField DataField="Type" HeaderText="Type" />
-                                            <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" />
+                                            <asp:BoundField DataField="CustomerName" HeaderText="Customer" />
                                             <asp:BoundField DataField="CreatedFullName" HeaderText="Created By" />
                                             <asp:BoundField DataField="CreatedDate" HeaderText="Created" DataFormatString="{0:dd MMM yyyy}" />
                                             <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">

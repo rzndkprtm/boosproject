@@ -686,5 +686,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Aluminium.js?v=1.0.1"></script>
+    <script src="/Scripts/WebItems/Aluminium.js?v=1.0.0"></script>
 </asp:Content>

@@ -208,5 +208,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Sample.js?v=1.0.0"></script>
+    <script src="/Scripts/WebItems/Sample.js?v=1.0.0"></script>
 </asp:Content>

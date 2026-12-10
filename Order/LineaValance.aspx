@@ -322,5 +322,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/LineaValance.js?v=1.0.0"></script>
+    <script src="/Scripts/WebItems/LineaValance.js?v=1.0.0"></script>
 </asp:Content>

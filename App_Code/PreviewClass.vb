@@ -860,7 +860,7 @@ Public Class PreviewClass
                         items(32, i) = shutterData.Rows(i)("PelmetFlat").ToString()
                         items(33, i) = shutterData.Rows(i)("ExtraFascia").ToString()
                         items(34, i) = shutterData.Rows(i)("HingesLoose").ToString()
-                        items(35, i) = Convert.ToDecimal(shutterData.Rows(i)("SquareMetre")).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
+                        items(35, i) = Convert.ToDecimal(shutterData.Rows(i)("SquareMetre")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
                         items(36, i) = shutterData.Rows(i)("Notes").ToString()
                     Next
 
@@ -1041,7 +1041,7 @@ Public Class PreviewClass
                         items(32, i) = shutterData.Rows(i)("PelmetFlat").ToString()
                         items(33, i) = shutterData.Rows(i)("ExtraFascia").ToString()
                         items(34, i) = shutterData.Rows(i)("HingesLoose").ToString()
-                        items(35, i) = Convert.ToDecimal(shutterData.Rows(i)("SquareMetre")).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
+                        items(35, i) = Convert.ToDecimal(shutterData.Rows(i)("SquareMetre")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
                         items(36, i) = shutterData.Rows(i)("Notes").ToString()
                     Next
 
@@ -2230,7 +2230,7 @@ Public Class PreviewClass
                         items(36, i) = shutterData.Rows(i)("HingesLoose").ToString()
                         items(37, i) = shutterData.Rows(i)("Painting").ToString()
                         items(38, i) = shutterData.Rows(i)("PaintingColour").ToString()
-                        items(39, i) = Convert.ToDecimal(shutterData.Rows(i)("SquareMetre")).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
+                        items(39, i) = Convert.ToDecimal(shutterData.Rows(i)("SquareMetre")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
                         items(40, i) = shutterData.Rows(i)("Notes").ToString()
                     Next
 
@@ -2422,7 +2422,7 @@ Public Class PreviewClass
                         items(36, i) = shutterData.Rows(i)("DoorCutOut").ToString()
                         items(37, i) = shutterData.Rows(i)("SpecialShape").ToString()
                         items(38, i) = shutterData.Rows(i)("TemplateProvided").ToString()
-                        items(39, i) = Convert.ToDecimal(shutterData.Rows(i)("SquareMetre")).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
+                        items(39, i) = Convert.ToDecimal(shutterData.Rows(i)("SquareMetre")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
                         items(40, i) = shutterData.Rows(i)("Notes").ToString()
                     Next
 

@@ -425,5 +425,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/SoftRoman.js?v=1.0.4"></script>
+    <script src="/Scripts/WebItems/SoftRoman.js?v=1.0.0"></script>
 </asp:Content>

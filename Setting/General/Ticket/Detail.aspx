@@ -141,6 +141,7 @@
                                             <asp:Literal runat="server" ID="litMessage" Text='<%# GetMessageContent(Eval("Message"), Eval("MessageType"), Eval("FileName"), Eval("Id")) %>'></asp:Literal>
                                         </ItemTemplate>
                                     </asp:TemplateField>
+                                    <asp:BoundField DataField="ReadByNames" HeaderText="Read By" />
                                     <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                         <ItemTemplate>
                                             <a href="javascript:void(0);" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalDeleteDetail" onclick='<%# String.Format("return dataDeleteDetail(`{0}`, `{1}`, `{2}`);", Eval("Id").ToString(), Eval("MessageType").ToString(), Eval("FilePath").ToString()) %>'>Delete</a>

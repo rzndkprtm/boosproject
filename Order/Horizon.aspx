@@ -347,5 +347,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Horizon.js?v=1.0.0"></script>
+    <script src="/Scripts/WebItems/Horizon.js?v=1.0.0"></script>
 </asp:Content>

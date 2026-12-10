@@ -23,23 +23,18 @@ Partial Class Ticket_Add
     Protected Sub btnSubmit_Click(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
         Try
-            ' VALIDATION
             If ddlType.SelectedValue = "" Then
                 MessageError(True, "TYPE IS REQUIRED !")
                 Exit Sub
             End If
-
             If String.IsNullOrWhiteSpace(txtSubject.Text) Then
                 MessageError(True, "SUBJECT IS REQUIRED !")
                 Exit Sub
             End If
-
             If String.IsNullOrWhiteSpace(txtMessage.Text) Then
                 MessageError(True, "MESSAGE IS REQUIRED !")
                 Exit Sub
             End If
-
-            ' VALIDATE FILE SIZE
             If fileTicketUpload.HasFiles Then
                 For Each uploadedFile As HttpPostedFile In fileTicketUpload.PostedFiles
                     If uploadedFile.ContentLength > 5 * 1024 * 1024 Then
@@ -49,10 +44,7 @@ Partial Class Ticket_Add
                 Next
             End If
 
-            ' GENERATE TICKET ID
             Dim ticketId As String = ticketClass.CreateId("SELECT TOP 1 Id FROM Tickets ORDER BY Id DESC")
-
-            ' GENERATE FIRST MESSAGE ID
             Dim messageId As String = ticketClass.CreateId("SELECT TOP 1 Id FROM TicketMessages ORDER BY Id DESC")
 
             Dim success As Boolean = False
@@ -60,7 +52,6 @@ Partial Class Ticket_Add
             Dim maxRetry As Integer = 100
             Dim ticketNo As String = String.Empty
 
-            ' CREATE TICKET
             Do While Not success
                 retry += 1
 
@@ -71,7 +62,7 @@ Partial Class Ticket_Add
                 ticketNo = "BOOS" & ticketClass.GenerateTicketNo()
                 Try
                     Using thisConn As New SqlConnection(myConn)
-                        Using thisCmd As New SqlCommand("INSERT INTO Tickets VALUES (@Id, @TicketNo, @LoginId, @Type, @Subject, 'Open', 'Normal', GETDATE(), NULL, NULL); INSERT INTO TicketMessages VALUES (@ChatMessageId, @Id, 'Customer', @LoginId, @Message, GETDATE(), 0);", thisConn)
+                        Using thisCmd As New SqlCommand("INSERT INTO Tickets VALUES (@Id, @TicketNo, @LoginId, @Type, @Subject, 'Open', 'Normal', GETDATE(), NULL, NULL); INSERT INTO TicketMessages VALUES (@ChatMessageId, @Id, 'Customer', @LoginId, @Message, GETDATE(), NULL);", thisConn)
                             thisCmd.Parameters.AddWithValue("@Id", ticketId)
                             thisCmd.Parameters.AddWithValue("@TicketNo", ticketNo)
                             thisCmd.Parameters.AddWithValue("@LoginId", Session("LoginId").ToString())
@@ -94,21 +85,16 @@ Partial Class Ticket_Add
                 End Try
             Loop
 
-            ' CREATE TICKET DIRECTORY
             Dim directoryTicket As String = Server.MapPath(String.Format("~/File/Ticket/{0}/", ticketNo))
             If Not Directory.Exists(directoryTicket) Then
                 Directory.CreateDirectory(directoryTicket)
             End If
 
-            ' PROCESS ATTACHMENTS
             If fileTicketUpload.HasFiles Then
-                ' GENERATE SECOND MESSAGE ID
-                ' This message is created specifically for attachments.
                 Dim attachmentMessageId As String = ticketClass.CreateId("SELECT TOP 1 Id FROM TicketMessages ORDER BY Id DESC")
 
-                ' INSERT SECOND MESSAGE
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As New SqlCommand("INSERT INTO TicketMessages VALUES (@Id, @TicketId, 'Customer', @SenderId, @Message, GETDATE(), 0)", thisConn)
+                    Using thisCmd As New SqlCommand("INSERT INTO TicketMessages VALUES (@Id, @TicketId, 'Customer', @SenderId, @Message, GETDATE(), NULL)", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", attachmentMessageId)
                         thisCmd.Parameters.AddWithValue("@TicketId", ticketId)
                         thisCmd.Parameters.AddWithValue("@SenderId", Session("LoginId").ToString())
@@ -118,11 +104,9 @@ Partial Class Ticket_Add
                     End Using
                 End Using
 
-                ' SAVE EACH FILE
                 For Each uploadedFile As HttpPostedFile In fileTicketUpload.PostedFiles
                     If uploadedFile.ContentLength <= 0 Then Continue For
 
-                    ' GENERATE FILE ID
                     Dim fileId As String = ticketClass.CreateId("SELECT TOP 1 Id FROM TicketFiles ORDER BY Id DESC")
 
                     Dim originalFileName As String = Path.GetFileName(uploadedFile.FileName)
@@ -132,10 +116,8 @@ Partial Class Ticket_Add
                     Dim physicalPath As String = Path.Combine(directoryTicket, storedFileName)
                     Dim relativePath As String = String.Format("~/File/Ticket/{0}/{1}", ticketNo, storedFileName)
 
-                    ' SAVE PHYSICAL FILE
                     uploadedFile.SaveAs(physicalPath)
 
-                    ' INSERT TICKET FILE
                     Using thisConn As New SqlConnection(myConn)
                         Using thisCmd As New SqlCommand("INSERT INTO TicketFiles (Id, MessageId, FileName, FilePath, FileSize, ContentType) VALUES (@Id, @MessageId, @FileName, @FilePath, @FileSize, @ContentType)", thisConn)
                             thisCmd.Parameters.AddWithValue("@Id", fileId)
@@ -154,13 +136,12 @@ Partial Class Ticket_Add
             Dim mailingClass As New MailingClass
             mailingClass.NewTicket(ticketId)
 
-            ' SUCCESS MODAL
             ClientScript.RegisterStartupScript(Me.GetType(), "ShowSuccessModal", "showSuccessModal('" & ticketNo.Replace("'", "\'") & "', '" & ticketId & "');", True)
         Catch ex As Exception
             MessageError(True, ex.ToString())
-            'If Session("RoleName") = "Customer" Then
-            '    MessageError(True, "PLEASE CONTACT YOUR CUSTOMER SERVICE !")
-            'End If
+            If Session("RoleName") = "Customer" Then
+                MessageError(True, "PLEASE CONTACT YOUR CUSTOMER SERVICE !")
+            End If
         End Try
     End Sub
 

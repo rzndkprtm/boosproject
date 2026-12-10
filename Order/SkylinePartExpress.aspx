@@ -204,5 +204,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/SkylinePartExpress.js?v=1.0.0"></script>
+    <script src="/Scripts/WebParts/SkylinePartExpress.js?v=1.0.0"></script>
 </asp:Content>

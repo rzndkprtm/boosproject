@@ -354,5 +354,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Pelmet.js?v=1.0.0"></script>
+    <script src="/Scripts/WebItems/Pelmet.js?v=1.0.0"></script>
 </asp:Content>

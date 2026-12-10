@@ -347,5 +347,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/Saphora.js?v=1.0.1"></script>
+    <script src="/Scripts/WebItems/Saphora.js?v=1.0.0"></script>
 </asp:Content>

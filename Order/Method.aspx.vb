@@ -13167,1105 +13167,618 @@ Partial Class Order_Method
     'DETAIL
 
     <WebMethod()>
-    Public Shared Function AluminiumDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
+    Public Shared Function ItemDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
+        Dim params As New List(Of SqlParameter) From {
+            New SqlParameter("@ItemId", itemId)
+        }
+        Dim detailData As DataRow = orderClass.GetDataRowSP("sp_OrderDetails_GetById", params)
         If detailData Is Nothing Then Return Nothing
 
         Dim designId As String = detailData("DesignId").ToString()
         Dim blindId As String = detailData("BlindType").ToString()
         Dim tubeId As String = detailData("TubeType").ToString()
         Dim controlId As String = detailData("ControlType").ToString()
+        Dim designName As String = detailData("DesignName").ToString()
 
-        Dim itemDetail As New Dictionary(Of String, Object)
+        Dim itemData As New Dictionary(Of String, Object)
         For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
+            itemData(col.ColumnName) = detailData(col.ColumnName)
         Next
 
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim subTypeReq As New JSONList With {.type = "SubType", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ControlTypes = ListData(controlReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .SubTypes = ListData(subTypeReq)
+        Dim result As New Dictionary(Of String, Object) From {
+            {"ItemData", itemData}
         }
+
+        If designName = "Aluminium Blind" Then
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim subTypeReq As New JSONList With {.type = "SubType", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("SubTypes") = ListData(subTypeReq)
+        End If
+
+        If designName = "Cellular Shades" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+            Dim fabricIdB As String = detailData("FabricIdB").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeCS", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReqB As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdB, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("FabricColoursB") = ListData(fabricColourReqB)
+            result("Chains") = ListData(chainReq)
+        End If
+
+        If designName = "Curtain" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+            Dim fabricIdB As String = detailData("FabricIdB").ToString()
+            Dim heading As String = detailData("Heading").ToString()
+            Dim headingb As String = detailData("HeadingB").ToString()
+            Dim trackType As String = detailData("TrackType").ToString()
+            Dim trackTypeb As String = detailData("TrackTypeB").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReqB As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReqB As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdB, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim trackTypeReq As New JSONList With {.type = "CurtainTrackType", .customtype = heading, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim trackTypeReqB As New JSONList With {.type = "CurtainTrackType", .customtype = headingb, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim trackColourReq As New JSONList With {.type = "CurtainTrackColour", .customtype = trackType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim trackColourReqB As New JSONList With {.type = "CurtainTrackColour", .customtype = trackTypeb, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim trackDrawReq As New JSONList With {.type = "CurtainTrackDraw", .customtype = trackType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim trackDrawReqB As New JSONList With {.type = "CurtainTrackDraw", .customtype = trackTypeb, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricsB") = ListData(fabricReqB)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("FabricColoursB") = ListData(fabricColourReqB)
+            result("TrackTypes") = ListData(trackTypeReq)
+            result("TrackTypesB") = ListData(trackTypeReqB)
+            result("TrackColours") = ListData(trackColourReq)
+            result("TrackColoursB") = ListData(trackColourReqB)
+            result("TrackDraws") = ListData(trackDrawReq)
+            result("TrackDrawsB") = ListData(trackDrawReqB)
+        End If
+
+        If designName = "Design Shades" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim chainColourReq As New JSONList With {.type = "ControlColour", .designtype = designId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("ChainColours") = ListData(chainColourReq)
+        End If
+
+        If designName = "Door" Then
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim layoutCodeReq As New JSONList With {.type = "LayoutCodeDoor", .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim meshReq As New JSONList With {.type = "MeshDoor", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim interlockReq As New JSONList With {.type = "InterlockDoor", .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim frameColourReq As New JSONList With {.type = "FrameColourDoor", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("LayoutCodes") = ListData(layoutCodeReq)
+            result("MeshTypes") = ListData(meshReq)
+            result("Interlocks") = ListData(interlockReq)
+            result("FrameColours") = ListData(frameColourReq)
+        End If
+
+        If designName = "Evolve Shutter Express" Then
+            Dim mounting As String = detailData("Mounting").ToString()
+            Dim frameType As String = detailData("FrameType").ToString()
+            Dim frameBottom As String = detailData("FrameBottom").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeEvolve", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim layoutCodeReq As New JSONList With {.type = "LayoutCodeEvolve", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim frameTypeReq As New JSONList With {.type = "FrameTypeEvolve", .blindtype = blindId, .customtype = mounting, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim leftFrameReq As New JSONList With {.type = "LeftFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim rightFrameReq As New JSONList With {.type = "RightFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim topFrameReq As New JSONList With {.type = "TopFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomFrameReq As New JSONList With {.type = "BottomFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomTrackReq As New JSONList With {.type = "BottomTrackEvolve", .blindtype = blindId, .customtype = frameBottom, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("LayoutCodes") = ListData(layoutCodeReq)
+            result("FrameTypes") = ListData(frameTypeReq)
+            result("LeftFrames") = ListData(leftFrameReq)
+            result("RightFrames") = ListData(rightFrameReq)
+            result("TopFrames") = ListData(topFrameReq)
+            result("BottomFrames") = ListData(bottomFrameReq)
+            result("BottomTracks") = ListData(bottomTrackReq)
+        End If
+
+        If designName = "Evolve Shutter Ocean" Then
+            Dim mounting As String = detailData("Mounting").ToString()
+            Dim frameType As String = detailData("FrameType").ToString()
+            Dim frameBottom As String = detailData("FrameBottom").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeEvolve", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim layoutCodeReq As New JSONList With {.type = "LayoutCodeEvolve", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim frameTypeReq As New JSONList With {.type = "FrameTypeEvolve", .blindtype = blindId, .customtype = mounting, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim leftFrameReq As New JSONList With {.type = "LeftFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim rightFrameReq As New JSONList With {.type = "RightFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim topFrameReq As New JSONList With {.type = "TopFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomFrameReq As New JSONList With {.type = "BottomFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomTrackReq As New JSONList With {.type = "BottomTrackEvolve", .blindtype = blindId, .customtype = frameBottom, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("LayoutCodes") = ListData(layoutCodeReq)
+            result("FrameTypes") = ListData(frameTypeReq)
+            result("LeftFrames") = ListData(leftFrameReq)
+            result("RightFrames") = ListData(rightFrameReq)
+            result("TopFrames") = ListData(topFrameReq)
+            result("BottomFrames") = ListData(bottomFrameReq)
+            result("BottomTracks") = ListData(bottomTrackReq)
+        End If
+
+        If designName = "Linea Valance" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeCS", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+        End If
+
+        If designName = "Outdoor" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeCS", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("Chains") = ListData(chainReq)
+        End If
+
+        If designName = "Panel Glide" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+            Dim trackType As String = detailData("TrackType").ToString()
+            Dim panelQty As String = If(IsDBNull(detailData("PanelQty")), "", detailData("PanelQty").ToString())
+            Dim customType As String = trackType & " - " & panelQty
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeCS", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricType", .designtype = designId, .companydetailid = companyDetailId, .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim panelQtyReq As New JSONList With {.type = "PanelPG", .customtype = trackType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim layoutCodeReq As New JSONList With {.type = "LayoutCodePG", .customtype = customType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("Panels") = ListData(panelQtyReq)
+            result("LayoutCodes") = ListData(layoutCodeReq)
+        End If
+
+        If designName = "Pelmet" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+        End If
+
+        If designName = "Privacy Venetian" Then
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+        End If
+
+        If designName = "Roller Blind" Then
+            Dim blindName As String = detailData("BlindName").ToString()
+
+            Dim fabricId As String = detailData("FabricId").ToString()
+            Dim fabricIdB As String = detailData("FabricIdB").ToString()
+            Dim fabricIdC As String = detailData("FabricIdC").ToString()
+            Dim fabricIdD As String = detailData("FabricIdD").ToString()
+            Dim fabricIdE As String = detailData("FabricIdE").ToString()
+            Dim fabricIdF As String = detailData("FabricIdF").ToString()
+
+            Dim bottomId As String = detailData("BottomId").ToString()
+            Dim bottomIdB As String = detailData("BottomIdB").ToString()
+            Dim bottomIdC As String = detailData("BottomIdC").ToString()
+            Dim bottomIdD As String = detailData("BottomIdD").ToString()
+            Dim bottomIdE As String = detailData("BottomIdE").ToString()
+            Dim bottomIdF As String = detailData("BottomIdF").ToString()
+
+            Dim chainId As String = detailData("ChainId").ToString()
+            Dim chainIdB As String = detailData("ChainIdB").ToString()
+            Dim chainIdC As String = detailData("ChainIdC").ToString()
+            Dim chainIdD As String = detailData("ChainIdD").ToString()
+            Dim chainIdE As String = detailData("ChainIdE").ToString()
+            Dim chainIdF As String = detailData("ChainIdF").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeRoller", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReqB As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdB, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReqC As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdC, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReqD As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdD, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReqE As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdE, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReqF As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdF, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim bottomReq As New JSONList With {.type = "BottomType", .designtype = designId, .companydetailid = companyDetailId, .tubetype = tubeId, .action = action}
+            Dim bottomColourReq As New JSONList With {.type = "BottomColour", .bottomtype = bottomId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomColourReqB As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdB, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomColourReqC As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdC, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomColourReqD As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdD, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomColourReqE As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdE, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomColourReqF As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdF, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim chainCustom As String = String.Empty
+            If blindName = "Cassette" Then chainCustom = "Cassette"
+
+            Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .customtype = chainCustom, .action = action}
+
+            Dim stopperReq As New JSONList With {.type = "ChainStopper", .chaincolour = chainId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim stopperReqB As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdB, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim stopperReqC As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdC, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim stopperReqD As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdD, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim stopperReqE As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdE, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim stopperReqF As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdF, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("FabricColoursB") = ListData(fabricColourReqB)
+            result("FabricColoursC") = ListData(fabricColourReqC)
+            result("FabricColoursD") = ListData(fabricColourReqD)
+            result("FabricColoursE") = ListData(fabricColourReqE)
+            result("FabricColoursF") = ListData(fabricColourReqF)
+            result("Bottoms") = ListData(bottomReq)
+            result("BottomColours") = ListData(bottomColourReq)
+            result("BottomColoursB") = ListData(bottomColourReqB)
+            result("BottomColoursC") = ListData(bottomColourReqC)
+            result("BottomColoursD") = ListData(bottomColourReqD)
+            result("BottomColoursE") = ListData(bottomColourReqE)
+            result("BottomColoursF") = ListData(bottomColourReqF)
+            result("Chains") = ListData(chainReq)
+            result("Stoppers") = ListData(stopperReq)
+            result("StoppersB") = ListData(stopperReqB)
+            result("StoppersC") = ListData(stopperReqC)
+            result("StoppersD") = ListData(stopperReqD)
+            result("StoppersE") = ListData(stopperReqE)
+            result("StoppersF") = ListData(stopperReqF)
+        End If
+
+        If designName = "Roller Horizon" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+            Dim bottomId As String = detailData("BottomId").ToString()
+            Dim chainId As String = detailData("ChainId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeRoller", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim bottomReq As New JSONList With {.type = "BottomType", .designtype = designId, .companydetailid = companyDetailId, .tubetype = tubeId, .action = action}
+            Dim bottomColourReq As New JSONList With {.type = "BottomColour", .bottomtype = bottomId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .action = action}
+            Dim stopperReq As New JSONList With {.type = "ChainStopper", .chaincolour = chainId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("Bottoms") = ListData(bottomReq)
+            result("BottomColours") = ListData(bottomColourReq)
+            result("Chains") = ListData(chainReq)
+            result("Stoppers") = ListData(stopperReq)
+        End If
+
+        If designName = "Roman Blind" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricType", .designtype = designId, .companydetailid = companyDetailId, .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim valanceReq As New JSONList With {.type = "ValanceRoman", .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("Chains") = ListData(chainReq)
+            result("Valances") = ListData(valanceReq)
+        End If
+
+        If designName = "Sample" Then
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Fabrics") = ListData(fabricReq)
+        End If
+
+        If designName = "Saphora Drape" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+        End If
+
+        If designName = "Skyline Shutter Express" Then
+            Dim mounting As String = detailData("Mounting").ToString()
+            Dim frameType As String = detailData("FrameType").ToString()
+            Dim frameBottom As String = detailData("FrameBottom").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeSkyline", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim layoutCodeReq As New JSONList With {.type = "LayoutCodeSkyline_Express", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim frameTypeReq As New JSONList With {.type = "FrameTypeSkyline_Express", .blindtype = blindId, .customtype = mounting, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim leftFrameReq As New JSONList With {.type = "LeftFrameSkyline_Express", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim rightFrameReq As New JSONList With {.type = "RightFrameSkyline_Express", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim topFrameReq As New JSONList With {.type = "TopFrameSkyline_Express", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomFrameReq As New JSONList With {.type = "BottomFrameSkyline_Express", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomTrackReq As New JSONList With {.type = "BottomTrackSkyline_Express", .blindtype = blindId, .customtype = frameBottom, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("LayoutCodes") = ListData(layoutCodeReq)
+            result("FrameTypes") = ListData(frameTypeReq)
+            result("LeftFrames") = ListData(leftFrameReq)
+            result("RightFrames") = ListData(rightFrameReq)
+            result("TopFrames") = ListData(topFrameReq)
+            result("BottomFrames") = ListData(bottomFrameReq)
+            result("BottomTracks") = ListData(bottomTrackReq)
+        End If
+
+        If designName = "Skyline Shutter Ocean" Then
+            Dim mounting As String = detailData("Mounting").ToString()
+            Dim frameType As String = detailData("FrameType").ToString()
+            Dim frameBottom As String = detailData("FrameBottom").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeSkyline", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim layoutCodeReq As New JSONList With {.type = "LayoutCodeSkyline_Ocean", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim frameTypeReq As New JSONList With {.type = "FrameTypeSkyline_Ocean", .blindtype = blindId, .customtype = mounting, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim leftFrameReq As New JSONList With {.type = "LeftFrameSkyline_Ocean", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim rightFrameReq As New JSONList With {.type = "RightFrameSkyline_Ocean", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim topFrameReq As New JSONList With {.type = "TopFrameSkyline_Ocean", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomFrameReq As New JSONList With {.type = "BottomFrameSkyline_Ocean", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim bottomTrackReq As New JSONList With {.type = "BottomTrackSkyline_Ocean", .blindtype = blindId, .customtype = frameBottom, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("LayoutCodes") = ListData(layoutCodeReq)
+            result("FrameTypes") = ListData(frameTypeReq)
+            result("LeftFrames") = ListData(leftFrameReq)
+            result("RightFrames") = ListData(rightFrameReq)
+            result("TopFrames") = ListData(topFrameReq)
+            result("BottomFrames") = ListData(bottomFrameReq)
+            result("BottomTracks") = ListData(bottomTrackReq)
+        End If
+
+        If designName = "Soft Roman" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .companydetailid = companyDetailId, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .controltype = controlId, .companydetailid = companyDetailId, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim valanceReq As New JSONList With {.type = "ValanceRoman", .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("Chains") = ListData(chainReq)
+            result("Valances") = ListData(valanceReq)
+        End If
+
+        If designName = "Venetian Blind" Then
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim subTypeReq As New JSONList With {.type = "SubType", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim valanceTypeReq As New JSONList With {.type = "ValanceType", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim valancePositionReq As New JSONList With {.type = "ValancePosition", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("SubTypes") = ListData(subTypeReq)
+            result("ValanceTypes") = ListData(valanceTypeReq)
+            result("ValancePositions") = ListData(valancePositionReq)
+        End If
+
+        If designName = "Vertical" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+            Dim chainId As String = detailData("ChainId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricType", .designtype = designId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("Chains") = ListData(chainReq)
+        End If
+
+        If designName = "Window" Then
+            Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim meshReq As New JSONList With {.type = "MeshWindow", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim frameColourReq As New JSONList With {.type = "FrameColourWindow", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("MeshTypes") = ListData(meshReq)
+            result("FrameColours") = ListData(frameColourReq)
+        End If
+
         Return result
     End Function
 
     <WebMethod()>
-    Public Shared Function CellularShadesDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-        Dim fabricIdB As String = detailData("FabricIdB").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindTypeCS", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReqB As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdB, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ControlTypes = ListData(controlReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq),
-            .FabricColoursB = ListData(fabricColourReqB),
-            .Chains = ListData(chainReq)
+    Public Shared Function PartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
+        Dim params As New List(Of SqlParameter) From {
+            New SqlParameter("@ItemId", itemId)
         }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function CurtainDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
+        Dim detailData As DataRow = orderClass.GetDataRowSP("sp_OrderDetails_GetById", params)
         If detailData Is Nothing Then Return Nothing
 
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-        Dim fabricIdB As String = detailData("FabricIdB").ToString()
-        Dim heading As String = detailData("Heading").ToString()
-        Dim headingb As String = detailData("HeadingB").ToString()
-        Dim trackType As String = detailData("TrackType").ToString()
-        Dim trackTypeb As String = detailData("TrackTypeB").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReqB As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReqB As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdB, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim trackTypeReq As New JSONList With {.type = "CurtainTrackType", .customtype = heading, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim trackTypeReqB As New JSONList With {.type = "CurtainTrackType", .customtype = headingb, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim trackColourReq As New JSONList With {.type = "CurtainTrackColour", .customtype = trackType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim trackColourReqB As New JSONList With {.type = "CurtainTrackColour", .customtype = trackTypeb, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim trackDrawReq As New JSONList With {.type = "CurtainTrackDraw", .customtype = trackType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim trackDrawReqB As New JSONList With {.type = "CurtainTrackDraw", .customtype = trackTypeb, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricsB = ListData(fabricReqB),
-            .FabricColours = ListData(fabricColourReq),
-            .FabricColoursB = ListData(fabricColourReqB),
-            .TrackTypes = ListData(trackTypeReq),
-            .TrackTypesB = ListData(trackTypeReqB),
-            .TrackColours = ListData(trackColourReq),
-            .TrackColoursB = ListData(trackColourReqB),
-            .TrackDraws = ListData(trackDrawReq),
-            .TrackDrawsB = ListData(trackDrawReqB)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function DesignShadesDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-        Dim fabricIdB As String = detailData("FabricIdB").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim chainColourReq As New JSONList With {.type = "ControlColour", .designtype = designId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ControlTypes = ListData(controlReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq),
-            .ChainColours = ListData(chainColourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function DoorDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim layoutCodeReq As New JSONList With {.type = "LayoutCodeDoor", .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim meshReq As New JSONList With {.type = "MeshDoor", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim interlockReq As New JSONList With {.type = "InterlockDoor", .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim frameColourReq As New JSONList With {.type = "FrameColourDoor", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .TubeTypes = ListData(tubeReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .LayoutCodes = ListData(layoutCodeReq),
-            .MeshTypes = ListData(meshReq),
-            .Interlocks = ListData(interlockReq),
-            .FrameColours = ListData(frameColourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function EvolveDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim mounting As String = detailData("Mounting").ToString()
-        Dim frameType As String = detailData("FrameType").ToString()
-        Dim frameBottom As String = detailData("FrameBottom").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindTypeEvolve", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim layoutCodeReq As New JSONList With {.type = "LayoutCodeEvolve", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim frameTypeReq As New JSONList With {.type = "FrameTypeEvolve", .blindtype = blindId, .customtype = mounting, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim leftFrameReq As New JSONList With {.type = "LeftFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim rightFrameReq As New JSONList With {.type = "RightFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim topFrameReq As New JSONList With {.type = "TopFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomFrameReq As New JSONList With {.type = "BottomFrameEvolve", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomTrackReq As New JSONList With {.type = "BottomTrackEvolve", .blindtype = blindId, .customtype = frameBottom, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .LayoutCodes = ListData(layoutCodeReq),
-            .FrameTypes = ListData(frameTypeReq),
-            .LeftFrames = ListData(leftFrameReq),
-            .RightFrames = ListData(rightFrameReq),
-            .TopFrames = ListData(topFrameReq),
-            .BottomFrames = ListData(bottomFrameReq),
-            .BottomTracks = ListData(bottomTrackReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function LineaValanceDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-        Dim fabricIdB As String = detailData("FabricIdB").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindTypeCS", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .TubeTypes = ListData(tubeReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function OutdoorDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindTypeCS", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ControlTypes = ListData(controlReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq),
-            .Chains = ListData(chainReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function PanelGlideDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-        Dim trackType As String = detailData("TrackType").ToString()
-        Dim panelQty As String = If(IsDBNull(detailData("PanelQty")), "", detailData("PanelQty").ToString())
-
-        Dim customType As String = trackType & " - " & panelQty
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindTypeCS", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricType", .designtype = designId, .companydetailid = companyDetailId, .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim panelQtyReq As New JSONList With {.type = "PanelPG", .customtype = trackType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim layoutCodeReq As New JSONList With {.type = "LayoutCodePG", .customtype = customType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .TubeTypes = ListData(tubeReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq),
-            .Panels = ListData(panelQtyReq),
-            .LayoutCodes = ListData(layoutCodeReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function PelmetDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType, Blinds.Name AS BlindName FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Blinds ON Products.BlindId=Blinds.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim blindName As String = detailData("BlindName").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-        Dim chainId As String = detailData("ChainId").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .TubeTypes = ListData(tubeReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function PrivacyDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function RollerDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType, Blinds.Name AS BlindName FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Blinds ON Products.BlindId=Blinds.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim blindName As String = detailData("BlindName").ToString()
-
-        Dim fabricId As String = detailData("FabricId").ToString()
-        Dim fabricIdB As String = detailData("FabricIdB").ToString()
-        Dim fabricIdC As String = detailData("FabricIdC").ToString()
-        Dim fabricIdD As String = detailData("FabricIdD").ToString()
-        Dim fabricIdE As String = detailData("FabricIdE").ToString()
-        Dim fabricIdF As String = detailData("FabricIdF").ToString()
-
-        Dim bottomId As String = detailData("BottomId").ToString()
-        Dim bottomIdB As String = detailData("BottomIdB").ToString()
-        Dim bottomIdC As String = detailData("BottomIdC").ToString()
-        Dim bottomIdD As String = detailData("BottomIdD").ToString()
-        Dim bottomIdE As String = detailData("BottomIdE").ToString()
-        Dim bottomIdF As String = detailData("BottomIdF").ToString()
-
-        Dim chainId As String = detailData("ChainId").ToString()
-        Dim chainIdB As String = detailData("ChainIdB").ToString()
-        Dim chainIdC As String = detailData("ChainIdC").ToString()
-        Dim chainIdD As String = detailData("ChainIdD").ToString()
-        Dim chainIdE As String = detailData("ChainIdE").ToString()
-        Dim chainIdF As String = detailData("ChainIdF").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindTypeRoller", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReqB As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdB, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReqC As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdC, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReqD As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdD, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReqE As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdE, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReqF As New JSONList With {.type = "FabricColour", .fabrictype = fabricIdF, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim bottomReq As New JSONList With {.type = "BottomType", .designtype = designId, .companydetailid = companyDetailId, .tubetype = tubeId, .action = action}
-        Dim bottomColourReq As New JSONList With {.type = "BottomColour", .bottomtype = bottomId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomColourReqB As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdB, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomColourReqC As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdC, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomColourReqD As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdD, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomColourReqE As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdE, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomColourReqF As New JSONList With {.type = "BottomColour", .bottomtype = bottomIdF, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim chainCustom As String = String.Empty
-        If blindName = "Cassette" Then chainCustom = "Cassette"
-
-        Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .customtype = chainCustom, .action = action}
-
-        Dim stopperReq As New JSONList With {.type = "ChainStopper", .chaincolour = chainId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim stopperReqB As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdB, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim stopperReqC As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdC, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim stopperReqD As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdD, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim stopperReqE As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdE, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim stopperReqF As New JSONList With {.type = "ChainStopper", .chaincolour = chainIdF, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ControlTypes = ListData(controlReq),
-            .TubeTypes = ListData(tubeReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq),
-            .FabricColoursB = ListData(fabricColourReqB),
-            .FabricColoursC = ListData(fabricColourReqC),
-            .FabricColoursD = ListData(fabricColourReqD),
-            .FabricColoursE = ListData(fabricColourReqE),
-            .FabricColoursF = ListData(fabricColourReqF),
-            .Bottoms = ListData(bottomReq),
-            .BottomColours = ListData(bottomColourReq),
-            .BottomColoursB = ListData(bottomColourReqB),
-            .BottomColoursC = ListData(bottomColourReqC),
-            .BottomColoursD = ListData(bottomColourReqD),
-            .BottomColoursE = ListData(bottomColourReqE),
-            .BottomColoursF = ListData(bottomColourReqF),
-            .Chains = ListData(chainReq),
-            .Stoppers = ListData(stopperReq),
-            .StoppersB = ListData(stopperReqB),
-            .StoppersC = ListData(stopperReqC),
-            .StoppersD = ListData(stopperReqD),
-            .StoppersE = ListData(stopperReqE),
-            .StoppersF = ListData(stopperReqF)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function HorizonDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType, Blinds.Name AS BlindName FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Blinds ON Products.BlindId=Blinds.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim blindName As String = detailData("BlindName").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-        Dim bottomId As String = detailData("BottomId").ToString()
-        Dim chainId As String = detailData("ChainId").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindTypeRoller", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .action = action}
-        Dim bottomReq As New JSONList With {.type = "BottomType", .designtype = designId, .companydetailid = companyDetailId, .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomColourReq As New JSONList With {.type = "BottomColour", .bottomtype = bottomId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim stopperReq As New JSONList With {.type = "ChainStopper", .chaincolour = chainId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ControlTypes = ListData(controlReq),
-            .TubeTypes = ListData(tubeReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq),
-            .Bottoms = ListData(bottomReq),
-            .BottomColours = ListData(bottomColourReq),
-            .Chains = ListData(chainReq),
-            .Stoppers = ListData(stopperReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function RomanDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType, Blinds.Name AS BlindName FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Blinds ON Products.BlindId=Blinds.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim blindName As String = detailData("BlindName").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricType", .designtype = designId, .companydetailid = companyDetailId, .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim valanceReq As New JSONList With {.type = "ValanceRoman", .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ControlTypes = ListData(controlReq),
-            .TubeTypes = ListData(tubeReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq),
-            .Chains = ListData(chainReq),
-            .Valances = ListData(valanceReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function SampleDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType, Blinds.Name AS BlindName FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Blinds ON Products.BlindId=Blinds.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim blindName As String = detailData("BlindName").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .Fabrics = ListData(fabricReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function SaphoraDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType, Blinds.Name AS BlindName FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Blinds ON Products.BlindId=Blinds.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .TubeTypes = ListData(tubeReq),
-            .ControlTypes = ListData(controlReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function SkylineExpressDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim mounting As String = detailData("Mounting").ToString()
-        Dim frameType As String = detailData("FrameType").ToString()
-        Dim frameBottom As String = detailData("FrameBottom").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindTypeSkyline", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim layoutCodeReq As New JSONList With {.type = "LayoutCodeSkyline_Express", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim frameTypeReq As New JSONList With {.type = "FrameTypeSkyline_Express", .blindtype = blindId, .customtype = mounting, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim leftFrameReq As New JSONList With {.type = "LeftFrameSkyline_Express", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim rightFrameReq As New JSONList With {.type = "RightFrameSkyline_Express", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim topFrameReq As New JSONList With {.type = "TopFrameSkyline_Express", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomFrameReq As New JSONList With {.type = "BottomFrameSkyline_Express", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomTrackReq As New JSONList With {.type = "BottomTrackSkyline_Express", .blindtype = blindId, .customtype = frameBottom, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .LayoutCodes = ListData(layoutCodeReq),
-            .FrameTypes = ListData(frameTypeReq),
-            .LeftFrames = ListData(leftFrameReq),
-            .RightFrames = ListData(rightFrameReq),
-            .TopFrames = ListData(topFrameReq),
-            .BottomFrames = ListData(bottomFrameReq),
-            .BottomTracks = ListData(bottomTrackReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function SkylineOceanDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim mounting As String = detailData("Mounting").ToString()
-        Dim frameType As String = detailData("FrameType").ToString()
-        Dim frameBottom As String = detailData("FrameBottom").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindTypeSkyline", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim layoutCodeReq As New JSONList With {.type = "LayoutCodeSkyline_Ocean", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim frameTypeReq As New JSONList With {.type = "FrameTypeSkyline_Ocean", .blindtype = blindId, .customtype = mounting, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim leftFrameReq As New JSONList With {.type = "LeftFrameSkyline_Ocean", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim rightFrameReq As New JSONList With {.type = "RightFrameSkyline_Ocean", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim topFrameReq As New JSONList With {.type = "TopFrameSkyline_Ocean", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomFrameReq As New JSONList With {.type = "BottomFrameSkyline_Ocean", .customtype = frameType, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim bottomTrackReq As New JSONList With {.type = "BottomTrackSkyline_Ocean", .blindtype = blindId, .customtype = frameBottom, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .LayoutCodes = ListData(layoutCodeReq),
-            .FrameTypes = ListData(frameTypeReq),
-            .LeftFrames = ListData(leftFrameReq),
-            .RightFrames = ListData(rightFrameReq),
-            .TopFrames = ListData(topFrameReq),
-            .BottomFrames = ListData(bottomFrameReq),
-            .BottomTracks = ListData(bottomTrackReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function SoftRomanDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType, Blinds.Name AS BlindName FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Blinds ON Products.BlindId=Blinds.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim blindName As String = detailData("BlindName").ToString()
-
-        Dim fabricId As String = detailData("FabricId").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .companydetailid = companyDetailId, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .orderstatus = orderStatus, .rolename = roleAccess, .controltype = controlId, .companydetailid = companyDetailId, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim valanceReq As New JSONList With {.type = "ValanceRoman", .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ControlTypes = ListData(controlReq),
-            .TubeTypes = ListData(tubeReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq),
-            .Chains = ListData(chainReq),
-            .Valances = ListData(valanceReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function VenetianDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim subTypeReq As New JSONList With {.type = "SubType", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim valanceTypeReq As New JSONList With {.type = "ValanceType", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim valancePositionReq As New JSONList With {.type = "ValancePosition", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .SubTypes = ListData(subTypeReq),
-            .ValanceTypes = ListData(valanceTypeReq),
-            .ValancePositions = ListData(valancePositionReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function VerticalDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType, Blinds.Name AS BlindName FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id LEFT JOIN Blinds ON Products.BlindId=Blinds.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim blindName As String = detailData("BlindName").ToString()
-        Dim fabricId As String = detailData("FabricId").ToString()
-        Dim chainId As String = detailData("ChainId").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim tubeReq As New JSONList With {.type = "TubeType", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim controlReq As New JSONList With {.type = "ControlType", .blindtype = blindId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricReq As New JSONList With {.type = "FabricType", .designtype = designId, .tubetype = tubeId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim chainReq As New JSONList With {.type = "ControlColour", .designtype = designId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .TubeTypes = ListData(tubeReq),
-            .ControlTypes = ListData(controlReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .Fabrics = ListData(fabricReq),
-            .FabricColours = ListData(fabricColourReq),
-            .Chains = ListData(chainReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function WindowDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignType, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignType").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ColourType", .blindtype = blindId, .tubetype = tubeId, .controltype = controlId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim meshReq As New JSONList With {.type = "MeshWindow", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim frameColourReq As New JSONList With {.type = "FrameColourWindow", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .MeshTypes = ListData(meshReq),
-            .FrameColours = ListData(frameColourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function AluminiumPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function CellularShadesPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function CurtainPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function DesignShadesPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function DoorPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function VenetianPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
         Dim productId As String = detailData("ProductId").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim valanceTypeReq As New JSONList With {.type = "ValanceType_Part", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .Mountings = ListData(mountingReq),
-            .ValanceTypes = ListData(valanceTypeReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function RollerPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
         Dim designId As String = detailData("DesignId").ToString()
         Dim blindId As String = detailData("BlindType").ToString()
         Dim tubeId As String = detailData("TubeType").ToString()
         Dim controlId As String = detailData("ControlType").ToString()
+        Dim designName As String = detailData("DesignName").ToString()
 
         Dim itemDetail As New Dictionary(Of String, Object)
         For Each col As DataColumn In detailData.Table.Columns
@@ -14275,95 +13788,33 @@ Partial Class Order_Method
         Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
         Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
 
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq)
+        Dim result As New Dictionary(Of String, Object) From {
+            {"ItemData", itemDetail},
+            {"BlindTypes", ListData(blindReq)},
+            {"ColourTypes", ListData(colourReq)}
         }
+
+        If designName = "Venetian Part" Then
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim valanceTypeReq As New JSONList With {.type = "ValanceType_Part", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("Mountings") = ListData(mountingReq)
+            result("ValanceTypes") = ListData(valanceTypeReq)
+        End If
+        If designName = "Skyline Part Express" Then
+            Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("PartColours") = ListData(partColour)
+        End If
+        If designName = "Skyline Part Ocean" Then
+            Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("PartColours") = ListData(partColour)
+        End If
+
         Return result
     End Function
-
-    <WebMethod()>
-    Public Shared Function SkylinePartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-        Dim productId As String = detailData("ProductId").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq),
-            .PartColours = ListData(partColour)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function VerticalPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq)
-        }
-        Return result
-    End Function
-
-    <WebMethod()>
-    Public Shared Function SaphoraPartDetail(itemId As Integer, companyDetailId As String, orderStatus As String, roleAccess As String, action As String) As Object
-        Dim detailData As DataRow = orderClass.GetDataRow("SELECT OrderDetails.*, Products.DesignId AS DesignId, Products.BlindId AS BlindType, Products.TubeType AS TubeType, Products.ControlType AS ControlType FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.Id='" & itemId & "'")
-        If detailData Is Nothing Then Return Nothing
-
-        Dim designId As String = detailData("DesignId").ToString()
-        Dim blindId As String = detailData("BlindType").ToString()
-        Dim tubeId As String = detailData("TubeType").ToString()
-        Dim controlId As String = detailData("ControlType").ToString()
-
-        Dim itemDetail As New Dictionary(Of String, Object)
-        For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
-        Next
-
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
-        Dim result = New With {
-            .ItemData = itemDetail,
-            .BlindTypes = ListData(blindReq),
-            .ColourTypes = ListData(colourReq)
-        }
-        Return result
-    End Function
-
 
     ' OTHER
 

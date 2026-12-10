@@ -566,5 +566,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/EvolveExpress.js?v=1.0.0"></script>
+    <script src="/Scripts/WebItems/EvolveExpress.js?v=1.0.0"></script>
 </asp:Content>

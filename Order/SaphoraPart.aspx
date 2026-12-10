@@ -185,5 +185,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/SaphoraPart.js?v=1.0.0"></script>
+    <script src="/Scripts/WebParts/SaphoraPart.js?v=1.0.0"></script>
 </asp:Content>

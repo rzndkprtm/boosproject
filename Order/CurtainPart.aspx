@@ -185,5 +185,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/Bintang/CurtainPart.js?v=1.0.0"></script>
+    <script src="/Scripts/WebParts/CurtainPart.js?v=1.0.0"></script>
 </asp:Content>
