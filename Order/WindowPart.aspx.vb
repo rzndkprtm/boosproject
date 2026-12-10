@@ -1,5 +1,4 @@
-﻿
-Partial Class Order_WindowPart
-    Inherits System.Web.UI.Page
+﻿Partial Class Order_WindowPart
+    Inherits Page
 
 End Class

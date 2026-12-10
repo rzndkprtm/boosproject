@@ -1,5 +1,4 @@
-﻿
-Partial Class Order_PanelGlidePart
-    Inherits System.Web.UI.Page
+﻿Partial Class Order_PanelGlidePart
+    Inherits Page
 
 End Class

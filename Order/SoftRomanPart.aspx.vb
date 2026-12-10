@@ -1,5 +1,4 @@
-﻿
-Partial Class Order_SoftRomanPart
-    Inherits System.Web.UI.Page
+﻿Partial Class Order_SoftRomanPart
+    Inherits Page
 
 End Class
