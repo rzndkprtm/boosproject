@@ -1891,6 +1891,11 @@ Partial Class Order_Detail
             Dim queryString As String = String.Format("do={0}&orderid={1}&itemid={2}&dtype={3}&uid={4}", "create", lblHeaderId.Text, String.Empty, ddlPart.SelectedValue, Session("LoginId").ToString())
             Dim contextId As String = InsertContext(queryString)
 
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "UNDER DEVELOPEMENT !")
+                Exit Sub
+            End If
+
             url = String.Format("{0}?boos={1}", page, contextId)
             Response.Redirect(url, False)
         Catch ex As Exception
