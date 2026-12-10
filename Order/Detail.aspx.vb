@@ -3575,6 +3575,7 @@ Partial Class Order_Detail
                     aAddPart.Visible = True
                 End If
                 If lblOrderStatus.Text = "Quoted" Then
+                    btnEditOrder.Visible = True
                     btnQuoteAction.Visible = True
                     aFile.Visible = True
                     aAddProduct.Visible = True
