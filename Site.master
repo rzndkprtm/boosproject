@@ -475,6 +475,7 @@
                     }
                 });
             }
+            var ticketUnreadCount = 0;
             function updateTicketUnreadBadge() {
                 $.ajax({
                     type: "POST",
@@ -486,21 +487,35 @@
                     success: function (response) {
                         const result = response.d;
                         const badge = $("#ticketUnreadBadge");
+
                         if (!result || !result.success) {
+                            ticketUnreadCount = 0;
                             badge.hide();
+                            updateDocumentTitle();
                             return;
                         }
-                        const count = Number(result.count) || 0;
-                        if (count > 0) {
-                            badge.text(count > 99 ? "99+" : count).show();
+
+                        ticketUnreadCount = Number(result.count) || 0;
+
+                        if (ticketUnreadCount > 0) {
+                            badge.text(ticketUnreadCount > 99 ? "99+" : ticketUnreadCount).show();
                         } else {
                             badge.hide();
                         }
+
+                        updateDocumentTitle();
                     },
                     error: function (xhr) {
                         console.error("Ticket unread count error:", xhr.responseText);
                     }
                 });
+            }
+            function updateDocumentTitle() {
+                var baseTitle = '<%= String.Format("{0}{1}", Page.Title, If(String.IsNullOrEmpty(TryCast(Session("CompanyName"), String)), "", " - " & Session("CompanyName"))) %>';
+
+                document.title = ticketUnreadCount > 0
+                    ? "(" + ticketUnreadCount + ") " + baseTitle
+                    : baseTitle;
             }
             function initializeNotificationModal() {
                 var modalNotification = document.getElementById('modalNotification');
@@ -514,8 +529,7 @@
             }
             if (typeof Sys !== "undefined" && Sys.WebForms) {
                 Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
-                    var newTitle = '<%= String.Format("{0}{1}", Page.Title, If(String.IsNullOrEmpty(TryCast(Session("CompanyName"), String)), "", " - " & Session("CompanyName"))) %>';
-                    document.title = newTitle;
+                    updateDocumentTitle();
                 });
             }
             document.addEventListener("DOMContentLoaded", function () {

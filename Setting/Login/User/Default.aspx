@@ -101,6 +101,9 @@
                                                         <li runat="server" visible='<%# Convert.ToInt32(Eval("ResetLogin") = 0) AndAlso (Eval("Status").ToString() = "Active" OrElse Eval("Status").ToString() = "Inactive") AndAlso LoginAccess("Reset Login") %>'>
                                                             <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalResetLogin" onclick='<%# String.Format("return dataResetLogin(`{0}`, `{1}`);", Eval("Id").ToString(), Eval("UserName").ToString()) %>'>Reset Login</a>
                                                         </li>
+                                                        <li runat="server" visible='<%# (If(Eval("Status"), "").ToString() = "Active" OrElse If(Eval("Status"), "").ToString() = "Inactive") AndAlso LoginAccess("Delete Session") %>'>
+                                                            <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDeleteSession" onclick='<%# String.Format("return dataDeleteSession(`{0}`);", Eval("Id").ToString()) %>'>Delete Session</a>
+                                                        </li>
                                                         <li runat="server" visible='<%# Eval("Status").ToString() = "Active" OrElse Eval("Status").ToString() = "Inactive" %>'>
                                                             <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDencryptPassword" onclick='<%# String.Format("return dataDencryptPassword(`{0}`, `{1}`);", Eval("UserName").ToString(), DencryptPassword(Eval("Password").ToString())) %>'>Show Password</a>
                                                         </li>
@@ -256,6 +259,23 @@
             </div>
         </div>
     </div>
+    <div class="modal modal-blur fade" id="modalDeleteSession" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-danger">
+                    <h5 class="modal-title white">Delete Session</h5>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <asp:TextBox runat="server" ID="txtDeleteSessionId" style="display:none;"></asp:TextBox>
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnDeleteSession" CssClass="btn btn-danger" Text="Confirm" OnClick="btnDeleteSession_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal modal-blur fade" id="modalDencryptPassword" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
             <div class="modal-content">
@@ -356,6 +376,9 @@
         function dataDelete(id) {
             document.getElementById("<%=txtDeleteId.ClientID %>").value = id;
         }
+        function dataDeleteSession(id) {
+            document.getElementById("<%=txtDeleteSessionId.ClientID %>").value = id;
+        }
         function dataSend(id, email) {
             document.getElementById("<%=txtSendId.ClientID %>").value = id;
             document.getElementById("<%=txtSendEmail.ClientID %>").value = email;
@@ -433,7 +456,7 @@
                 }
             });
         }
-        ["modalStatus", "modalDelete", "modalSend", "modalChangePassword", "modalResetPassword", "modalResetLogin", "modalDencryptPassword", "modalLog"].forEach(function (id) {
+        ["modalStatus", "modalDelete", "modalSend", "modalChangePassword", "modalResetPassword", "modalResetLogin", "modalDeleteSession", "modalDencryptPassword", "modalLog"].forEach(function (id) {
             document.getElementById(id).addEventListener("hide.bs.modal", function () {
                 document.activeElement.blur();
                 document.body.focus();
