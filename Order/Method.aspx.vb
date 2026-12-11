@@ -2525,7 +2525,7 @@ Partial Class Order_Method
                 End If
             End If
         End If
-        If controlname = "Corded" Then
+        If blindname = "Standard" AndAlso controlname = "Corded" Then
             If String.IsNullOrEmpty(data.controlposition) Then Return "CONTROL POSITION IS REQUIRED !"
             If String.IsNullOrEmpty(data.controllength) Then Return "CONTROL LENGTH IS REQUIRED !"
             If data.controllength = "Custom" Then
