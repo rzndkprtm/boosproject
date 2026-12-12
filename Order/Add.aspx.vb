@@ -48,7 +48,7 @@ Partial Class Order_Add
             Dim companyDetailName As String = orderClass.GetCompanyDetailNameByCustomer(ddlCustomer.SelectedValue)
 
             If ddlCustomer.SelectedValue = "" Then
-                MessageError(True, "CUSTOMER NAME IS REQUIRED !")
+                MessageError(True, "CUSTOMER IS REQUIRED !")
                 Exit Sub
             End If
             If txtOrderNumber.Text = "" Then

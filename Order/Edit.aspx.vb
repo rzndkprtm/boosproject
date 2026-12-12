@@ -41,7 +41,7 @@ Partial Class Order_Edit
         MessageError(False, String.Empty)
         Try
             If ddlCustomer.SelectedValue = "" Then
-                MessageError(True, "CUSTOMER NAME IS REQUIRED !")
+                MessageError(True, "CUSTOMER IS REQUIRED !")
                 Exit Sub
             End If
             If txtOrderNumber.Text = "" Then
@@ -72,10 +72,6 @@ Partial Class Order_Edit
             End If
 
             If ddlOrderDelivery.SelectedValue = "Special" Then
-                'If hfOrderContact.Value = "" Then
-                '    MessageError(True, "ORDER CONTACT (DELIVERY) IS REQUIRED !")
-                '    Exit Sub
-                'End If
                 If hfOrderAddress.Value = "" Then
                     MessageError(True, "ORDER ADDRESS (DELIVERY) IS REQUIRED !")
                     Exit Sub
@@ -137,6 +133,10 @@ Partial Class Order_Edit
 
                 Dim dataLog As Object() = {"OrderHeaders", lblHeaderId.Text, Session("LoginId").ToString(), "Order Updated"}
                 orderClass.Logs(dataLog)
+
+                If ddlCustomer.SelectedValue <> lblCustomerId.Text Then
+                    orderClass.CalculatePriceByOrder(lblHeaderId.Text)
+                End If
 
                 url = "~/order/"
                 If returnPage = "detail" Then
@@ -232,6 +232,7 @@ Partial Class Order_Edit
             BindDataCustomer()
 
             ddlCustomer.SelectedValue = headerData("CustomerId").ToString()
+            lblCustomerId.Text = headerData("CustomerId").ToString()
             txtOrderNumber.Text = headerData("OrderNumber").ToString()
             lblOrderNo.Text = headerData("OrderNumber").ToString()
 
