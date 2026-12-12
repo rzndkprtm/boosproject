@@ -6,7 +6,7 @@
 <head runat="server">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%: String.Format("{0}{1}", Page.Title, If(String.IsNullOrEmpty(TryCast(Session("CompanyName"), String)), "", " - " & Session("CompanyName"))) %></title>
+    <title><%: String.Format("{0} - {1}", Page.Title, If(String.IsNullOrEmpty(TryCast(Session("CompanyName"), String)), "BOOS", Session("CompanyName").ToString())) %></title>
     <link rel="stylesheet" href="/Assets/vendors/choices.js/choices.min.css" />
     <link rel="stylesheet" href="/Assets/css/bootstrap.css" />
     <link rel="stylesheet" href="/Assets/css/widgets/chat.css" />
@@ -511,11 +511,8 @@
                 });
             }
             function updateDocumentTitle() {
-                var baseTitle = '<%= String.Format("{0}{1}", Page.Title, If(String.IsNullOrEmpty(TryCast(Session("CompanyName"), String)), "", " - " & Session("CompanyName"))) %>';
-
-                document.title = ticketUnreadCount > 0
-                    ? "(" + ticketUnreadCount + ") " + baseTitle
-                    : baseTitle;
+                var baseTitle = '<%= String.Format("{0} - {1}", Page.Title, If(String.IsNullOrEmpty(TryCast(Session("CompanyName"), String)), "BOOS", Session("CompanyName").ToString())) %>';
+                document.title = ticketUnreadCount > 0 ? "(" + ticketUnreadCount + ") " + baseTitle : baseTitle;
             }
             function initializeNotificationModal() {
                 var modalNotification = document.getElementById('modalNotification');
