@@ -11918,7 +11918,7 @@ Partial Class Order_Method
         If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
 
         If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
-        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "PART PRODUCT IS REQUIRED !"
         If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
         If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
         If productname = "Bottom Rail 10mm x 19mm" OrElse productname = "Head Rail 23.8mm x 24.8mm" Then
