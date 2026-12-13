@@ -1999,7 +1999,7 @@ Public Class PreviewClass
                 Dim params As New List(Of SqlParameter) From {
                     New SqlParameter("@HeaderId", headerId)
                 }
-                Dim saphoraData As DataTable = GetDataTableSP("sp_OrderDetails_Get_Saphora", params)
+                Dim saphoraData As DataTable = GetDataTableSP("sp_OrderDetails_Get_SaphoraDrape", params)
 
                 If saphoraData.Rows.Count > 0 Then
                     pageEvent.PageTitle = "Saphora"

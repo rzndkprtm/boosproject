@@ -9362,7 +9362,7 @@ Partial Class Order_Method
             For i As Integer = 1 To qty
                 Dim itemid As String = orderClass.GetNewOrderItemId()
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_Saphora", thisConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_SaphoraDrape", thisConn)
                         thisCmd.CommandType = CommandType.StoredProcedure
                         thisCmd.Parameters.AddWithValue("@Id", itemid)
                         thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
@@ -9406,7 +9406,7 @@ Partial Class Order_Method
             Dim itemid As String = data.itemid
 
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_Saphora", thisConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_SaphoraDrape", thisConn)
                     thisCmd.CommandType = CommandType.StoredProcedure
                     thisCmd.Parameters.AddWithValue("@Id", itemid)
                     thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
