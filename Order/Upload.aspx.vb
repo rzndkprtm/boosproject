@@ -746,7 +746,7 @@ Partial Class Order_Upload
                                             Dim itemId As String = orderClass.GetNewOrderItemId()
 
                                             Using thisConn As New SqlConnection(myConn)
-                                                Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_CS", thisConn)
+                                                Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_CellularShades", thisConn)
                                                     thisCmd.CommandType = CommandType.StoredProcedure
                                                     thisCmd.Parameters.AddWithValue("@Id", itemId)
                                                     thisCmd.Parameters.AddWithValue("@HeaderId", headerId)
@@ -1048,7 +1048,7 @@ Partial Class Order_Upload
                                         Dim itemId As String = orderClass.GetNewOrderItemId()
 
                                         Using thisConn As New SqlConnection(myConn)
-                                            Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_PG", thisConn)
+                                            Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_PanelGlide", thisConn)
                                                 thisCmd.CommandType = CommandType.StoredProcedure
 
                                                 thisCmd.Parameters.AddWithValue("@Id", itemId)

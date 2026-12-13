@@ -327,7 +327,7 @@ Public Class PreviewClass
                 Dim params As New List(Of SqlParameter) From {
                     New SqlParameter("@HeaderId", headerId)
                 }
-                Dim cellularData As DataTable = GetDataTableSP("sp_OrderDetails_Get_CS", params)
+                Dim cellularData As DataTable = GetDataTableSP("sp_OrderDetails_Get_CellularShades", params)
 
                 If cellularData.Rows.Count > 0 Then
                     pageEvent.PageTitle = "Cellular"
@@ -524,7 +524,7 @@ Public Class PreviewClass
                 Dim params As New List(Of SqlParameter) From {
                     New SqlParameter("@HeaderId", headerId)
                 }
-                Dim designData As DataTable = GetDataTableSP("sp_OrderDetails_Get_DS", params)
+                Dim designData As DataTable = GetDataTableSP("sp_OrderDetails_Get_DesignShades", params)
 
                 If designData.Rows.Count > 0 Then
                     pageEvent.PageTitle = "Design"

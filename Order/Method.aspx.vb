@@ -2597,7 +2597,7 @@ Partial Class Order_Method
             For i As Integer = 1 To qty
                 Dim itemid As String = orderClass.GetNewOrderItemId()
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_CS", thisConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_CellularShades", thisConn)
                         thisCmd.CommandType = CommandType.StoredProcedure
                         thisCmd.Parameters.AddWithValue("@Id", itemid)
                         thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
@@ -2642,7 +2642,7 @@ Partial Class Order_Method
         If data.itemaction = "edit" OrElse data.itemaction = "view" Then
             Dim itemid As String = data.itemid
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_CS", thisConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_CellularShades", thisConn)
                     thisCmd.CommandType = CommandType.StoredProcedure
                     thisCmd.Parameters.AddWithValue("@Id", itemid)
                     thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
@@ -3316,7 +3316,7 @@ Partial Class Order_Method
             For i As Integer = 1 To qty
                 Dim itemid As String = orderClass.GetNewOrderItemId()
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_DS", thisConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_DesignShades", thisConn)
                         thisCmd.CommandType = CommandType.StoredProcedure
                         thisCmd.Parameters.AddWithValue("@Id", itemid)
                         thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
@@ -3358,7 +3358,7 @@ Partial Class Order_Method
         If data.itemaction = "edit" OrElse data.itemaction = "view" Then
             Dim itemid As String = data.itemid
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_DS", thisConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_DesignShades", thisConn)
                     thisCmd.CommandType = CommandType.StoredProcedure
                     thisCmd.Parameters.AddWithValue("@Id", itemid)
                     thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
