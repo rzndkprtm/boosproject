@@ -4620,6 +4620,9 @@ Partial Class Order_Method
             Return "ROOM TO INSTALL IS REQUIRED AND MUST NOT CONTAIN: , & ` ' &= &+"
         End If
         If String.IsNullOrEmpty(data.mounting) Then Return "MOUNTING IS REQUIRED !"
+        If blindname = "Wire Guide" Then
+            If String.IsNullOrEmpty(data.brackettype) Then Return "BRACKET TYPE IS REQUIRED !"
+        End If
         If String.IsNullOrEmpty(data.fabrictype) Then Return "FABRIC TYPE IS REQUIRED !"
         If String.IsNullOrEmpty(data.fabriccolour) Then Return "FABRIC COLOUR IS REQUIRED !"
         If String.IsNullOrEmpty(data.width) Then Return "WIDTH IS REQUIRED !"
@@ -4654,6 +4657,8 @@ Partial Class Order_Method
         If Not String.IsNullOrEmpty(data.markup) Then
             If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
         End If
+
+        If blindname = "Zipper" Then data.brackettype = String.Empty
 
         If controlname = "Crank" Then
             data.remote = String.Empty
@@ -4692,6 +4697,7 @@ Partial Class Order_Method
                         thisCmd.Parameters.AddWithValue("@ControlPosition", data.controlposition)
                         thisCmd.Parameters.AddWithValue("@ControlLength", data.controllength)
                         thisCmd.Parameters.AddWithValue("@ControlLengthValue", controllengthvalue)
+                        thisCmd.Parameters.AddWithValue("@BracketType", data.brackettype)
                         thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
                         thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
                         thisCmd.Parameters.AddWithValue("@TotalItems", 1)
@@ -4732,6 +4738,7 @@ Partial Class Order_Method
                     thisCmd.Parameters.AddWithValue("@ControlPosition", data.controlposition)
                     thisCmd.Parameters.AddWithValue("@ControlLength", data.controllength)
                     thisCmd.Parameters.AddWithValue("@ControlLengthValue", controllengthvalue)
+                    thisCmd.Parameters.AddWithValue("@BracketType", data.brackettype)
                     thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
                     thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
                     thisCmd.Parameters.AddWithValue("@TotalItems", 1)
@@ -14118,7 +14125,6 @@ Public Class ProccessData
     Public Property cutbottomleftheightc As String
     Public Property cutbottomrightwidthc As String
     Public Property cutbottomrightheightc As String
-
     Public Property cutlength As String
 
     'SHUTTER PUNYA

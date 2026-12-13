@@ -1182,7 +1182,7 @@ Public Class PreviewClass
                     Dim table As New PdfPTable(7)
                     table.WidthPercentage = 100
 
-                    Dim items(13, outdoorData.Rows.Count - 1) As String
+                    Dim items(14, outdoorData.Rows.Count - 1) As String
 
                     For i As Integer = 0 To outdoorData.Rows.Count - 1
                         Dim number As Integer = i + 1
@@ -1200,14 +1200,15 @@ Public Class PreviewClass
                         items(2, i) = outdoorData.Rows(i)("Mounting").ToString()
                         items(3, i) = outdoorData.Rows(i)("BlindName").ToString()
                         items(4, i) = outdoorData.Rows(i)("ControlName").ToString()
-                        items(5, i) = outdoorData.Rows(i)("FabricName").ToString()
-                        items(6, i) = outdoorData.Rows(i)("FabricColour").ToString()
-                        items(7, i) = outdoorData.Rows(i)("Width").ToString()
-                        items(8, i) = outdoorData.Rows(i)("Drop").ToString()
-                        items(9, i) = outdoorData.Rows(i)("ChainName").ToString()
-                        items(10, i) = outdoorData.Rows(i)("ControlPosition").ToString()
-                        items(11, i) = controlLengthText
-                        items(12, i) = outdoorData.Rows(i)("Notes").ToString()
+                        items(5, i) = outdoorData.Rows(i)("BracketType").ToString()
+                        items(6, i) = outdoorData.Rows(i)("FabricName").ToString()
+                        items(7, i) = outdoorData.Rows(i)("FabricColour").ToString()
+                        items(8, i) = outdoorData.Rows(i)("Width").ToString()
+                        items(9, i) = outdoorData.Rows(i)("Drop").ToString()
+                        items(10, i) = outdoorData.Rows(i)("ChainName").ToString()
+                        items(11, i) = outdoorData.Rows(i)("ControlPosition").ToString()
+                        items(12, i) = controlLengthText
+                        items(13, i) = outdoorData.Rows(i)("Notes").ToString()
                     Next
 
                     For i As Integer = 0 To items.GetLength(1) - 1 Step 6
@@ -1216,7 +1217,7 @@ Public Class PreviewClass
                         Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
                         Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
 
-                        Dim headers As String() = {"", "Location", "Mounting", "Type", "Control Type", "Fabric Type", "Fabric Colour", "Width (mm)", "Drop (mm)", "Remote Type", "Control Position", "Control Length", "Special Information"}
+                        Dim headers As String() = {"", "Location", "Mounting", "Type", "Control Type", "Bracket Type", "Fabric Type", "Fabric Colour", "Width (mm)", "Drop (mm)", "Remote Type", "Control Position", "Control Length", "Special Information"}
 
                         For row As Integer = 0 To headers.Length - 1
                             Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))

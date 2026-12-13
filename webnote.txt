@@ -27,3 +27,5 @@ Face Fit = Outside
 Reveal Fit = Inside
 
 DBCC CHECKIDENT ('OrderDetail_Globals', RESEED, 0);
+
+DELETE sp_OrderCostings_Final_List
