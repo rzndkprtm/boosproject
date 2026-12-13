@@ -1257,7 +1257,7 @@ Public Class PreviewClass
                 Dim params As New List(Of SqlParameter) From {
                     New SqlParameter("@HeaderId", headerId)
                 }
-                Dim panelData As DataTable = GetDataTableSP("sp_OrderDetails_Get_PG", params)
+                Dim panelData As DataTable = GetDataTableSP("sp_OrderDetails_Get_PanelGlide", params)
 
                 If panelData.Rows.Count > 0 Then
                     pageEvent.PageTitle = "Panel"

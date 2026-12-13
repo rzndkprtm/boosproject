@@ -4916,7 +4916,7 @@ Partial Class Order_Method
             For i As Integer = 1 To qty
                 Dim itemid As String = orderClass.GetNewOrderItemId()
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_PG", thisConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_PanelGlide", thisConn)
                         thisCmd.CommandType = CommandType.StoredProcedure
                         thisCmd.Parameters.AddWithValue("@Id", itemid)
                         thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
@@ -4960,7 +4960,7 @@ Partial Class Order_Method
         If data.itemaction = "edit" Or data.itemaction = "view" Then
             Dim itemid As String = data.itemid
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_PG", thisConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_PanelGlide", thisConn)
                     thisCmd.CommandType = CommandType.StoredProcedure
                     thisCmd.Parameters.AddWithValue("@Id", itemid)
                     thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
