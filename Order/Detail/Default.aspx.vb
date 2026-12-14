@@ -4117,13 +4117,15 @@ Partial Class Order_Detail_Default
                 spanOrderBuy.InnerText = "$ " & priceBuy.ToString("N2", enUS)
                 spanGstBuy.InnerText = "$ " & gstBuy.ToString("N2", enUS)
                 spanTotalBuy.InnerText = "$ " & totalBuy.ToString("N2", enUS)
-            End If
-        End If
 
-        If lblCompanyId.Text = "2" Then
-            If Session("RoleName") = "Developer" OrElse Session("RoleName") = "IT" OrElse Session("RoleName") = "Factory Office" OrElse (Session("RoleName") = "Sales" AndAlso Session("LevelName") = "Leader") Then
-                divCosting.Attributes.Add("onclick", "showCostingBuy()")
-                divCosting.Style.Add("cursor", "pointer")
+                Dim priceFactory As Decimal = orderClass.GetItemData_Decimal("SELECT SUM(FactoryPrice) AS FactoryPrice FROM OrderCostings WHERE HeaderId='" & lblHeaderId.Text & "' AND Type='Final'")
+
+                Dim gstFactory As Decimal = priceFactory * 10 / 100
+                Dim totalFactory As Decimal = priceFactory + gstFactory
+
+                spanOrderFactory.InnerText = "$ " & priceFactory.ToString("N2", enUS)
+                spanGstFactory.InnerText = "$ " & gstFactory.ToString("N2", enUS)
+                spanTotalFactory.InnerText = "$ " & totalFactory.ToString("N2", enUS)
             End If
         End If
     End Sub

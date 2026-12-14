@@ -303,7 +303,7 @@
                         <div class="section-header">
                             <div class="detail-title">Financial Information</div>
                             <div>
-                                <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnFinancialAction">Actions</button>
+                                <button class="btn btn-sm btn-outline-info me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnFinancialAction">Actions</button>
                                 <ul class="dropdown-menu">
                                     <li>
                                         <a href="javascript:void(0);" runat="server" id="aRePrice" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalRePrice">Re Price</a>
@@ -312,6 +312,8 @@
                                         <a href="javascript:void(0);" runat="server" id="aDiscountPrice" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDiscountPrice">Discount Price</a>
                                     </li>
                                 </ul>
+                                <%--<a href="javascript:void(0);" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalCostingBuy">Costing Buy</a>--%>
+                                <%--<a href="javascript:void(0);" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalCostingFactory">Costing Factory</a>--%>
                             </div>
                         </div>
                         <div class="row">
@@ -344,7 +346,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-lg-6" runat="server" id="divCosting">
+                            <div class="col-lg-6">
                                 <div class="finance-highlight">
                                     <div class="enterprise-title mb-2">COST SUMMARY</div>
                                     <div class="detail-row">
@@ -1698,6 +1700,38 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="modalCostingFactory" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header ">
+                    <h5 class="modal-title">JPMD Factory</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                             <thead>
+                                 <tr>
+                                     <th>Total Excl. GST</th>
+                                     <th>GST 10%</th>
+                                     <th>Total Incl. GST</th>
+                                 </tr>
+                             </thead>
+                             <tbody>
+                                 <tr>
+                                     <td><span runat="server" id="spanOrderFactory"></span></td>
+                                     <td><span runat="server" id="spanGstFactory"></span></td>
+                                     <td><span runat="server" id="spanTotalFactory"></span></td>
+                                 </tr>
+                             </tbody>
+                         </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal modal-blur fade" id="modalAddProduct" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
@@ -1913,7 +1947,7 @@
             "modalDeliveryOrder", "modalOriginalOrder",
             "modalAddNote", "modalHistoryNote",
             "modalDownloadBOE", "modalOrderDate", "modalShipmentSchedule",
-            "modalRePrice", "modalDiscountPrice", "modalCostingBuy",
+            "modalRePrice", "modalDiscountPrice", "modalCostingBuy", "modalCostingFactory",
             "modalAddProduct", "modalAddPart", "modalAddService",
             "modalMoveItem", "modalDeleteItem", "modalCostingItem",
             "modalWaiting"
@@ -2145,9 +2179,6 @@
         }
         function showReworkOrder() {
             $("#modalReworkOrder").modal("show");
-        }
-        function showCostingBuy() {
-            $("#modalCostingBuy").modal("show");
         }
         function showConvertOrder() {
             $("#modalConvertOrder").modal("show");
