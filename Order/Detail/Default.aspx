@@ -1934,7 +1934,7 @@
 
             $.ajax({
                 type: "POST",
-                url: "Method.aspx/GetOriginalOrder",
+                url: "/Order/Method.aspx/GetOriginalOrder",
                 data: JSON.stringify({ id: id }),
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
@@ -1976,7 +1976,7 @@
 
             $.ajax({
                 type: "POST",
-                url: "Method.aspx/GetLogs",
+                url: "/Order/Method.aspx/GetLogs",
                 data: JSON.stringify({ type: type, dataId: dataId }),
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
@@ -2007,7 +2007,7 @@
 
             $.ajax({
                 type: "POST",
-                url: "Method.aspx/GetCostings",
+                url: "/Order/Method.aspx/GetCostings",
                 data: JSON.stringify({ itemId, customerId, companyId }),
                 contentType: "application/json",
                 dataType: "json",
@@ -2085,7 +2085,7 @@
 
             $.ajax({
                 type: "POST",
-                url: "Method.aspx/GetHistoryNote",
+                url: "/Order/Method.aspx/GetHistoryNote",
                 data: JSON.stringify({ headerId }),
                 contentType: "application/json",
                 dataType: "json",
