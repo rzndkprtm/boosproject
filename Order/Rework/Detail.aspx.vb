@@ -188,7 +188,7 @@ Partial Class Order_Rework_Detail
                 orderId = String.Format("RW{0}", randomCode)
                 Try
                     Using thisConn As New SqlConnection(myConn)
-                        Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderHeaders SELECT @NewID, @OrderId, CustomerId, NULL, @OrderNumber, @OrderName, NULL, 'Rework', OrderFactory, OrderDelivery, OrderContact, OrderAddress, OrderContainer, @Status, NULL, @CreatedBy, GETDATE(), NULL, NULL, NULL, GETDATE(), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, @InvoiceNumber, NULL, 0, NULL, 0, @OrderId, 'No', NULL, 1 FROM OrderHeaders WHERE Id=@OldId;", thisConn)
+                        Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderHeaders SELECT @NewID, @OrderId, CustomerId, NULL, @OrderNumber, @OrderName, NULL, 'Rework', OrderFactory, OrderDelivery, OrderContact, OrderAddress, OrderContainer, @Status, NULL, @CreatedBy, GETDATE(), NULL, NULL, NULL, GETDATE(), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, @InvoiceNumber, NULL, 0, NULL, @OrderId, 'No', NULL, 1 FROM OrderHeaders WHERE Id=@OldId;", thisConn)
                             thisCmd.Parameters.AddWithValue("@OldId", lblHeaderId.Text)
                             thisCmd.Parameters.AddWithValue("@NewID", newHeaderId)
                             thisCmd.Parameters.AddWithValue("@OrderId", orderId)
