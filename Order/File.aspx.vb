@@ -14,9 +14,6 @@ Partial Class Order_File
             Response.Redirect("~/", False)
             Exit Sub
         End If
-
-        If Not IsPostBack Then
-        End If
     End Sub
 
     Protected Function LoginAccess(action As String) As Boolean
@@ -102,7 +99,6 @@ Partial Class Order_File
             .CurrentPage = Math.Max(1, page),
             .PageSize = Math.Max(1, Math.Min(pageSize, 100))
         }
-
         Try
             Dim physicalPath As String = ResolveSafePath(path)
 

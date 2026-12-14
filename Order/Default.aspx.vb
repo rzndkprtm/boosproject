@@ -108,17 +108,6 @@ Partial Class Order_Default
         Response.Redirect("~/order/archive", False)
     End Sub
 
-    Protected Sub btnCosting_Click(sender As Object, e As EventArgs)
-        Session("OrderCompany") = ddlCompany.SelectedValue
-        Session("OrderState") = ddlState.SelectedValue
-        Session("OrderType") = ddlType.SelectedValue
-        Session("OrderStatus") = ddlStatus.SelectedValue
-        Session("OrderSearch") = txtSearch.Text
-        Session("OrderActive") = ddlActive.SelectedValue
-
-        Response.Redirect("~/order/costing", False)
-    End Sub
-
     Protected Sub btnSales_Click(sender As Object, e As EventArgs)
         Session("OrderCompany") = ddlCompany.SelectedValue
         Session("OrderState") = ddlState.SelectedValue
@@ -768,7 +757,6 @@ Partial Class Order_Default
             btnAnotherOrder.Visible = LoginAccess("Another Order")
             btnRework.Visible = LoginAccess("Rework")
             btnArchive.Visible = LoginAccess("Archive")
-            btnCosting.Visible = LoginAccess("Costing")
             btnSales.Visible = LoginAccess("Sales")
             btnFile.Visible = LoginAccess("File")
 

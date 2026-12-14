@@ -181,9 +181,7 @@
             }).then(function (response) {
                 var result = response.d || response;
                 if (!result || result.Success === false) {
-                    throw new Error(
-                        result && result.Message ? result.Message : "Failed to load files."
-                    );
+                    throw new Error(result && result.Message ? result.Message : "Failed to load files.");
                 }
 
                 currentPath = result.CurrentPath || "";
@@ -278,7 +276,6 @@
 
                     item.appendChild(link);
                 }
-
                 breadcrumb.appendChild(item);
             });
         }
