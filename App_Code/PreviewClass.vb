@@ -3249,49 +3249,30 @@ Public Class PreviewClass
             End Try
             ' END DOOR PART
 
-            ' START VENETIAN PART
+            ' START EVOLVE PART EXPRESS
             Try
                 Dim params As New List(Of SqlParameter) From {
                     New SqlParameter("@HeaderId", headerId)
                 }
-                Dim venetianPartData As DataTable = GetDataTableSP("sp_OrderDetails_Get_VenetianPart", params)
+                Dim shutterPartData As DataTable = GetDataTableSP("sp_OrderDetails_Get_EvolveExpressPart", params)
 
-                If venetianPartData.Rows.Count > 0 Then
-                    pageEvent.PageTitle = "Venetian"
-                    pageEvent.PageTitle2 = "Part"
+                If shutterPartData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Express"
+                    pageEvent.PageTitle2 = "Evolve Part"
                     Dim table As New PdfPTable(5)
                     table.WidthPercentage = 100
 
-                    Dim items(9, venetianPartData.Rows.Count - 1) As String
+                    Dim items(6, shutterPartData.Rows.Count - 1) As String
 
-                    For i As Integer = 0 To venetianPartData.Rows.Count - 1
+                    For i As Integer = 0 To shutterPartData.Rows.Count - 1
                         Dim number As Integer = i + 1
 
-                        Dim valancesize As String = venetianPartData.Rows(i)("ValanceSize").ToString()
-                        Dim valancesizeValue As String = venetianPartData.Rows(i)("ValanceSizeValue").ToString()
-
-                        Dim valancesizeText As String = String.Empty
-                        If Not String.IsNullOrEmpty(valancesize) Then
-                            valancesizeText = String.Format("{0} : {1}mm", valancesize, valancesizeValue)
-                        End If
-
-                        Dim returnLength As String = venetianPartData.Rows(i)("ReturnLength").ToString()
-                        Dim returnLengthValue As String = venetianPartData.Rows(i)("ReturnLengthValue").ToString()
-
-                        Dim returnLengthText As String = String.Empty
-                        If Not String.IsNullOrEmpty(returnLength) Then
-                            returnLengthText = String.Format("{0} : {1}mm", returnLength, returnLengthValue)
-                        End If
-
                         items(0, i) = "Item : " & number
-                        items(1, i) = venetianPartData.Rows(i)("Mounting").ToString()
-                        items(2, i) = venetianPartData.Rows(i)("BlindName").ToString()
-                        items(3, i) = venetianPartData.Rows(i)("ProductName").ToString()
-                        items(4, i) = venetianPartData.Rows(i)("ValanceType").ToString()
-                        items(5, i) = valancesizeText
-                        items(6, i) = venetianPartData.Rows(i)("ReturnPosition").ToString()
-                        items(7, i) = returnLengthText
-                        items(8, i) = venetianPartData.Rows(i)("Notes").ToString()
+                        items(1, i) = shutterPartData.Rows(i)("BlindName").ToString()
+                        items(2, i) = shutterPartData.Rows(i)("ProductName").ToString()
+                        items(3, i) = shutterPartData.Rows(i)("PartColour").ToString()
+                        items(4, i) = shutterPartData.Rows(i)("Width").ToString()
+                        items(5, i) = shutterPartData.Rows(i)("Notes").ToString()
                     Next
 
                     For i As Integer = 0 To items.GetLength(1) - 1 Step 4
@@ -3300,7 +3281,7 @@ Public Class PreviewClass
                         Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
                         Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
 
-                        Dim headers As String() = {"", "Mounting", "Type", "Product", "Valance Type", "Valance Size", "Return Position", "Return Length", "Special Information"}
+                        Dim headers As String() = {"", "Type", "Product", "Colour", "Length", "Special Information"}
 
                         For row As Integer = 0 To headers.Length - 1
                             Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
@@ -3333,7 +3314,269 @@ Public Class PreviewClass
                 End If
             Catch ex As Exception
             End Try
-            ' END VENETIAN PART
+            ' END EVOLVE PART EXPRESS
+
+            ' START EVOLVE PART OCEAN
+            Try
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@HeaderId", headerId)
+                }
+                Dim shutterPartData As DataTable = GetDataTableSP("sp_OrderDetails_Get_EvolvePartOcean", params)
+
+                If shutterPartData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Ocean"
+                    pageEvent.PageTitle2 = "Evolve Part"
+                    Dim table As New PdfPTable(5)
+                    table.WidthPercentage = 100
+
+                    Dim items(6, shutterPartData.Rows.Count - 1) As String
+
+                    For i As Integer = 0 To shutterPartData.Rows.Count - 1
+                        Dim number As Integer = i + 1
+
+                        items(0, i) = "Item : " & number
+                        items(1, i) = shutterPartData.Rows(i)("BlindName").ToString()
+                        items(2, i) = shutterPartData.Rows(i)("ProductName").ToString()
+                        items(3, i) = shutterPartData.Rows(i)("PartColour").ToString()
+                        items(4, i) = shutterPartData.Rows(i)("Width").ToString()
+                        items(5, i) = shutterPartData.Rows(i)("Notes").ToString()
+                    Next
+
+                    For i As Integer = 0 To items.GetLength(1) - 1 Step 4
+                        If i > 0 Then doc.NewPage()
+
+                        Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
+                        Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
+
+                        Dim headers As String() = {"", "Type", "Product", "Colour", "Length", "Special Information"}
+
+                        For row As Integer = 0 To headers.Length - 1
+                            Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
+                            cellHeader.HorizontalAlignment = Element.ALIGN_RIGHT
+                            cellHeader.VerticalAlignment = Element.ALIGN_MIDDLE
+                            cellHeader.BackgroundColor = New BaseColor(200, 200, 200)
+                            cellHeader.MinimumHeight = 22
+                            table.AddCell(cellHeader)
+
+                            For col As Integer = i To Math.Min(i + 3, items.GetLength(1) - 1)
+                                Dim cellContent As New PdfPCell(New Phrase(items(row, col), fontContent))
+                                cellContent.HorizontalAlignment = Element.ALIGN_CENTER
+                                cellContent.VerticalAlignment = Element.ALIGN_MIDDLE
+                                cellContent.MinimumHeight = 22
+                                table.AddCell(cellContent)
+                            Next
+
+                            For col As Integer = items.GetLength(1) To i + 3
+                                Dim emptyCell As New PdfPCell(New Phrase("", fontContent))
+                                emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
+                                emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                                emptyCell.MinimumHeight = 22
+                                table.AddCell(emptyCell)
+                            Next
+                        Next
+                        doc.Add(table)
+                        table.DeleteBodyRows()
+                        doc.NewPage()
+                    Next
+                End If
+            Catch ex As Exception
+            End Try
+            ' END EVOLVE PART OCEAN
+
+            ' START OUTDOOR PART
+            Try
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@HeaderId", headerId)
+                }
+                Dim partData As DataTable = GetDataTableSP("sp_OrderDetails_Get_OutdoorPart", params)
+
+                If partData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Outdoor"
+                    pageEvent.PageTitle2 = "Part"
+                    Dim table As New PdfPTable(5)
+                    table.WidthPercentage = 100
+
+                    Dim items(4, partData.Rows.Count - 1) As String
+
+                    For i As Integer = 0 To partData.Rows.Count - 1
+                        Dim number As Integer = i + 1
+
+                        items(0, i) = "Item : " & number
+                        items(1, i) = partData.Rows(i)("BlindName").ToString()
+                        items(2, i) = partData.Rows(i)("ProductName").ToString()
+                        items(3, i) = partData.Rows(i)("Notes").ToString()
+                    Next
+
+                    For i As Integer = 0 To items.GetLength(1) - 1 Step 4
+                        If i > 0 Then doc.NewPage()
+
+                        Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
+                        Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
+
+                        Dim headers As String() = {"", "Type", "Product", "Special Information"}
+
+                        For row As Integer = 0 To headers.Length - 1
+                            Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
+                            cellHeader.HorizontalAlignment = Element.ALIGN_RIGHT
+                            cellHeader.VerticalAlignment = Element.ALIGN_MIDDLE
+                            cellHeader.BackgroundColor = New BaseColor(200, 200, 200)
+                            cellHeader.MinimumHeight = 22
+                            table.AddCell(cellHeader)
+
+                            For col As Integer = i To Math.Min(i + 3, items.GetLength(1) - 1)
+                                Dim cellContent As New PdfPCell(New Phrase(items(row, col), fontContent))
+                                cellContent.HorizontalAlignment = Element.ALIGN_CENTER
+                                cellContent.VerticalAlignment = Element.ALIGN_MIDDLE
+                                cellContent.MinimumHeight = 22
+                                table.AddCell(cellContent)
+                            Next
+
+                            For col As Integer = items.GetLength(1) To i + 3
+                                Dim emptyCell As New PdfPCell(New Phrase("", fontContent))
+                                emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
+                                emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                                emptyCell.MinimumHeight = 22
+                                table.AddCell(emptyCell)
+                            Next
+                        Next
+                        doc.Add(table)
+                        table.DeleteBodyRows()
+                        doc.NewPage()
+                    Next
+                End If
+            Catch ex As Exception
+            End Try
+            ' END OUTDOOR PART
+
+            ' START PANEL GLIDE PART
+            Try
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@HeaderId", headerId)
+                }
+                Dim partData As DataTable = GetDataTableSP("sp_OrderDetails_Get_PanelGlidePart", params)
+
+                If partData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Panel Glide"
+                    pageEvent.PageTitle2 = "Part"
+                    Dim table As New PdfPTable(5)
+                    table.WidthPercentage = 100
+
+                    Dim items(4, partData.Rows.Count - 1) As String
+
+                    For i As Integer = 0 To partData.Rows.Count - 1
+                        Dim number As Integer = i + 1
+
+                        items(0, i) = "Item : " & number
+                        items(1, i) = partData.Rows(i)("BlindName").ToString()
+                        items(2, i) = partData.Rows(i)("ProductName").ToString()
+                        items(3, i) = partData.Rows(i)("Notes").ToString()
+                    Next
+
+                    For i As Integer = 0 To items.GetLength(1) - 1 Step 4
+                        If i > 0 Then doc.NewPage()
+
+                        Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
+                        Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
+
+                        Dim headers As String() = {"", "Type", "Product", "Special Information"}
+
+                        For row As Integer = 0 To headers.Length - 1
+                            Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
+                            cellHeader.HorizontalAlignment = Element.ALIGN_RIGHT
+                            cellHeader.VerticalAlignment = Element.ALIGN_MIDDLE
+                            cellHeader.BackgroundColor = New BaseColor(200, 200, 200)
+                            cellHeader.MinimumHeight = 22
+                            table.AddCell(cellHeader)
+
+                            For col As Integer = i To Math.Min(i + 3, items.GetLength(1) - 1)
+                                Dim cellContent As New PdfPCell(New Phrase(items(row, col), fontContent))
+                                cellContent.HorizontalAlignment = Element.ALIGN_CENTER
+                                cellContent.VerticalAlignment = Element.ALIGN_MIDDLE
+                                cellContent.MinimumHeight = 22
+                                table.AddCell(cellContent)
+                            Next
+
+                            For col As Integer = items.GetLength(1) To i + 3
+                                Dim emptyCell As New PdfPCell(New Phrase("", fontContent))
+                                emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
+                                emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                                emptyCell.MinimumHeight = 22
+                                table.AddCell(emptyCell)
+                            Next
+                        Next
+                        doc.Add(table)
+                        table.DeleteBodyRows()
+                        doc.NewPage()
+                    Next
+                End If
+            Catch ex As Exception
+            End Try
+            ' END PANEL GLIDE PART
+
+            ' START PRIVACY PART
+            Try
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@HeaderId", headerId)
+                }
+                Dim partData As DataTable = GetDataTableSP("sp_OrderDetails_Get_PrivacyPart", params)
+
+                If partData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Privacy Venetian"
+                    pageEvent.PageTitle2 = "Part"
+                    Dim table As New PdfPTable(5)
+                    table.WidthPercentage = 100
+
+                    Dim items(4, partData.Rows.Count - 1) As String
+
+                    For i As Integer = 0 To partData.Rows.Count - 1
+                        Dim number As Integer = i + 1
+
+                        items(0, i) = "Item : " & number
+                        items(1, i) = partData.Rows(i)("BlindName").ToString()
+                        items(2, i) = partData.Rows(i)("ProductName").ToString()
+                        items(3, i) = partData.Rows(i)("Notes").ToString()
+                    Next
+
+                    For i As Integer = 0 To items.GetLength(1) - 1 Step 4
+                        If i > 0 Then doc.NewPage()
+
+                        Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
+                        Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
+
+                        Dim headers As String() = {"", "Type", "Product", "Special Information"}
+
+                        For row As Integer = 0 To headers.Length - 1
+                            Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
+                            cellHeader.HorizontalAlignment = Element.ALIGN_RIGHT
+                            cellHeader.VerticalAlignment = Element.ALIGN_MIDDLE
+                            cellHeader.BackgroundColor = New BaseColor(200, 200, 200)
+                            cellHeader.MinimumHeight = 22
+                            table.AddCell(cellHeader)
+
+                            For col As Integer = i To Math.Min(i + 3, items.GetLength(1) - 1)
+                                Dim cellContent As New PdfPCell(New Phrase(items(row, col), fontContent))
+                                cellContent.HorizontalAlignment = Element.ALIGN_CENTER
+                                cellContent.VerticalAlignment = Element.ALIGN_MIDDLE
+                                cellContent.MinimumHeight = 22
+                                table.AddCell(cellContent)
+                            Next
+
+                            For col As Integer = items.GetLength(1) To i + 3
+                                Dim emptyCell As New PdfPCell(New Phrase("", fontContent))
+                                emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
+                                emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                                emptyCell.MinimumHeight = 22
+                                table.AddCell(emptyCell)
+                            Next
+                        Next
+                        doc.Add(table)
+                        table.DeleteBodyRows()
+                        doc.NewPage()
+                    Next
+                End If
+            Catch ex As Exception
+            End Try
+            ' END PRIVACY PART
 
             ' START ROLLER PART
             Try
@@ -3400,6 +3643,136 @@ Public Class PreviewClass
             Catch ex As Exception
             End Try
             ' END ROLLER PART
+
+            ' START ROMAN PART
+            Try
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@HeaderId", headerId)
+                }
+                Dim partData As DataTable = GetDataTableSP("sp_OrderDetails_Get_RomanPart", params)
+
+                If partData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Roman"
+                    pageEvent.PageTitle2 = "Part"
+                    Dim table As New PdfPTable(5)
+                    table.WidthPercentage = 100
+
+                    Dim items(4, partData.Rows.Count - 1) As String
+
+                    For i As Integer = 0 To partData.Rows.Count - 1
+                        Dim number As Integer = i + 1
+
+                        items(0, i) = "Item : " & number
+                        items(1, i) = partData.Rows(i)("BlindName").ToString()
+                        items(2, i) = partData.Rows(i)("ProductName").ToString()
+                        items(3, i) = partData.Rows(i)("Notes").ToString()
+                    Next
+
+                    For i As Integer = 0 To items.GetLength(1) - 1 Step 4
+                        If i > 0 Then doc.NewPage()
+
+                        Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
+                        Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
+
+                        Dim headers As String() = {"", "Type", "Product", "Special Information"}
+
+                        For row As Integer = 0 To headers.Length - 1
+                            Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
+                            cellHeader.HorizontalAlignment = Element.ALIGN_RIGHT
+                            cellHeader.VerticalAlignment = Element.ALIGN_MIDDLE
+                            cellHeader.BackgroundColor = New BaseColor(200, 200, 200)
+                            cellHeader.MinimumHeight = 22
+                            table.AddCell(cellHeader)
+
+                            For col As Integer = i To Math.Min(i + 3, items.GetLength(1) - 1)
+                                Dim cellContent As New PdfPCell(New Phrase(items(row, col), fontContent))
+                                cellContent.HorizontalAlignment = Element.ALIGN_CENTER
+                                cellContent.VerticalAlignment = Element.ALIGN_MIDDLE
+                                cellContent.MinimumHeight = 22
+                                table.AddCell(cellContent)
+                            Next
+
+                            For col As Integer = items.GetLength(1) To i + 3
+                                Dim emptyCell As New PdfPCell(New Phrase("", fontContent))
+                                emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
+                                emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                                emptyCell.MinimumHeight = 22
+                                table.AddCell(emptyCell)
+                            Next
+                        Next
+                        doc.Add(table)
+                        table.DeleteBodyRows()
+                        doc.NewPage()
+                    Next
+                End If
+            Catch ex As Exception
+            End Try
+            ' END ROMAN PART
+
+            ' START SAPHORA DRAPE PART
+            Try
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@HeaderId", headerId)
+                }
+                Dim partData As DataTable = GetDataTableSP("sp_OrderDetails_Get_SaphoraDrapePart", params)
+
+                If partData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Saphora Drape"
+                    pageEvent.PageTitle2 = "Part"
+                    Dim table As New PdfPTable(5)
+                    table.WidthPercentage = 100
+
+                    Dim items(4, partData.Rows.Count - 1) As String
+
+                    For i As Integer = 0 To partData.Rows.Count - 1
+                        Dim number As Integer = i + 1
+
+                        items(0, i) = "Item : " & number
+                        items(1, i) = partData.Rows(i)("BlindName").ToString()
+                        items(2, i) = partData.Rows(i)("ProductName").ToString()
+                        items(3, i) = partData.Rows(i)("Notes").ToString()
+                    Next
+
+                    For i As Integer = 0 To items.GetLength(1) - 1 Step 4
+                        If i > 0 Then doc.NewPage()
+
+                        Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
+                        Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
+
+                        Dim headers As String() = {"", "Type", "Product", "Special Information"}
+
+                        For row As Integer = 0 To headers.Length - 1
+                            Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
+                            cellHeader.HorizontalAlignment = Element.ALIGN_RIGHT
+                            cellHeader.VerticalAlignment = Element.ALIGN_MIDDLE
+                            cellHeader.BackgroundColor = New BaseColor(200, 200, 200)
+                            cellHeader.MinimumHeight = 22
+                            table.AddCell(cellHeader)
+
+                            For col As Integer = i To Math.Min(i + 3, items.GetLength(1) - 1)
+                                Dim cellContent As New PdfPCell(New Phrase(items(row, col), fontContent))
+                                cellContent.HorizontalAlignment = Element.ALIGN_CENTER
+                                cellContent.VerticalAlignment = Element.ALIGN_MIDDLE
+                                cellContent.MinimumHeight = 22
+                                table.AddCell(cellContent)
+                            Next
+
+                            For col As Integer = items.GetLength(1) To i + 3
+                                Dim emptyCell As New PdfPCell(New Phrase("", fontContent))
+                                emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
+                                emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                                emptyCell.MinimumHeight = 22
+                                table.AddCell(emptyCell)
+                            Next
+                        Next
+                        doc.Add(table)
+                        table.DeleteBodyRows()
+                        doc.NewPage()
+                    Next
+                End If
+            Catch ex As Exception
+            End Try
+            ' END SAPHORA DRAPE PART
 
             ' START SKYLINE PART EXPRESS
             Try
@@ -3535,30 +3908,28 @@ Public Class PreviewClass
             End Try
             ' END SKYLINE PART OCEAN
 
-            ' START EVOLVE PART EXPRESS
+            ' START SOFT ROMAN PART
             Try
                 Dim params As New List(Of SqlParameter) From {
                     New SqlParameter("@HeaderId", headerId)
                 }
-                Dim shutterPartData As DataTable = GetDataTableSP("sp_OrderDetails_Get_EvolveExpressPart", params)
+                Dim partData As DataTable = GetDataTableSP("sp_OrderDetails_Get_SoftRomanPart", params)
 
-                If shutterPartData.Rows.Count > 0 Then
-                    pageEvent.PageTitle = "Express"
-                    pageEvent.PageTitle2 = "Evolve Part"
+                If partData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Soft Roman"
+                    pageEvent.PageTitle2 = "Part"
                     Dim table As New PdfPTable(5)
                     table.WidthPercentage = 100
 
-                    Dim items(6, shutterPartData.Rows.Count - 1) As String
+                    Dim items(4, partData.Rows.Count - 1) As String
 
-                    For i As Integer = 0 To shutterPartData.Rows.Count - 1
+                    For i As Integer = 0 To partData.Rows.Count - 1
                         Dim number As Integer = i + 1
 
                         items(0, i) = "Item : " & number
-                        items(1, i) = shutterPartData.Rows(i)("BlindName").ToString()
-                        items(2, i) = shutterPartData.Rows(i)("ProductName").ToString()
-                        items(3, i) = shutterPartData.Rows(i)("PartColour").ToString()
-                        items(4, i) = shutterPartData.Rows(i)("Width").ToString()
-                        items(5, i) = shutterPartData.Rows(i)("Notes").ToString()
+                        items(1, i) = partData.Rows(i)("BlindName").ToString()
+                        items(2, i) = partData.Rows(i)("ProductName").ToString()
+                        items(3, i) = partData.Rows(i)("Notes").ToString()
                     Next
 
                     For i As Integer = 0 To items.GetLength(1) - 1 Step 4
@@ -3567,7 +3938,7 @@ Public Class PreviewClass
                         Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
                         Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
 
-                        Dim headers As String() = {"", "Type", "Product", "Colour", "Length", "Special Information"}
+                        Dim headers As String() = {"", "Type", "Product", "Special Information"}
 
                         For row As Integer = 0 To headers.Length - 1
                             Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
@@ -3600,32 +3971,51 @@ Public Class PreviewClass
                 End If
             Catch ex As Exception
             End Try
-            ' END EVOLVE PART EXPRESS
+            ' END SOFT ROMAN PART
 
-            ' START EVOLVE PART OCEAN
+            ' START VENETIAN PART
             Try
                 Dim params As New List(Of SqlParameter) From {
                     New SqlParameter("@HeaderId", headerId)
                 }
-                Dim shutterPartData As DataTable = GetDataTableSP("sp_OrderDetails_Get_EvolvePartOcean", params)
+                Dim venetianPartData As DataTable = GetDataTableSP("sp_OrderDetails_Get_VenetianPart", params)
 
-                If shutterPartData.Rows.Count > 0 Then
-                    pageEvent.PageTitle = "Ocean"
-                    pageEvent.PageTitle2 = "Evolve Part"
+                If venetianPartData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Venetian"
+                    pageEvent.PageTitle2 = "Part"
                     Dim table As New PdfPTable(5)
                     table.WidthPercentage = 100
 
-                    Dim items(6, shutterPartData.Rows.Count - 1) As String
+                    Dim items(9, venetianPartData.Rows.Count - 1) As String
 
-                    For i As Integer = 0 To shutterPartData.Rows.Count - 1
+                    For i As Integer = 0 To venetianPartData.Rows.Count - 1
                         Dim number As Integer = i + 1
 
+                        Dim valancesize As String = venetianPartData.Rows(i)("ValanceSize").ToString()
+                        Dim valancesizeValue As String = venetianPartData.Rows(i)("ValanceSizeValue").ToString()
+
+                        Dim valancesizeText As String = String.Empty
+                        If Not String.IsNullOrEmpty(valancesize) Then
+                            valancesizeText = String.Format("{0} : {1}mm", valancesize, valancesizeValue)
+                        End If
+
+                        Dim returnLength As String = venetianPartData.Rows(i)("ReturnLength").ToString()
+                        Dim returnLengthValue As String = venetianPartData.Rows(i)("ReturnLengthValue").ToString()
+
+                        Dim returnLengthText As String = String.Empty
+                        If Not String.IsNullOrEmpty(returnLength) Then
+                            returnLengthText = String.Format("{0} : {1}mm", returnLength, returnLengthValue)
+                        End If
+
                         items(0, i) = "Item : " & number
-                        items(1, i) = shutterPartData.Rows(i)("BlindName").ToString()
-                        items(2, i) = shutterPartData.Rows(i)("ProductName").ToString()
-                        items(3, i) = shutterPartData.Rows(i)("PartColour").ToString()
-                        items(4, i) = shutterPartData.Rows(i)("Width").ToString()
-                        items(5, i) = shutterPartData.Rows(i)("Notes").ToString()
+                        items(1, i) = venetianPartData.Rows(i)("Mounting").ToString()
+                        items(2, i) = venetianPartData.Rows(i)("BlindName").ToString()
+                        items(3, i) = venetianPartData.Rows(i)("ProductName").ToString()
+                        items(4, i) = venetianPartData.Rows(i)("ValanceType").ToString()
+                        items(5, i) = valancesizeText
+                        items(6, i) = venetianPartData.Rows(i)("ReturnPosition").ToString()
+                        items(7, i) = returnLengthText
+                        items(8, i) = venetianPartData.Rows(i)("Notes").ToString()
                     Next
 
                     For i As Integer = 0 To items.GetLength(1) - 1 Step 4
@@ -3634,7 +4024,7 @@ Public Class PreviewClass
                         Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
                         Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
 
-                        Dim headers As String() = {"", "Type", "Product", "Colour", "Length", "Special Information"}
+                        Dim headers As String() = {"", "Mounting", "Type", "Product", "Valance Type", "Valance Size", "Return Position", "Return Length", "Special Information"}
 
                         For row As Integer = 0 To headers.Length - 1
                             Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
@@ -3667,7 +4057,7 @@ Public Class PreviewClass
                 End If
             Catch ex As Exception
             End Try
-            ' END EVOLVE PART OCEAN
+            ' END VENETIAN PART
 
             ' START VERTICAL PART
             Try
@@ -3733,6 +4123,71 @@ Public Class PreviewClass
             Catch ex As Exception
             End Try
             ' END VERTICAL PART
+
+            ' START WINDOW PART
+            Try
+                Dim params As New List(Of SqlParameter) From {
+                    New SqlParameter("@HeaderId", headerId)
+                }
+                Dim partData As DataTable = GetDataTableSP("sp_OrderDetails_Get_WindowPart", params)
+
+                If partData.Rows.Count > 0 Then
+                    pageEvent.PageTitle = "Window"
+                    pageEvent.PageTitle2 = "Part"
+                    Dim table As New PdfPTable(5)
+                    table.WidthPercentage = 100
+
+                    Dim items(4, partData.Rows.Count - 1) As String
+
+                    For i As Integer = 0 To partData.Rows.Count - 1
+                        Dim number As Integer = i + 1
+
+                        items(0, i) = "Item : " & number
+                        items(1, i) = partData.Rows(i)("BlindName").ToString()
+                        items(2, i) = partData.Rows(i)("ProductName").ToString()
+                        items(3, i) = partData.Rows(i)("Notes").ToString()
+                    Next
+
+                    For i As Integer = 0 To items.GetLength(1) - 1 Step 4
+                        If i > 0 Then doc.NewPage()
+
+                        Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
+                        Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
+
+                        Dim headers As String() = {"", "Type", "Product", "Special Information"}
+
+                        For row As Integer = 0 To headers.Length - 1
+                            Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
+                            cellHeader.HorizontalAlignment = Element.ALIGN_RIGHT
+                            cellHeader.VerticalAlignment = Element.ALIGN_MIDDLE
+                            cellHeader.BackgroundColor = New BaseColor(200, 200, 200)
+                            cellHeader.MinimumHeight = 22
+                            table.AddCell(cellHeader)
+
+                            For col As Integer = i To Math.Min(i + 3, items.GetLength(1) - 1)
+                                Dim cellContent As New PdfPCell(New Phrase(items(row, col), fontContent))
+                                cellContent.HorizontalAlignment = Element.ALIGN_CENTER
+                                cellContent.VerticalAlignment = Element.ALIGN_MIDDLE
+                                cellContent.MinimumHeight = 22
+                                table.AddCell(cellContent)
+                            Next
+
+                            For col As Integer = items.GetLength(1) To i + 3
+                                Dim emptyCell As New PdfPCell(New Phrase("", fontContent))
+                                emptyCell.HorizontalAlignment = Element.ALIGN_CENTER
+                                emptyCell.VerticalAlignment = Element.ALIGN_MIDDLE
+                                emptyCell.MinimumHeight = 22
+                                table.AddCell(emptyCell)
+                            Next
+                        Next
+                        doc.Add(table)
+                        table.DeleteBodyRows()
+                        doc.NewPage()
+                    Next
+                End If
+            Catch ex As Exception
+            End Try
+            ' END WINDOW PART
 
             pageTotalItem = String.Format("{0} Item", totalItems)
             If totalItems > 1 Then pageTotalItem = String.Format("{0} Items", totalItems)

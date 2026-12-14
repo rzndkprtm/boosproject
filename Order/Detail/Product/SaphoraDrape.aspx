@@ -347,5 +347,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/WebProducts/SaphoraDrape.js?v=1.0.0"></script>
+    <script src="/Scripts/WebProducts/SaphoraDrape.js?v=1.0.1"></script>
 </asp:Content>

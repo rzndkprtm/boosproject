@@ -956,7 +956,7 @@ function submitProcess() {
 
     $.ajax({
         type: "POST",
-        url: "/Order/Method.aspx/SaphoraProcess",
+        url: "/Order/Method.aspx/SaphoraDrapeProcess",
         data: JSON.stringify({ data: formData }),
         contentType: "application/json; charset=utf-8",
         dataType: "json",

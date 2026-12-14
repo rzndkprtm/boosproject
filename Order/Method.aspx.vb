@@ -32,23 +32,26 @@ Partial Class Order_Method
     <WebMethod()>
     Public Shared Function StringData(type As String, dataId As String) As String
         Dim resultName As String = String.Empty
-        If type = "DesignName" Then resultName = orderClass.GetDesignName(dataId)
-        If type = "BlindName" Then resultName = orderClass.GetBlindName(dataId)
-        If type = "ProductName" Then resultName = orderClass.GetProductName(dataId)
-        If type = "TubeName" Then resultName = orderClass.GetTubeName(dataId)
-        If type = "ControlName" Then resultName = orderClass.GetControlName(dataId)
-        If type = "ColourName" Then resultName = orderClass.GetColourName(dataId)
-        If type = "FabricName" Then resultName = orderClass.GetFabricName(dataId)
-        If type = "BottomName" Then resultName = orderClass.GetBottomName(dataId)
-        If type = "CompanyName" Then resultName = orderClass.GetCompanyName(dataId)
-        If type = "CompanyDetailName" Then resultName = orderClass.GetCompanyDetailName(dataId)
-        If type = "ChainLength" Then resultName = orderClass.GetChainLength(dataId)
-        If type = "CompanyOrder" Then resultName = orderClass.GetCompanyIdByOrder(dataId)
-        If type = "CompanyDetailOrder" Then resultName = orderClass.GetCompanyDetailIdByOrder(dataId)
-        If type = "CustomerPriceAccess" Then resultName = orderClass.GetCustomerPriceAccess(dataId)
-        If type = "RoleAccess" Then resultName = orderClass.GetUserRoleName(dataId)
-        If type = "OrderContext" Then resultName = orderClass.GetOrderContext(dataId)
-
+        Try
+            If type = "DesignName" Then resultName = orderClass.GetDesignName(dataId)
+            If type = "BlindName" Then resultName = orderClass.GetBlindName(dataId)
+            If type = "ProductName" Then resultName = orderClass.GetProductName(dataId)
+            If type = "TubeName" Then resultName = orderClass.GetTubeName(dataId)
+            If type = "ControlName" Then resultName = orderClass.GetControlName(dataId)
+            If type = "ColourName" Then resultName = orderClass.GetColourName(dataId)
+            If type = "FabricName" Then resultName = orderClass.GetFabricName(dataId)
+            If type = "BottomName" Then resultName = orderClass.GetBottomName(dataId)
+            If type = "CompanyName" Then resultName = orderClass.GetCompanyName(dataId)
+            If type = "CompanyDetailName" Then resultName = orderClass.GetCompanyDetailName(dataId)
+            If type = "ChainLength" Then resultName = orderClass.GetChainLength(dataId)
+            If type = "CompanyOrder" Then resultName = orderClass.GetCompanyIdByOrder(dataId)
+            If type = "CompanyDetailOrder" Then resultName = orderClass.GetCompanyDetailIdByOrder(dataId)
+            If type = "CustomerPriceAccess" Then resultName = orderClass.GetCustomerPriceAccess(dataId)
+            If type = "RoleAccess" Then resultName = orderClass.GetUserRoleName(dataId)
+            If type = "OrderContext" Then resultName = orderClass.GetOrderContext(dataId)
+        Catch ex As Exception
+            resultName = String.Empty
+        End Try
         Return resultName
     End Function
 
@@ -8650,7 +8653,7 @@ Partial Class Order_Method
     End Function
 
     <WebMethod()>
-    Public Shared Function HorizonProcess(data As ProccessData) As String
+    Public Shared Function RollerHorizonProcess(data As ProccessData) As String
         Dim designname As String = String.Empty
         Dim blindname As String = String.Empty
         Dim tubename As String = String.Empty
@@ -8766,7 +8769,7 @@ Partial Class Order_Method
             For i As Integer = 1 To qty
                 Dim itemid As String = orderClass.GetNewOrderItemId()
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_Horizon", thisConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_RollerHorizon", thisConn)
                         thisCmd.CommandType = CommandType.StoredProcedure
                         thisCmd.Parameters.AddWithValue("@Id", itemid)
                         thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
@@ -8812,7 +8815,7 @@ Partial Class Order_Method
         If data.itemaction = "edit" OrElse data.itemaction = "view" Then
             Dim itemid As String = data.itemid
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_Horizon", thisConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_RollerHorizon", thisConn)
                     thisCmd.CommandType = CommandType.StoredProcedure
 
                     thisCmd.Parameters.AddWithValue("@Id", itemid)
@@ -9236,7 +9239,7 @@ Partial Class Order_Method
     End Function
 
     <WebMethod()>
-    Public Shared Function SaphoraProcess(data As ProccessData) As String
+    Public Shared Function SaphoraDrapeProcess(data As ProccessData) As String
         Dim designname As String = String.Empty
         Dim blindname As String = String.Empty
         Dim pricegroupid As String = String.Empty
@@ -9301,13 +9304,13 @@ Partial Class Order_Method
         If blindname = "Track Only" Then
             If String.IsNullOrEmpty(data.controllengthvalue) Then Return "WAND LENGTH VALUE IS REQUIRED !"
             If Not Integer.TryParse(data.controllengthvalue, controllengthvalue) OrElse controllengthvalue <= 0 Then Return "PLEASE CHECK YOUR WAND LENGTH !"
-            If controllengthValue > 2000 Then Return "MAXIMUM CONTROL LENGTH IS 2000MM !"
+            If controllengthvalue > 2000 Then Return "MAXIMUM CONTROL LENGTH IS 2000MM !"
         End If
         If blindname = "Complete Set" OrElse blindname = "Track Only" Then
             If data.controllength = "Custom" Then
                 If String.IsNullOrEmpty(data.controllengthvalue) Then Return "WAND LENGTH VALUE IS REQUIRED !"
                 If Not Integer.TryParse(data.controllengthvalue, controllengthvalue) OrElse controllengthvalue <= 0 Then Return "PLEASE CHECK YOUR WAND LENGTH !"
-                If controllengthValue > 2000 Then Return "MAXIMUM CONTROL LENGTH IS 2000MM !"
+                If controllengthvalue > 2000 Then Return "MAXIMUM CONTROL LENGTH IS 2000MM !"
             End If
         End If
         If Not String.IsNullOrEmpty(data.notes) Then
@@ -9322,7 +9325,7 @@ Partial Class Order_Method
 
         If blindname = "Complete Set" Then
             If data.controllength = "Standard" Then
-                controllengthValue = Math.Ceiling(drop * 2 / 3)
+                controllengthvalue = Math.Ceiling(drop * 2 / 3)
                 If controllengthvalue > 2000 Then controllengthvalue = 2000
             End If
             If data.controllength = "Custom" Then
@@ -12509,6 +12512,486 @@ Partial Class Order_Method
     End Function
 
     <WebMethod()>
+    Public Shared Function EvolvePartProcess(data As ProccessData) As String
+        Dim designname As String = String.Empty
+        Dim blindname As String = String.Empty
+        Dim productname As String = String.Empty
+        Dim pricegroupid As String = String.Empty
+        Dim ordertype As String = String.Empty
+        Dim orderstatus As String = String.Empty
+
+        If Not String.IsNullOrEmpty(data.designid) Then designname = orderClass.GetDesignName(data.designid)
+        If Not String.IsNullOrEmpty(data.blindtype) Then blindname = orderClass.GetBlindName(data.blindtype)
+        If Not String.IsNullOrEmpty(data.colourtype) Then productname = orderClass.GetProductName(data.colourtype)
+        If Not String.IsNullOrEmpty(data.headerid) Then pricegroupid = orderClass.GetPriceGroupByOrder(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then ordertype = orderClass.GetOrderType(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
+
+        Dim qty As Integer
+        Dim width As Integer
+        Dim drop As Integer = 0
+
+        Dim markup As Integer
+
+        Dim linearmetre As Decimal = 0
+        Dim squaremetre As Decimal = 0
+
+        Dim totalitems As Integer = 1
+
+        If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
+
+        If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
+        If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
+        If Not String.IsNullOrEmpty(data.notes) Then
+            If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
+                Return "SPECIAL INFORMATION MUST NOT CONTAIN: , & ` ' &= &+"
+            End If
+            If data.notes.Trim().Length > 1000 Then Return "MAXIMUM 1000 CHARACTERS !"
+        End If
+        If Not String.IsNullOrEmpty(data.markup) Then
+            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
+        End If
+
+        Dim groupname As String = String.Format("{0} - {1}", designname, productname)
+        Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
+
+        If data.itemaction = "create" OrElse data.itemaction = "copy" Then
+            For i As Integer = 1 To qty
+                Dim itemid As String = orderClass.GetNewOrderItemId()
+                Using thisConn As SqlConnection = New SqlConnection(myConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_EvolvePart", thisConn)
+                        thisCmd.CommandType = CommandType.StoredProcedure
+                        thisCmd.Parameters.AddWithValue("@Id", itemid)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
+                        thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                        thisCmd.Parameters.AddWithValue("@Width", width)
+                        thisCmd.Parameters.AddWithValue("@Drop", drop)
+                        thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                        thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                        thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                        thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                        thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                        thisConn.Open()
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+                End Using
+
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+
+                Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Added"}
+                orderClass.Logs(dataLog)
+            Next
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Return "Success"
+        End If
+        If data.itemaction = "edit" OrElse data.itemaction = "view" Then
+            Dim itemid As String = data.itemid
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_EvolvePart", thisConn)
+                    thisCmd.CommandType = CommandType.StoredProcedure
+                    thisCmd.Parameters.AddWithValue("@Id", itemid)
+                    thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                    thisCmd.Parameters.AddWithValue("@Width", width)
+                    thisCmd.Parameters.AddWithValue("@Drop", drop)
+                    thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                    thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                    thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                    thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                    thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            If ordertype = "Regular" OrElse ordertype = "Rework" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            If ordertype = "Regular" AndAlso orderstatus = "Unsubmitted" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Updated"}
+            orderClass.Logs(dataLog)
+
+            Return "Success"
+        End If
+
+        Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
+    End Function
+
+    <WebMethod()>
+    Public Shared Function OutdoorPartProcess(data As ProccessData) As String
+        Dim designname As String = String.Empty
+        Dim blindname As String = String.Empty
+        Dim productname As String = String.Empty
+        Dim pricegroupid As String = String.Empty
+        Dim ordertype As String = String.Empty
+        Dim orderstatus As String = String.Empty
+
+        If Not String.IsNullOrEmpty(data.designid) Then designname = orderClass.GetDesignName(data.designid)
+        If Not String.IsNullOrEmpty(data.blindtype) Then blindname = orderClass.GetBlindName(data.blindtype)
+        If Not String.IsNullOrEmpty(data.colourtype) Then productname = orderClass.GetProductName(data.colourtype)
+        If Not String.IsNullOrEmpty(data.headerid) Then pricegroupid = orderClass.GetPriceGroupByOrder(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then ordertype = orderClass.GetOrderType(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
+
+        Dim qty As Integer
+        Dim width As Integer
+        Dim drop As Integer = 0
+
+        Dim markup As Integer
+
+        Dim linearmetre As Decimal = 0
+        Dim squaremetre As Decimal = 0
+
+        Dim totalitems As Integer = 1
+
+        If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
+
+        If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
+        If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
+        If Not String.IsNullOrEmpty(data.notes) Then
+            If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
+                Return "SPECIAL INFORMATION MUST NOT CONTAIN: , & ` ' &= &+"
+            End If
+            If data.notes.Trim().Length > 1000 Then Return "MAXIMUM 1000 CHARACTERS !"
+        End If
+        If Not String.IsNullOrEmpty(data.markup) Then
+            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
+        End If
+
+        Dim groupname As String = String.Format("{0} - {1}", designname, productname)
+        Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
+
+        If data.itemaction = "create" OrElse data.itemaction = "copy" Then
+            For i As Integer = 1 To qty
+                Dim itemid As String = orderClass.GetNewOrderItemId()
+                Using thisConn As SqlConnection = New SqlConnection(myConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_OutdoorPart", thisConn)
+                        thisCmd.CommandType = CommandType.StoredProcedure
+                        thisCmd.Parameters.AddWithValue("@Id", itemid)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
+                        thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                        thisCmd.Parameters.AddWithValue("@Width", width)
+                        thisCmd.Parameters.AddWithValue("@Drop", drop)
+                        thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                        thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                        thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                        thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                        thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                        thisConn.Open()
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+                End Using
+
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+
+                Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Added"}
+                orderClass.Logs(dataLog)
+            Next
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Return "Success"
+        End If
+        If data.itemaction = "edit" OrElse data.itemaction = "view" Then
+            Dim itemid As String = data.itemid
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_OutdoorPart", thisConn)
+                    thisCmd.CommandType = CommandType.StoredProcedure
+                    thisCmd.Parameters.AddWithValue("@Id", itemid)
+                    thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                    thisCmd.Parameters.AddWithValue("@Width", width)
+                    thisCmd.Parameters.AddWithValue("@Drop", drop)
+                    thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                    thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                    thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                    thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                    thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            If ordertype = "Regular" OrElse ordertype = "Rework" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            If ordertype = "Regular" AndAlso orderstatus = "Unsubmitted" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Updated"}
+            orderClass.Logs(dataLog)
+
+            Return "Success"
+        End If
+
+        Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
+    End Function
+
+    <WebMethod()>
+    Public Shared Function PanelGlidePartProcess(data As ProccessData) As String
+        Dim designname As String = String.Empty
+        Dim blindname As String = String.Empty
+        Dim productname As String = String.Empty
+        Dim pricegroupid As String = String.Empty
+        Dim ordertype As String = String.Empty
+        Dim orderstatus As String = String.Empty
+
+        If Not String.IsNullOrEmpty(data.designid) Then designname = orderClass.GetDesignName(data.designid)
+        If Not String.IsNullOrEmpty(data.blindtype) Then blindname = orderClass.GetBlindName(data.blindtype)
+        If Not String.IsNullOrEmpty(data.colourtype) Then productname = orderClass.GetProductName(data.colourtype)
+        If Not String.IsNullOrEmpty(data.headerid) Then pricegroupid = orderClass.GetPriceGroupByOrder(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then ordertype = orderClass.GetOrderType(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
+
+        Dim qty As Integer
+        Dim width As Integer
+        Dim drop As Integer = 0
+
+        Dim markup As Integer
+
+        Dim linearmetre As Decimal = 0
+        Dim squaremetre As Decimal = 0
+
+        Dim totalitems As Integer = 1
+
+        If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
+
+        If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
+        If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
+        If Not String.IsNullOrEmpty(data.notes) Then
+            If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
+                Return "SPECIAL INFORMATION MUST NOT CONTAIN: , & ` ' &= &+"
+            End If
+            If data.notes.Trim().Length > 1000 Then Return "MAXIMUM 1000 CHARACTERS !"
+        End If
+        If Not String.IsNullOrEmpty(data.markup) Then
+            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
+        End If
+
+        Dim groupname As String = String.Format("{0} - {1}", designname, productname)
+        Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
+
+        If data.itemaction = "create" OrElse data.itemaction = "copy" Then
+            For i As Integer = 1 To qty
+                Dim itemid As String = orderClass.GetNewOrderItemId()
+                Using thisConn As SqlConnection = New SqlConnection(myConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_PanelGlidePart", thisConn)
+                        thisCmd.CommandType = CommandType.StoredProcedure
+                        thisCmd.Parameters.AddWithValue("@Id", itemid)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
+                        thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                        thisCmd.Parameters.AddWithValue("@Width", width)
+                        thisCmd.Parameters.AddWithValue("@Drop", drop)
+                        thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                        thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                        thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                        thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                        thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                        thisConn.Open()
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+                End Using
+
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+
+                Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Added"}
+                orderClass.Logs(dataLog)
+            Next
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Return "Success"
+        End If
+        If data.itemaction = "edit" OrElse data.itemaction = "view" Then
+            Dim itemid As String = data.itemid
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_PanelGlidePart", thisConn)
+                    thisCmd.CommandType = CommandType.StoredProcedure
+                    thisCmd.Parameters.AddWithValue("@Id", itemid)
+                    thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                    thisCmd.Parameters.AddWithValue("@Width", width)
+                    thisCmd.Parameters.AddWithValue("@Drop", drop)
+                    thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                    thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                    thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                    thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                    thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            If ordertype = "Regular" OrElse ordertype = "Rework" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            If ordertype = "Regular" AndAlso orderstatus = "Unsubmitted" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Updated"}
+            orderClass.Logs(dataLog)
+
+            Return "Success"
+        End If
+
+        Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
+    End Function
+
+    <WebMethod()>
+    Public Shared Function PrivacyPartProcess(data As ProccessData) As String
+        Dim designname As String = String.Empty
+        Dim blindname As String = String.Empty
+        Dim productname As String = String.Empty
+        Dim pricegroupid As String = String.Empty
+        Dim ordertype As String = String.Empty
+        Dim orderstatus As String = String.Empty
+
+        If Not String.IsNullOrEmpty(data.designid) Then designname = orderClass.GetDesignName(data.designid)
+        If Not String.IsNullOrEmpty(data.blindtype) Then blindname = orderClass.GetBlindName(data.blindtype)
+        If Not String.IsNullOrEmpty(data.colourtype) Then productname = orderClass.GetProductName(data.colourtype)
+        If Not String.IsNullOrEmpty(data.headerid) Then pricegroupid = orderClass.GetPriceGroupByOrder(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then ordertype = orderClass.GetOrderType(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
+
+        Dim qty As Integer
+        Dim width As Integer
+        Dim drop As Integer = 0
+
+        Dim markup As Integer
+
+        Dim linearmetre As Decimal = 0
+        Dim squaremetre As Decimal = 0
+
+        Dim totalitems As Integer = 1
+
+        If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
+
+        If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
+        If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
+        If Not String.IsNullOrEmpty(data.notes) Then
+            If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
+                Return "SPECIAL INFORMATION MUST NOT CONTAIN: , & ` ' &= &+"
+            End If
+            If data.notes.Trim().Length > 1000 Then Return "MAXIMUM 1000 CHARACTERS !"
+        End If
+        If Not String.IsNullOrEmpty(data.markup) Then
+            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
+        End If
+
+        Dim groupname As String = String.Format("{0} - {1}", designname, productname)
+        Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
+
+        If data.itemaction = "create" OrElse data.itemaction = "copy" Then
+            For i As Integer = 1 To qty
+                Dim itemid As String = orderClass.GetNewOrderItemId()
+                Using thisConn As SqlConnection = New SqlConnection(myConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_PrivacyPart", thisConn)
+                        thisCmd.CommandType = CommandType.StoredProcedure
+                        thisCmd.Parameters.AddWithValue("@Id", itemid)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
+                        thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                        thisCmd.Parameters.AddWithValue("@Width", width)
+                        thisCmd.Parameters.AddWithValue("@Drop", drop)
+                        thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                        thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                        thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                        thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                        thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                        thisConn.Open()
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+                End Using
+
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+
+                Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Added"}
+                orderClass.Logs(dataLog)
+            Next
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Return "Success"
+        End If
+        If data.itemaction = "edit" OrElse data.itemaction = "view" Then
+            Dim itemid As String = data.itemid
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_PrivacyPart", thisConn)
+                    thisCmd.CommandType = CommandType.StoredProcedure
+                    thisCmd.Parameters.AddWithValue("@Id", itemid)
+                    thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                    thisCmd.Parameters.AddWithValue("@Width", width)
+                    thisCmd.Parameters.AddWithValue("@Drop", drop)
+                    thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                    thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                    thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                    thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                    thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            If ordertype = "Regular" OrElse ordertype = "Rework" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            If ordertype = "Regular" AndAlso orderstatus = "Unsubmitted" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Updated"}
+            orderClass.Logs(dataLog)
+
+            Return "Success"
+        End If
+
+        Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
+    End Function
+
+    <WebMethod()>
     Public Shared Function RollerPartProcess(data As ProccessData) As String
         Dim designname As String = String.Empty
         Dim blindname As String = String.Empty
@@ -12598,6 +13081,245 @@ Partial Class Order_Method
                     thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
                     thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
                     thisCmd.Parameters.AddWithValue("@Width", width)
+                    thisCmd.Parameters.AddWithValue("@Drop", 0)
+                    thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                    thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                    thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                    thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                    thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            If ordertype = "Regular" OrElse ordertype = "Rework" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            If ordertype = "Builder" AndAlso orderstatus = "Unsubmitted" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Updated"}
+            orderClass.Logs(dataLog)
+
+            Return "Success"
+        End If
+
+        Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
+    End Function
+
+    <WebMethod()>
+    Public Shared Function RomanPartProcess(data As ProccessData) As String
+        Dim designname As String = String.Empty
+        Dim blindname As String = String.Empty
+        Dim productname As String = String.Empty
+        Dim pricegroupid As String = String.Empty
+        Dim ordertype As String = String.Empty
+        Dim orderstatus As String = String.Empty
+
+        If Not String.IsNullOrEmpty(data.designid) Then designname = orderClass.GetDesignName(data.designid)
+        If Not String.IsNullOrEmpty(data.blindtype) Then blindname = orderClass.GetBlindName(data.blindtype)
+        If Not String.IsNullOrEmpty(data.colourtype) Then productname = orderClass.GetProductName(data.colourtype)
+        If Not String.IsNullOrEmpty(data.headerid) Then pricegroupid = orderClass.GetPriceGroupByOrder(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then ordertype = orderClass.GetOrderType(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
+
+        Dim qty As Integer
+        Dim width As Integer
+        Dim drop As Integer = 0
+
+        Dim markup As Integer
+
+        Dim linearmetre As Decimal = 0
+        Dim squaremetre As Decimal = 0
+
+        Dim totalitems As Integer = 1
+
+        If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
+
+        If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
+        If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
+        If Not String.IsNullOrEmpty(data.notes) Then
+            If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
+                Return "SPECIAL INFORMATION MUST NOT CONTAIN: , & ` ' &= &+"
+            End If
+            If data.notes.Trim().Length > 1000 Then Return "MAXIMUM 1000 CHARACTERS !"
+        End If
+        If Not String.IsNullOrEmpty(data.markup) Then
+            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
+        End If
+
+        Dim groupname As String = String.Format("{0} - {1}", designname, productname)
+        Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
+
+        If data.itemaction = "create" OrElse data.itemaction = "copy" Then
+            For i As Integer = 1 To qty
+                Dim itemid As String = orderClass.GetNewOrderItemId()
+                Using thisConn As SqlConnection = New SqlConnection(myConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_RomanPart", thisConn)
+                        thisCmd.CommandType = CommandType.StoredProcedure
+                        thisCmd.Parameters.AddWithValue("@Id", itemid)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
+                        thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                        thisCmd.Parameters.AddWithValue("@Width", width)
+                        thisCmd.Parameters.AddWithValue("@Drop", drop)
+                        thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                        thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                        thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                        thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                        thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                        thisConn.Open()
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+                End Using
+
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+
+                Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Added"}
+                orderClass.Logs(dataLog)
+            Next
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Return "Success"
+        End If
+        If data.itemaction = "edit" OrElse data.itemaction = "view" Then
+            Dim itemid As String = data.itemid
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_RomanPart", thisConn)
+                    thisCmd.CommandType = CommandType.StoredProcedure
+                    thisCmd.Parameters.AddWithValue("@Id", itemid)
+                    thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                    thisCmd.Parameters.AddWithValue("@Width", width)
+                    thisCmd.Parameters.AddWithValue("@Drop", drop)
+                    thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                    thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                    thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                    thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                    thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            If ordertype = "Regular" OrElse ordertype = "Rework" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            If ordertype = "Regular" AndAlso orderstatus = "Unsubmitted" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Updated"}
+            orderClass.Logs(dataLog)
+
+            Return "Success"
+        End If
+
+        Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
+    End Function
+
+    <WebMethod()>
+    Public Shared Function SaphoraDrapePartProcess(data As ProccessData) As String
+        Dim designname As String = String.Empty
+        Dim blindname As String = String.Empty
+        Dim productname As String = String.Empty
+        Dim pricegroupid As String = String.Empty
+        Dim ordertype As String = String.Empty
+        Dim orderstatus As String = String.Empty
+
+        If Not String.IsNullOrEmpty(data.designid) Then designname = orderClass.GetDesignName(data.designid)
+        If Not String.IsNullOrEmpty(data.blindtype) Then blindname = orderClass.GetBlindName(data.blindtype)
+        If Not String.IsNullOrEmpty(data.colourtype) Then productname = orderClass.GetProductName(data.colourtype)
+
+        If Not String.IsNullOrEmpty(data.headerid) Then pricegroupid = orderClass.GetPriceGroupByOrder(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then ordertype = orderClass.GetOrderType(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
+
+        Dim qty As Integer
+        Dim width As Integer = 0
+        Dim markup As Integer
+
+        Dim linearmetre As Decimal = 0
+        Dim squaremetre As Decimal = 0
+
+        Dim totalitems As Integer = 1
+
+        If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
+
+        If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "PRODUCT IS REQUIRED !"
+        If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY ORDER !"
+        If Not String.IsNullOrEmpty(data.notes) Then
+            If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
+                Return "SPECIAL INFORMATION MUST NOT CONTAIN: , & ` ' &= &+"
+            End If
+            If data.notes.Trim().Length > 1000 Then Return "MAXIMUM 1000 CHARACTERS !"
+        End If
+        If Not String.IsNullOrEmpty(data.markup) Then
+            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP ORDER !"
+        End If
+
+        Dim groupName As String = String.Format("{0} - {1}", designname, productname)
+        Dim priceProductGroup As String = orderClass.GetPriceProductGroupId(groupName, data.designid, pricegroupid)
+
+        If data.itemaction = "create" OrElse data.itemaction = "copy" Then
+            For i As Integer = 1 To qty
+                Dim itemid As String = orderClass.GetNewOrderItemId()
+                Using thisConn As SqlConnection = New SqlConnection(myConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_SaphoraDrapePart", thisConn)
+                        thisCmd.CommandType = CommandType.StoredProcedure
+                        thisCmd.Parameters.AddWithValue("@Id", itemid)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
+                        thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceProductGroup), CType(DBNull.Value, Object), priceProductGroup))
+                        thisCmd.Parameters.AddWithValue("@Width", 0)
+                        thisCmd.Parameters.AddWithValue("@Drop", 0)
+                        thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                        thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                        thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                        thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                        thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                        thisConn.Open()
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+                End Using
+
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+
+                Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Added"}
+                orderClass.Logs(dataLog)
+            Next
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Return "Success"
+        End If
+        If data.itemaction = "edit" OrElse data.itemaction = "view" Then
+            Dim itemid As String = data.itemid
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_SaphoraDrapePart", thisConn)
+                    thisCmd.CommandType = CommandType.StoredProcedure
+                    thisCmd.Parameters.AddWithValue("@Id", itemid)
+                    thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceProductGroup), CType(DBNull.Value, Object), priceProductGroup))
+                    thisCmd.Parameters.AddWithValue("@Width", 0)
                     thisCmd.Parameters.AddWithValue("@Drop", 0)
                     thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
                     thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
@@ -12738,6 +13460,126 @@ Partial Class Order_Method
                 orderClass.FinalCostItem(data.headerid, itemid)
             End If
             If ordertype = "Builder" AndAlso ordertype = "Unsubmitted" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Updated"}
+            orderClass.Logs(dataLog)
+
+            Return "Success"
+        End If
+
+        Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
+    End Function
+
+    <WebMethod()>
+    Public Shared Function SoftRomanPartProcess(data As ProccessData) As String
+        Dim designname As String = String.Empty
+        Dim blindname As String = String.Empty
+        Dim productname As String = String.Empty
+        Dim pricegroupid As String = String.Empty
+        Dim ordertype As String = String.Empty
+        Dim orderstatus As String = String.Empty
+
+        If Not String.IsNullOrEmpty(data.designid) Then designname = orderClass.GetDesignName(data.designid)
+        If Not String.IsNullOrEmpty(data.blindtype) Then blindname = orderClass.GetBlindName(data.blindtype)
+        If Not String.IsNullOrEmpty(data.colourtype) Then productname = orderClass.GetProductName(data.colourtype)
+        If Not String.IsNullOrEmpty(data.headerid) Then pricegroupid = orderClass.GetPriceGroupByOrder(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then ordertype = orderClass.GetOrderType(data.headerid)
+        If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
+
+        Dim qty As Integer
+        Dim width As Integer
+        Dim drop As Integer = 0
+
+        Dim markup As Integer
+
+        Dim linearmetre As Decimal = 0
+        Dim squaremetre As Decimal = 0
+
+        Dim totalitems As Integer = 1
+
+        If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
+
+        If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
+        If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
+        If Not String.IsNullOrEmpty(data.notes) Then
+            If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
+                Return "SPECIAL INFORMATION MUST NOT CONTAIN: , & ` ' &= &+"
+            End If
+            If data.notes.Trim().Length > 1000 Then Return "MAXIMUM 1000 CHARACTERS !"
+        End If
+        If Not String.IsNullOrEmpty(data.markup) Then
+            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
+        End If
+
+        Dim groupname As String = String.Format("{0} - {1}", designname, productname)
+        Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
+
+        If data.itemaction = "create" OrElse data.itemaction = "copy" Then
+            For i As Integer = 1 To qty
+                Dim itemid As String = orderClass.GetNewOrderItemId()
+                Using thisConn As SqlConnection = New SqlConnection(myConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_SoftRomanPart", thisConn)
+                        thisCmd.CommandType = CommandType.StoredProcedure
+                        thisCmd.Parameters.AddWithValue("@Id", itemid)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
+                        thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                        thisCmd.Parameters.AddWithValue("@Width", width)
+                        thisCmd.Parameters.AddWithValue("@Drop", drop)
+                        thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                        thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                        thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                        thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                        thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                        thisConn.Open()
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+                End Using
+
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+
+                Dim dataLog As Object() = {"OrderDetails", itemid, data.loginid, "Order Item Added"}
+                orderClass.Logs(dataLog)
+            Next
+            orderClass.UpdateOrderFactory(data.headerid)
+
+            Return "Success"
+        End If
+        If data.itemaction = "edit" OrElse data.itemaction = "view" Then
+            Dim itemid As String = data.itemid
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_SoftRomanPart", thisConn)
+                    thisCmd.CommandType = CommandType.StoredProcedure
+                    thisCmd.Parameters.AddWithValue("@Id", itemid)
+                    thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                    thisCmd.Parameters.AddWithValue("@Width", width)
+                    thisCmd.Parameters.AddWithValue("@Drop", drop)
+                    thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
+                    thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
+                    thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
+                    thisCmd.Parameters.AddWithValue("@Notes", data.notes)
+                    thisCmd.Parameters.AddWithValue("@MarkUp", markup)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            If ordertype = "Regular" OrElse ordertype = "Rework" Then
+                orderClass.ResetPriceDetail(data.headerid, itemid)
+                orderClass.CalculatePrice(data.headerid, itemid)
+                orderClass.FinalCostItem(data.headerid, itemid)
+            End If
+            If ordertype = "Regular" AndAlso orderstatus = "Unsubmitted" Then
                 orderClass.ResetPriceDetail(data.headerid, itemid)
                 orderClass.CalculatePrice(data.headerid, itemid)
                 orderClass.FinalCostItem(data.headerid, itemid)
@@ -13053,7 +13895,7 @@ Partial Class Order_Method
     End Function
 
     <WebMethod()>
-    Public Shared Function SaphoraPartProcess(data As ProccessData) As String
+    Public Shared Function WindowPartProcess(data As ProccessData) As String
         Dim designname As String = String.Empty
         Dim blindname As String = String.Empty
         Dim productname As String = String.Empty
@@ -13064,13 +13906,14 @@ Partial Class Order_Method
         If Not String.IsNullOrEmpty(data.designid) Then designname = orderClass.GetDesignName(data.designid)
         If Not String.IsNullOrEmpty(data.blindtype) Then blindname = orderClass.GetBlindName(data.blindtype)
         If Not String.IsNullOrEmpty(data.colourtype) Then productname = orderClass.GetProductName(data.colourtype)
-
         If Not String.IsNullOrEmpty(data.headerid) Then pricegroupid = orderClass.GetPriceGroupByOrder(data.headerid)
         If Not String.IsNullOrEmpty(data.headerid) Then ordertype = orderClass.GetOrderType(data.headerid)
         If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
 
         Dim qty As Integer
-        Dim width As Integer = 0
+        Dim width As Integer
+        Dim drop As Integer = 0
+
         Dim markup As Integer
 
         Dim linearmetre As Decimal = 0
@@ -13081,9 +13924,9 @@ Partial Class Order_Method
         If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
 
         If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
-        If String.IsNullOrEmpty(data.colourtype) Then Return "PRODUCT IS REQUIRED !"
+        If String.IsNullOrEmpty(data.colourtype) Then Return "VENETIAN COLOUR IS REQUIRED !"
         If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
-        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY ORDER !"
+        If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
         If Not String.IsNullOrEmpty(data.notes) Then
             If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
                 Return "SPECIAL INFORMATION MUST NOT CONTAIN: , & ` ' &= &+"
@@ -13091,24 +13934,24 @@ Partial Class Order_Method
             If data.notes.Trim().Length > 1000 Then Return "MAXIMUM 1000 CHARACTERS !"
         End If
         If Not String.IsNullOrEmpty(data.markup) Then
-            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP ORDER !"
+            If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
         End If
 
-        Dim groupName As String = String.Format("{0} - {1}", designname, productname)
-        Dim priceProductGroup As String = orderClass.GetPriceProductGroupId(groupName, data.designid, pricegroupid)
+        Dim groupname As String = String.Format("{0} - {1}", designname, productname)
+        Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
 
         If data.itemaction = "create" OrElse data.itemaction = "copy" Then
             For i As Integer = 1 To qty
                 Dim itemid As String = orderClass.GetNewOrderItemId()
                 Using thisConn As SqlConnection = New SqlConnection(myConn)
-                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_SaphoraPart", thisConn)
+                    Using thisCmd As New SqlCommand("sp_OrderDetails_Insert_WindowPart", thisConn)
                         thisCmd.CommandType = CommandType.StoredProcedure
                         thisCmd.Parameters.AddWithValue("@Id", itemid)
                         thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
                         thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
-                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceProductGroup), CType(DBNull.Value, Object), priceProductGroup))
-                        thisCmd.Parameters.AddWithValue("@Width", 0)
-                        thisCmd.Parameters.AddWithValue("@Drop", 0)
+                        thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                        thisCmd.Parameters.AddWithValue("@Width", width)
+                        thisCmd.Parameters.AddWithValue("@Drop", drop)
                         thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
                         thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
                         thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
@@ -13133,13 +13976,13 @@ Partial Class Order_Method
         If data.itemaction = "edit" OrElse data.itemaction = "view" Then
             Dim itemid As String = data.itemid
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_SaphoraPart", thisConn)
+                Using thisCmd As New SqlCommand("sp_OrderDetails_Update_WindowPart", thisConn)
                     thisCmd.CommandType = CommandType.StoredProcedure
                     thisCmd.Parameters.AddWithValue("@Id", itemid)
                     thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
-                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceProductGroup), CType(DBNull.Value, Object), priceProductGroup))
-                    thisCmd.Parameters.AddWithValue("@Width", 0)
-                    thisCmd.Parameters.AddWithValue("@Drop", 0)
+                    thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                    thisCmd.Parameters.AddWithValue("@Width", width)
+                    thisCmd.Parameters.AddWithValue("@Drop", drop)
                     thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
                     thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
                     thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
@@ -13155,7 +13998,7 @@ Partial Class Order_Method
                 orderClass.CalculatePrice(data.headerid, itemid)
                 orderClass.FinalCostItem(data.headerid, itemid)
             End If
-            If ordertype = "Builder" AndAlso orderstatus = "Unsubmitted" Then
+            If ordertype = "Regular" AndAlso orderstatus = "Unsubmitted" Then
                 orderClass.ResetPriceDetail(data.headerid, itemid)
                 orderClass.CalculatePrice(data.headerid, itemid)
                 orderClass.FinalCostItem(data.headerid, itemid)
@@ -13170,6 +14013,8 @@ Partial Class Order_Method
 
         Return "PLEASE CONTACT YOUR CUSTOMER SERVICE !"
     End Function
+
+
 
     'DETAIL
 

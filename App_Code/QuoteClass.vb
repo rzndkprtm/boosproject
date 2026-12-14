@@ -619,7 +619,19 @@ Public Class QuoteClass
                 If designName = "Evolve Part Ocean" Then
                     itemDescription = invoiceName
                 End If
+                If designName = "Outdoor Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Panel Glide Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Privacy Part" Then
+                    itemDescription = invoiceName
+                End If
                 If designName = "Roller Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Roman Part" Then
                     itemDescription = invoiceName
                 End If
                 If designName = "Saphora Drape Part" Then
@@ -631,10 +643,16 @@ Public Class QuoteClass
                 If designName = "Skyline Part Ocean" Then
                     itemDescription = invoiceName
                 End If
-                If designName = "Vertical Part Ocean" Then
+                If designName = "Soft Roman Part" Then
                     itemDescription = invoiceName
                 End If
-                If designName = "Venetian Part Ocean" Then
+                If designName = "Venetian Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Vertical Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Window" Then
                     itemDescription = invoiceName
                 End If
 
@@ -1273,7 +1291,19 @@ Public Class QuoteClass
                 If designName = "Evolve Part Ocean" Then
                     itemDescription = productName
                 End If
+                If designName = "Outdoor Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Panel Glide Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Privacy Part" Then
+                    itemDescription = productName
+                End If
                 If designName = "Roller Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Roman Part" Then
                     itemDescription = productName
                 End If
                 If designName = "Saphora Drape Part" Then
@@ -1285,10 +1315,16 @@ Public Class QuoteClass
                 If designName = "Shutter Part Ocean" Then
                     itemDescription = productName
                 End If
+                If designName = "Soft Roman Part" Then
+                    itemDescription = productName
+                End If
                 If designName = "Venetian Part" Then
                     itemDescription = productName
                 End If
                 If designName = "Vertical Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Window Part" Then
                     itemDescription = productName
                 End If
 
@@ -1918,7 +1954,19 @@ Public Class QuoteClass
                 If designName = "Evolve Part Ocean" Then
                     itemDescription = productName
                 End If
+                If designName = "Outdoor Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Panel Glide Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Privacy Part" Then
+                    itemDescription = productName
+                End If
                 If designName = "Roller Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Roman Part" Then
                     itemDescription = productName
                 End If
                 If designName = "Saphora Drape Part" Then
@@ -1930,10 +1978,16 @@ Public Class QuoteClass
                 If designName = "Skyline Part Ocean" Then
                     itemDescription = productName
                 End If
+                If designName = "Soft Roman Part" Then
+                    itemDescription = productName
+                End If
                 If designName = "Venetian Part" Then
                     itemDescription = productName
                 End If
                 If designName = "Vertical Part" Then
+                    itemDescription = productName
+                End If
+                If designName = "Window Part" Then
                     itemDescription = productName
                 End If
 
@@ -2258,9 +2312,6 @@ Public Class QuoteBuilderEvents
 
         Dim img As Image = Image.GetInstance(imagePath)
         img.ScaleToFit(150, 60)
-        'If Me.companyId = "3" Then
-        '    img.ScaleToFit(180, 100)
-        'End If
 
         Dim imgCell As New PdfPCell(img)
         imgCell.Border = 0

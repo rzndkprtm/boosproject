@@ -608,10 +608,10 @@ Public Class InvoiceClass
                 If designName = "Evolve Part Ocean" Then
                     itemDescription = invoiceName
                 End If
-                If designName = "Outdoor Ocean" Then
+                If designName = "Outdoor Part" Then
                     itemDescription = invoiceName
                 End If
-                If designName = "Panel Glide Ocean" Then
+                If designName = "Panel Glide Part" Then
                     itemDescription = invoiceName
                 End If
                 If designName = "Privacy Part" Then
@@ -847,10 +847,6 @@ Public Class InvoiceClass
                     itemDescription = String.Format("{0} {1}", invoiceName, size)
                     namaBarang = "Evolve Shutter"
                 End If
-                If designName = "Evolve Shutter Ocean" Then
-                    itemDescription = String.Format("{0} {1}", invoiceName, size)
-                    namaBarang = "Evolve Shutter"
-                End If
                 If designName = "Linea Valance" Then
                     itemDescription = String.Format("{0} ({1}mm)", invoiceName, width)
                     namaBarang = designName
@@ -962,7 +958,27 @@ Public Class InvoiceClass
                     itemDescription = invoiceName
                     namaBarang = designName
                 End If
+                If designName = "Evolve Part Express" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
+                If designName = "Outdoor Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
+                If designName = "Panel Glide Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
+                If designName = "Privacy Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
                 If designName = "Roller Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
+                If designName = "Roman Part" Then
                     itemDescription = invoiceName
                     namaBarang = designName
                 End If
@@ -974,11 +990,19 @@ Public Class InvoiceClass
                     itemDescription = invoiceName
                     namaBarang = "PVC Shutter"
                 End If
+                If designName = "Soft Roman Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
                 If designName = "Venetian Part" Then
                     itemDescription = invoiceName
                     namaBarang = designName
                 End If
                 If designName = "Vertical Part" Then
+                    itemDescription = invoiceName
+                    namaBarang = designName
+                End If
+                If designName = "Window Part" Then
                     itemDescription = invoiceName
                     namaBarang = designName
                 End If
@@ -1297,7 +1321,16 @@ Public Class InvoiceClass
                 If designName = "Door" Then
                     itemDescription = String.Format("{0} {1} {2}", invoiceName, frameColour, size)
                 End If
+                If designName = "Evolve Shutter Express" Then
+                    itemDescription = String.Format("{0} {1}", invoiceName, size)
+                End If
+                If designName = "Evolve Shutter Ocean" Then
+                    itemDescription = String.Format("{0} {1}", invoiceName, size)
+                End If
                 If designName = "Linea Valance" Then
+                    itemDescription = String.Format("{0} {1}mm", invoiceName, width)
+                End If
+                If designName = "Outdoor" Then
                     itemDescription = String.Format("{0} {1}mm", invoiceName, width)
                 End If
                 If designName = "Panel Glide" Then
@@ -1340,20 +1373,11 @@ Public Class InvoiceClass
                 If designName = "Skyline Shutter Express" Then
                     itemDescription = String.Format("{0} {1}", invoiceName, size)
                 End If
-                If designName = "Skyline Part Express" Then
-                    itemDescription = invoiceName
-                End If
                 If designName = "Skyline Shutter Ocean" Then
                     itemDescription = String.Format("{0} {1}", invoiceName, size)
                 End If
-                If designName = "Skyline Part Ocean" Then
-                    itemDescription = invoiceName
-                End If
                 If designName = "Venetian Blind" Then
                     itemDescription = String.Format("{0} {1}", invoiceName, size)
-                End If
-                If designName = "Venetian Part" Then
-                    itemDescription = invoiceName
                 End If
                 If designName = "Vertical" Then
                     Dim fabricColourName As String = GetFabricColourName(fabricColourId)
@@ -1369,6 +1393,64 @@ Public Class InvoiceClass
                 End If
                 If designName = "Window" Then
                     itemDescription = String.Format("{0} {1} {2}", invoiceName, frameColour, size)
+                End If
+
+                If designName = "Aluminium Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Cellular Shades Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Curtain Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Design Shades Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Door Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Evolve Part Express" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Evolve Part Ocean" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Outdoor Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Panel Glide Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Privacy Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Roller Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Roman Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Saphora Drape Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Skyline Part Express" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Skyline Part Ocean" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Soft Roman Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Venetian Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Vertical Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Window Part" Then
+                    itemDescription = invoiceName
                 End If
 
                 If designType = "Blinds" OrElse designType = "Shutters" Then
