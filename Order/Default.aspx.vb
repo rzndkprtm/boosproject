@@ -918,8 +918,6 @@ Partial Class Order_Default
                 ddlStatus.Items.Add(New ListItem("Unshipment", "Unshipment"))
             End If
             If Session("RoleName") = "Trader" Then
-                ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
-                ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
                 ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
                 ddlStatus.Items.Add(New ListItem("Completed", "Completed"))
             End If
