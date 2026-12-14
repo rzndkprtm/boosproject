@@ -312,6 +312,9 @@ Partial Public Class SiteMaster
                 liCustomer.Visible = True
                 liPrice.Visible = True
             End If
+            If Session("RoleName") = "Trader" Then
+                liGuide.Visible = True
+            End If
             If Session("RoleName") = "Export" Then
                 liGuide.Visible = True
                 liTicket.Visible = True

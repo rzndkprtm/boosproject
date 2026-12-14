@@ -275,7 +275,7 @@ Partial Class Order_Detail_Default
             Dim thisId As String = lblHeaderId.Text
 
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Active=0, Download='No' WHERE Id=@Id; DELETE FROM OrderSales WHERE Id=@Id", thisConn)
+                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Active=0, Download='No' WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id", thisConn)
                     thisCmd.Parameters.AddWithValue("@Id", thisId)
                     thisConn.Open()
                     thisCmd.ExecuteNonQuery()
@@ -519,7 +519,7 @@ Partial Class Order_Detail_Default
                 Dim packingNumber As String = lblOrderId.Text
 
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET SubmittedDate=GETDATE(), Status=@Status, InvoiceNumber=@InvoiceNumber, Payment=0, Amount=0, PackingNumber=@PackingNumber WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET SubmittedDate=GETDATE(), Status=@Status, InvoiceNumber=@InvoiceNumber, Payment=0, PackingNumber=@PackingNumber WHERE Id=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
                         thisCmd.Parameters.AddWithValue("@Status", newStatus)
                         thisCmd.Parameters.AddWithValue("@InvoiceNumber", invoiceNumber)
@@ -641,7 +641,7 @@ Partial Class Order_Detail_Default
             Using thisConn As New SqlConnection(myConn)
                 thisConn.Open()
 
-                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET SubmittedDate=NULL, ProductionDate=NULL, OnHoldDate=NULL, Status='Unsubmitted', Download='No', DownloadDate=NULL, ShipmentDate=NULL, ShipmentNumber=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, Amount=0, PackingNumber=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE Id=@Id", thisConn)
+                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET SubmittedDate=NULL, ProductionDate=NULL, OnHoldDate=NULL, Status='Unsubmitted', Download='No', DownloadDate=NULL, ShipmentDate=NULL, ShipmentNumber=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, PackingNumber=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id", thisConn)
                     thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
                     thisCmd.ExecuteNonQuery()
                 End Using
@@ -688,7 +688,7 @@ Partial Class Order_Detail_Default
                 stringQuery = "UPDATE OrderHeaders SET Status='In Production', ProductionDate=GETDATE(), OnHoldDate=NULL, Download='Yes' WHERE Id=@Id"
             End If
             If lblOrderStatus.Text = "Shipped Out" Then
-                stringQuery = "UPDATE OrderHeaders SET Status='In Production', ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE Id=@Id"
+                stringQuery = "UPDATE OrderHeaders SET Status='In Production', ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id"
             End If
 
             Using thisConn As New SqlConnection(myConn)
@@ -768,24 +768,27 @@ Partial Class Order_Detail_Default
             End If
 
             If msgErrorShipmentOrder.InnerText = "" Then
-                'Dim thisData As DataRow = orderClass.GetDataRow("SELECT SUM(SellPrice) AS SellPrice, SUM(BuyPrice) AS BuyPrice, SUM(FactoryPrice) AS FactoryPrice FROM OrderCostings WHERE HeaderId='" & lblHeaderId.Text & "' AND Type='Final'")
-                'Dim priceSell As Decimal = If(IsDBNull(thisData("SellPrice")), 0D, CDec(thisData("SellPrice")))
-                'Dim priceBuy As Decimal = If(IsDBNull(thisData("BuyPrice")), 0D, CDec(thisData("BuyPrice")))
-                'Dim priceFactory As Decimal = If(IsDBNull(thisData("FactoryPrice")), 0D, CDec(thisData("FactoryPrice")))
+                Dim thisData As DataRow = orderClass.GetDataRow("SELECT SUM(SellPrice) AS SellPrice, SUM(BuyPrice) AS BuyPrice, SUM(FactoryPrice) AS FactoryPrice FROM OrderCostings WHERE HeaderId='" & lblHeaderId.Text & "' AND Type='Final'")
+                Dim priceSell As Decimal = If(IsDBNull(thisData("SellPrice")), 0D, CDec(thisData("SellPrice")))
+                Dim priceBuy As Decimal = If(IsDBNull(thisData("BuyPrice")), 0D, CDec(thisData("BuyPrice")))
+                Dim priceFactory As Decimal = If(IsDBNull(thisData("FactoryPrice")), 0D, CDec(thisData("FactoryPrice")))
 
-                'Dim finalSell As Decimal = priceSell + (priceSell * 10 / 100)
-                'Dim finalBuy As Decimal = priceBuy + (priceBuy * 10 / 100)
-                'Dim finalFactory As Decimal = priceFactory + (priceFactory * 10 / 100)
-                'If lblCompanyId.Text = "3" Then
-                '    finalSell = priceSell + (priceSell * 11 / 100)
-                '    finalBuy = priceBuy + (priceBuy * 11 / 100)
-                '    finalFactory = priceFactory + (priceFactory * 11 / 100)
-                'End If
+                Dim finalSell As Decimal = priceSell + (priceSell * 10 / 100)
+                Dim finalBuy As Decimal = priceBuy + (priceBuy * 10 / 100)
+                Dim finalFactory As Decimal = priceFactory + (priceFactory * 10 / 100)
+                If lblCompanyId.Text = "3" Then
+                    finalSell = priceSell + (priceSell * 11 / 100)
+                    finalBuy = priceBuy + (priceBuy * 11 / 100)
+                    finalFactory = priceFactory + (priceFactory * 11 / 100)
+                End If
+
+                Dim amountSell As Decimal = 0D
+                If lblOrderPaid.Text = "Paid" Then amountSell = finalSell
 
                 Using thisConn As New SqlConnection(myConn)
                     thisConn.Open()
 
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Shipped Out', ShipmentNumber=@ShipmentNumber, ShipmentDate=@ShipmentDate, ContainerNumber=@ContainerNumber, ContainerETA=@ContainerETA, Courier=@Courier WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Shipped Out', ShipmentNumber=@ShipmentNumber, ShipmentDate=@ShipmentDate, ContainerNumber=@ContainerNumber, ContainerETA=@ContainerETA, Courier=@Courier WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id; ", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
                         thisCmd.Parameters.AddWithValue("@ShipmentNumber", txtShipmentNumber.Text.Trim())
                         thisCmd.Parameters.AddWithValue("@ShipmentDate", If(String.IsNullOrEmpty(txtShipmentDate.Text), CType(DBNull.Value, Object), txtShipmentDate.Text))
@@ -795,14 +798,22 @@ Partial Class Order_Detail_Default
                         thisCmd.ExecuteNonQuery()
                     End Using
 
-                    'Using thisCmd As SqlCommand = New SqlCommand("DELETE FROM OrderSales WHERE Id=@Id; INSERT INTO OrderSales VALUES (@Id, @SellPrice, @BuyPrice, @FactoryPrice, @SellPaid, @BuyPaid, @FactoryPaid, NULL, NULL, NULL)", thisConn)
-                    '    thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                    '    thisCmd.Parameters.AddWithValue("@SellPrice", finalSell)
-                    '    thisCmd.Parameters.AddWithValue("@BuyPrice", finalBuy)
-                    '    thisCmd.Parameters.AddWithValue("@FactoryPrice", finalFactory)
-                    '    thisCmd.Parameters.AddWithValue("@SellPaid", 0)
-                    '    thisCmd.Parameters.AddWithValue("@BuyPaid", 0)
-                    '    thisCmd.Parameters.AddWithValue("@FactoryPaid", 0)
+                    'Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Sell', InvoiceNumber, InvoiceDate, DueDate, Collector, Payment, PaymentDate, @Price, @Amount, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                    '    thisCmd.Parameters.AddWithValue("@HeaderId", lblHeaderId.Text)
+                    '    thisCmd.Parameters.AddWithValue("@Price", finalSell)
+                    '    thisCmd.Parameters.AddWithValue("@Amount", amountSell)
+                    '    thisCmd.ExecuteNonQuery()
+                    'End Using
+
+                    'Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Buy', InvoiceNumber, NULL, NULL, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                    '    thisCmd.Parameters.AddWithValue("@HeaderId", lblHeaderId.Text)
+                    '    thisCmd.Parameters.AddWithValue("@Price", finalBuy)
+                    '    thisCmd.ExecuteNonQuery()
+                    'End Using
+
+                    'Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Factory', InvoiceNumber, NULL, DueDate, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                    '    thisCmd.Parameters.AddWithValue("@HeaderId", lblHeaderId.Text)
+                    '    thisCmd.Parameters.AddWithValue("@Price", finalFactory)
                     '    thisCmd.ExecuteNonQuery()
                     'End Using
 
@@ -863,7 +874,7 @@ Partial Class Order_Detail_Default
 
             If msgErrorCancelOrder.InnerText = "" Then
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Canceled', CanceledDate=GETDATE(), ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, Amount=0, PackingNumber=NULL, Download='No' WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Canceled', CanceledDate=GETDATE(), ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, PackingNumber=NULL, Download='No' WHERE Id=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
                         thisCmd.Parameters.AddWithValue("@StatusDescription", txtCancelDescription.Text.Trim())
                         thisConn.Open()
@@ -1230,14 +1241,8 @@ Partial Class Order_Detail_Default
                     End Using
                 End If
 
-                Dim amount As Decimal = orderClass.GetItemData_Decimal("SELECT (SUM(SellPrice) * 1.10) AS SumPrice FROM OrderCostings WHERE HeaderId='" & lblHeaderId.Text & "' AND Type='Final'")
-                If lblCompanyId.Text = "3" Then
-                    amount = orderClass.GetItemData_Decimal("SELECT (SUM(SellPrice) * 1.11) AS SumPrice FROM OrderCostings WHERE HeaderId='" & lblHeaderId.Text & "' AND Type='Final'")
-                End If
-
-                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET PaymentDate=GETDATE(), DueDate=NULL, Payment=1, Amount=@Amount WHERE Id=@Id", thisConn)
+                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET PaymentDate=GETDATE(), DueDate=NULL, Payment=1 WHERE Id=@Id", thisConn)
                     thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                    thisCmd.Parameters.AddWithValue("@Amount", amount)
                     thisCmd.ExecuteNonQuery()
                 End Using
 
@@ -1377,12 +1382,8 @@ Partial Class Order_Detail_Default
         MessageError_InvoiceData(False, String.Empty)
         Dim thisScript As String = "window.onload = function() { showInvoiceData(); };"
         Try
-            Dim amount As Decimal = 0D
-            If ddlPayment.SelectedValue = "1" Then
-                amount = orderClass.GetItemData_Decimal("SELECT (SUM(SellPrice) * 1.10) AS SumPrice FROM OrderCostings WHERE HeaderId='" & lblHeaderId.Text & "' AND Type='Final'")
-            End If
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET InvoiceNumber=@InvoiceNumber, Collector=@Collector, InvoiceDate=@InvoiceDate, PaymentDate=@PaymentDate, DueDate=@DueDate, Payment=@Payment, Amount=@Amount WHERE Id=@Id;", thisConn)
+                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET InvoiceNumber=@InvoiceNumber, Collector=@Collector, InvoiceDate=@InvoiceDate, PaymentDate=@PaymentDate, DueDate=@DueDate, Payment=@Payment WHERE Id=@Id;", thisConn)
                     thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
                     thisCmd.Parameters.AddWithValue("@InvoiceNumber", txtInvoiceNumber.Text.Trim())
                     thisCmd.Parameters.AddWithValue("@Collector", If(String.IsNullOrEmpty(ddlCollector.SelectedValue), CType(DBNull.Value, Object), ddlCollector.SelectedValue))
@@ -1390,7 +1391,6 @@ Partial Class Order_Detail_Default
                     thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtPaymentDate.Text), CType(DBNull.Value, Object), txtPaymentDate.Text))
                     thisCmd.Parameters.AddWithValue("@DueDate", If(String.IsNullOrEmpty(txtDueDate.Text), CType(DBNull.Value, Object), txtDueDate.Text))
                     thisCmd.Parameters.AddWithValue("@Payment", ddlPayment.SelectedValue)
-                    thisCmd.Parameters.AddWithValue("@Amount", amount)
                     thisConn.Open()
                     thisCmd.ExecuteNonQuery()
                 End Using
@@ -2195,11 +2195,6 @@ Partial Class Order_Detail_Default
             ddlPayment.SelectedValue = Convert.ToInt32(headerData("Payment"))
             lblOrderPaid.Text = headerData("OrderPaid").ToString()
 
-            If Session("RoleName") = "Developer" OrElse Session("RoleName") = "IT" Then
-                divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                divInvoicing.Style.Add("cursor", "pointer")
-            End If
-
             ' BIND SHIPMENT
             lblShipmentNumber.Text = "-"
             lblShipmentDate.Text = "-"
@@ -2378,6 +2373,9 @@ Partial Class Order_Detail_Default
                     If lblDownloadBoe.Text = "No" OrElse lblDownloadBoe.Text = "Done" Then
                         aMoreDownloadBOE.Visible = True
                     End If
+
+                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
+                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Quoted" Then
                     btnEditOrder.Visible = True
@@ -2403,6 +2401,9 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
+
+                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
+                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Waiting Proforma" Then
                     btnEditOrder.Visible = True
@@ -2435,6 +2436,9 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
+
+                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
+                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Proforma Sent" Then
                     btnEditOrder.Visible = True
@@ -2467,6 +2471,9 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
+
+                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
+                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Pending Payment" Then
                     btnEditOrder.Visible = True
@@ -2500,6 +2507,9 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
+
+                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
+                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Payment Received" Then
                     btnEditOrder.Visible = True
@@ -2533,6 +2543,9 @@ Partial Class Order_Detail_Default
                     If lblDownloadBoe.Text = "No" OrElse lblDownloadBoe.Text = "Done" Then
                         aMoreDownloadBOE.Visible = True
                     End If
+
+                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
+                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "New Order" Then
                     btnEditOrder.Visible = True
@@ -2568,6 +2581,9 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
+
+                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
+                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "In Production" Then
                     btnEditOrder.Visible = True
@@ -2649,6 +2665,9 @@ Partial Class Order_Detail_Default
                     If lblDownloadBoe.Text = "No" OrElse lblDownloadBoe.Text = "Done" Then
                         aMoreDownloadBOE.Visible = True
                     End If
+
+                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
+                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Shipped Out" Then
                     btnInvoice.Visible = True
@@ -2657,8 +2676,6 @@ Partial Class Order_Detail_Default
                         liDividerInvoiceCustom.Visible = True
                         btnInvoiceCustom.Visible = True
                     End If
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
 
                     btnUpdateStatus.Visible = True
                     aProductionOrder.Visible = True
@@ -2681,11 +2698,6 @@ Partial Class Order_Detail_Default
                 End If
                 If lblOrderStatus.Text = "Completed" Then
                     btnInvoice.Visible = True
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                    End If
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
 
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
@@ -2705,9 +2717,6 @@ Partial Class Order_Detail_Default
 
                 divShipmentAction.Attributes.Add("onclick", "showShipmentOrder()")
                 divShipmentAction.Style.Add("cursor", "pointer")
-
-                divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                divInvoicing.Style.Add("cursor", "pointer")
             End If
             If Session("RoleName") = "IT" Then
                 aDuplicateOrder.Visible = True
@@ -2943,8 +2952,6 @@ Partial Class Order_Detail_Default
                     aCompleteOrder.Visible = True
 
                     btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
 
                     btnPackingList.Visible = True
                     btnJob.Visible = True
@@ -3225,8 +3232,6 @@ Partial Class Order_Detail_Default
                             liDividerInvoiceCustom.Visible = True
                             btnInvoiceCustom.Visible = True
                         End If
-                        liDividerInvoice.Visible = True
-                        aUpdateInvoiceData.Visible = True
 
                         btnPackingList.Visible = True
                         btnJob.Visible = True
@@ -3533,8 +3538,6 @@ Partial Class Order_Detail_Default
                 End If
                 If lblOrderStatus.Text = "Shipped Out" Then
                     btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
 
                     btnUpdateStatus.Visible = True
                     aCompleteOrder.Visible = True
@@ -3770,8 +3773,6 @@ Partial Class Order_Detail_Default
                     aCompleteOrder.Visible = True
 
                     btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
 
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True

@@ -53,26 +53,29 @@ Partial Class Ticket_Default
 
             Dim unreadCount As Integer = 0
 
-            Using thisConn As New SqlConnection(myConn)
-                Dim thisSql As String = "SELECT COUNT(*) FROM TicketMessages CM INNER JOIN Tickets T ON T.Id=CM.TicketId LEFT JOIN Logins L ON T.LoginId=L.Id LEFT JOIN Customers C ON L.CustomerId=C.Id WHERE ((@IsInternal=1 AND CM.SenderType='Customer') OR (@IsInternal=0 AND CM.SenderType='Internal' AND T.LoginId=@LoginId) OR (@IsInternal=1 AND CM.SenderType='Internal' AND CM.SenderId<>@LoginId)) AND NOT EXISTS (SELECT 1 FROM STRING_SPLIT(ISNULL(CM.ReadBy, ''), ',') S WHERE LTRIM(RTRIM(S.value))=CAST(@LoginId AS NVARCHAR(20)))"
-                If Not isInternal Then
-                    thisSql &= " AND T.LoginId=@LoginId"
-                End If
-                If roleName = "Sales" OrElse roleName = "Account" Then
-                    thisSql &= " AND C.CompanyId=@CompanyId"
-                End If
-                Using thisCmd As New SqlCommand(thisSql, thisConn)
-                    thisCmd.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId
-                    thisCmd.Parameters.Add("@IsInternal", SqlDbType.Bit).Value = isInternal
-
-                    If roleName = "Sales" OrElse roleName = "Account" Then
-                        thisCmd.Parameters.Add("@CompanyId", SqlDbType.NVarChar, 50).Value = companyId
+            If Not roleName = "Trader" Then
+                Using thisConn As New SqlConnection(myConn)
+                    Dim thisSql As String = "SELECT COUNT(*) FROM TicketMessages CM INNER JOIN Tickets T ON T.Id=CM.TicketId LEFT JOIN Logins L ON T.LoginId=L.Id LEFT JOIN Customers C ON L.CustomerId=C.Id WHERE ((@IsInternal=1 AND CM.SenderType='Customer') OR (@IsInternal=0 AND CM.SenderType='Internal' AND T.LoginId=@LoginId) OR (@IsInternal=1 AND CM.SenderType='Internal' AND CM.SenderId<>@LoginId)) AND NOT EXISTS (SELECT 1 FROM STRING_SPLIT(ISNULL(CM.ReadBy, ''), ',') S WHERE LTRIM(RTRIM(S.value))=CAST(@LoginId AS NVARCHAR(20)))"
+                    If Not isInternal Then
+                        thisSql &= " AND T.LoginId=@LoginId"
                     End If
+                    If roleName = "Sales" OrElse roleName = "Account" Then
+                        thisSql &= " AND C.CompanyId=@CompanyId"
+                    End If
+                    Using thisCmd As New SqlCommand(thisSql, thisConn)
+                        thisCmd.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId
+                        thisCmd.Parameters.Add("@IsInternal", SqlDbType.Bit).Value = isInternal
 
-                    thisConn.Open()
-                    unreadCount = Convert.ToInt32(thisCmd.ExecuteScalar())
+                        If roleName = "Sales" OrElse roleName = "Account" Then
+                            thisCmd.Parameters.Add("@CompanyId", SqlDbType.NVarChar, 50).Value = companyId
+                        End If
+
+                        thisConn.Open()
+                        unreadCount = Convert.ToInt32(thisCmd.ExecuteScalar())
+                    End Using
                 End Using
-            End Using
+            End If
+
             Return New With {.success = True, .count = unreadCount}
         Catch ex As Exception
             Return New With {.success = False, .count = 0, .message = ex.Message}

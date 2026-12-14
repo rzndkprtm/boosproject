@@ -242,7 +242,7 @@ Partial Class Order_Default
 
             If thisStatus = "Delete Order" Then
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Active=0, Download='No' WHERE Id=@Id; DELETE FROM OrderSales WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Active=0, Download='No' WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
                         thisConn.Open()
                         thisCmd.ExecuteNonQuery()
@@ -257,7 +257,7 @@ Partial Class Order_Default
 
             If thisStatus = "Unsubmit Order" Then
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET SubmittedDate=NULL, ProductionDate=NULL, OnHoldDate=NULL, Status='Unsubmitted', Download='No', DownloadDate=NULL, ShipmentDate=NULL, ShipmentNumber=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, Amount=0, PackingNumber=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET SubmittedDate=NULL, ProductionDate=NULL, OnHoldDate=NULL, Status='Unsubmitted', Download='No', DownloadDate=NULL, ShipmentDate=NULL, ShipmentNumber=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, PackingNumber=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
                         thisConn.Open()
                         thisCmd.ExecuteNonQuery()
@@ -321,7 +321,7 @@ Partial Class Order_Default
                     stringQuery = "UPDATE OrderHeaders SET Status='In Production', ProductionDate=GETDATE(), OnHoldDate=NULL, Download='Yes' WHERE Id=@Id;"
                 End If
                 If thisOldStatus = "Shipped Out" Then
-                    stringQuery = "UPDATE OrderHeaders SET Status='In Production', ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE Id=@Id"
+                    stringQuery = "UPDATE OrderHeaders SET Status='In Production', ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id"
                 End If
 
                 Using thisConn As New SqlConnection(myConn)
@@ -362,14 +362,8 @@ Partial Class Order_Default
                         thisCmd.ExecuteNonQuery()
                     End Using
 
-                    Dim amount As Decimal = orderClass.GetItemData_Decimal("SELECT (SUM(SellPrice) * 1.10) AS SumPrice FROM OrderCostings WHERE HeaderId='" & thisId & "' AND Type='Final'")
-                    If companyId = "3" Then
-                        amount = orderClass.GetItemData_Decimal("SELECT (SUM(SellPrice) * 1.10) AS SumPrice FROM OrderCostings WHERE HeaderId='" & thisId & "' AND Type='Final'")
-                    End If
-
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET PaymentDate=GETDATE(), DueDate=NULL, Payment=1, Amount=@Amount WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET PaymentDate=GETDATE(), DueDate=NULL, Payment=1 WHERE Id=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
-                        thisCmd.Parameters.AddWithValue("@Amount", amount)
                         thisCmd.ExecuteNonQuery()
                     End Using
 
@@ -607,24 +601,29 @@ Partial Class Order_Default
                 Dim thisId As String = txtShipmentOrderId.Text
                 Dim thisCompanyId As String = txtShipmentCompanyId.Text
 
-                'Dim thisData As DataRow = orderClass.GetDataRow("SELECT SUM(SellPrice) AS SellPrice, SUM(BuyPrice) AS BuyPrice, SUM(FactoryPrice) AS FactoryPrice FROM OrderCostings WHERE HeaderId='" & thisId & "' AND Type='Final'")
-                'Dim priceSell As Decimal = If(IsDBNull(thisData("SellPrice")), 0D, CDec(thisData("SellPrice")))
-                'Dim priceBuy As Decimal = If(IsDBNull(thisData("BuyPrice")), 0D, CDec(thisData("BuyPrice")))
-                'Dim priceFactory As Decimal = If(IsDBNull(thisData("FactoryPrice")), 0D, CDec(thisData("FactoryPrice")))
+                Dim statusPaid As Boolean = orderClass.GetItemData_Boolean("SELECT Payment FROM OrderHeaders WHERE Id='" & statusPaid & "'")
 
-                'Dim finalSell As Decimal = priceSell + (priceSell * 10 / 100)
-                'Dim finalBuy As Decimal = priceBuy + (priceBuy * 10 / 100)
-                'Dim finalFactory As Decimal = priceFactory + (priceFactory * 10 / 100)
-                'If thisCompanyId = "3" Then
-                '    finalSell = priceSell + (priceSell * 11 / 100)
-                '    finalBuy = priceBuy + (priceBuy * 11 / 100)
-                '    finalFactory = priceFactory + (priceFactory * 11 / 100)
-                'End If
+                Dim thisData As DataRow = orderClass.GetDataRow("SELECT SUM(SellPrice) AS SellPrice, SUM(BuyPrice) AS BuyPrice, SUM(FactoryPrice) AS FactoryPrice FROM OrderCostings WHERE HeaderId='" & thisId & "' AND Type='Final'")
+                Dim priceSell As Decimal = If(IsDBNull(thisData("SellPrice")), 0D, CDec(thisData("SellPrice")))
+                Dim priceBuy As Decimal = If(IsDBNull(thisData("BuyPrice")), 0D, CDec(thisData("BuyPrice")))
+                Dim priceFactory As Decimal = If(IsDBNull(thisData("FactoryPrice")), 0D, CDec(thisData("FactoryPrice")))
+
+                Dim finalSell As Decimal = priceSell + (priceSell * 10 / 100)
+                Dim finalBuy As Decimal = priceBuy + (priceBuy * 10 / 100)
+                Dim finalFactory As Decimal = priceFactory + (priceFactory * 10 / 100)
+                If thisCompanyId = "3" Then
+                    finalSell = priceSell + (priceSell * 11 / 100)
+                    finalBuy = priceBuy + (priceBuy * 11 / 100)
+                    finalFactory = priceFactory + (priceFactory * 11 / 100)
+                End If
+
+                Dim amountSell As Decimal = 0D
+                If statusPaid = True Then amountSell = finalSell
 
                 Using thisConn As New SqlConnection(myConn)
                     thisConn.Open()
 
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Shipped Out', ShipmentNumber=@ShipmentNumber, ShipmentDate=@ShipmentDate, ContainerNumber=@ContainerNumber, ContainerETA=@ContainerETA, Courier=@Courier WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Shipped Out', ShipmentNumber=@ShipmentNumber, ShipmentDate=@ShipmentDate, ContainerNumber=@ContainerNumber, ContainerETA=@ContainerETA, Courier=@Courier WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id; ", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
                         thisCmd.Parameters.AddWithValue("@ShipmentNumber", txtShipmentNumber.Text.Trim())
                         thisCmd.Parameters.AddWithValue("@ShipmentDate", If(String.IsNullOrEmpty(txtShipmentDate.Text), CType(DBNull.Value, Object), txtShipmentDate.Text))
@@ -634,16 +633,24 @@ Partial Class Order_Default
                         thisCmd.ExecuteNonQuery()
                     End Using
 
-                    'Using thisCmd As SqlCommand = New SqlCommand("DELETE FROM OrderSales WHERE Id=@Id; INSERT INTO OrderSales VALUES (@Id, @SellPrice, @BuyPrice, @FactoryPrice, @SellPaid, @BuyPaid, @FactoryPaid, NULL, NULL, NULL)", thisConn)
-                    '    thisCmd.Parameters.AddWithValue("@Id", thisId)
-                    '    thisCmd.Parameters.AddWithValue("@SellPrice", finalSell)
-                    '    thisCmd.Parameters.AddWithValue("@BuyPrice", finalBuy)
-                    '    thisCmd.Parameters.AddWithValue("@FactoryPrice", finalFactory)
-                    '    thisCmd.Parameters.AddWithValue("@SellPaid", 0)
-                    '    thisCmd.Parameters.AddWithValue("@BuyPaid", 0)
-                    '    thisCmd.Parameters.AddWithValue("@FactoryPaid", 0)
-                    '    thisCmd.ExecuteNonQuery()
-                    'End Using
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Sell', InvoiceNumber, InvoiceDate, DueDate, Collector, Payment, PaymentDate, @Price, @Amount, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
+                        thisCmd.Parameters.AddWithValue("@Price", finalSell)
+                        thisCmd.Parameters.AddWithValue("@Amount", amountSell)
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Buy', InvoiceNumber, NULL, NULL, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
+                        thisCmd.Parameters.AddWithValue("@Price", finalBuy)
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Factory', InvoiceNumber, NULL, DueDate, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
+                        thisCmd.Parameters.AddWithValue("@Price", finalFactory)
+                        thisCmd.ExecuteNonQuery()
+                    End Using
 
                     thisConn.Close()
                 End Using
@@ -676,7 +683,7 @@ Partial Class Order_Default
                 Dim companyId As String = orderClass.GetCompanyIdByOrder(thisId)
 
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Canceled', StatusDescription=@StatusDescription, CanceledDate=GETDATE(), ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, Amount=0, PackingNumber=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Canceled', StatusDescription=@StatusDescription, CanceledDate=GETDATE(), ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, PackingNumber=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
                         thisCmd.Parameters.AddWithValue("@StatusDescription", txtCancelDescription.Text.Trim())
                         thisConn.Open()
@@ -909,6 +916,12 @@ Partial Class Order_Default
                 ddlStatus.Items.Add(New ListItem("Completed", "Completed"))
                 ddlStatus.Items.Add(New ListItem("Canceled", "Canceled"))
                 ddlStatus.Items.Add(New ListItem("Unshipment", "Unshipment"))
+            End If
+            If Session("RoleName") = "Trader" Then
+                ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
+                ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
+                ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
+                ddlStatus.Items.Add(New ListItem("Completed", "Completed"))
             End If
             If Session("RoleName") = "Account" Then
                 ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))

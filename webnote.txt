@@ -27,5 +27,21 @@ Face Fit = Outside
 Reveal Fit = Inside
 
 DBCC CHECKIDENT ('OrderDetail_Globals', RESEED, 0);
+DBCC CHECKIDENT ('OrderSales', RESEED, 0);
 
-DELETE sp_OrderCostings_Final_List
+INSERT INTO LoginAccess SELECT NEWID(), '6', LevelId, Page, [Action], Description, Active FROM LoginAccess WHERE RoleId = '5'
+
+CREATE TABLE [dbo].[OrderSales] (
+    [Id] int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    [HeaderId] int NULL,
+    [Type] nvarchar(255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+    [InvoiceNumber] nvarchar(255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+    [InvoiceDate] date NULL,
+    [DueDate] date NULL,
+    [Collector] int NULL,
+    [Payment] bit NULL,
+    [PaymentDate] date NULL,
+    [Price] decimal(18,2) NULL,
+    [Amount] decimal(18,2) NULL,
+    [Description] nvarchar(max) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+);
