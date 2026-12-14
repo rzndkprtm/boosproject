@@ -633,24 +633,24 @@ Partial Class Order_Default
                         thisCmd.ExecuteNonQuery()
                     End Using
 
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Sell', InvoiceNumber, InvoiceDate, DueDate, Collector, Payment, PaymentDate, @Price, @Amount, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
-                        thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
-                        thisCmd.Parameters.AddWithValue("@Price", finalSell)
-                        thisCmd.Parameters.AddWithValue("@Amount", amountSell)
-                        thisCmd.ExecuteNonQuery()
-                    End Using
+                    'Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Sell', InvoiceNumber, InvoiceDate, DueDate, Collector, Payment, PaymentDate, @Price, @Amount, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                    '    thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
+                    '    thisCmd.Parameters.AddWithValue("@Price", finalSell)
+                    '    thisCmd.Parameters.AddWithValue("@Amount", amountSell)
+                    '    thisCmd.ExecuteNonQuery()
+                    'End Using
 
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Buy', InvoiceNumber, NULL, NULL, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
-                        thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
-                        thisCmd.Parameters.AddWithValue("@Price", finalBuy)
-                        thisCmd.ExecuteNonQuery()
-                    End Using
+                    'Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Buy', InvoiceNumber, NULL, NULL, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                    '    thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
+                    '    thisCmd.Parameters.AddWithValue("@Price", finalBuy)
+                    '    thisCmd.ExecuteNonQuery()
+                    'End Using
 
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Factory', InvoiceNumber, NULL, DueDate, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
-                        thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
-                        thisCmd.Parameters.AddWithValue("@Price", finalFactory)
-                        thisCmd.ExecuteNonQuery()
-                    End Using
+                    'Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Factory', InvoiceNumber, NULL, DueDate, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                    '    thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
+                    '    thisCmd.Parameters.AddWithValue("@Price", finalFactory)
+                    '    thisCmd.ExecuteNonQuery()
+                    'End Using
 
                     thisConn.Close()
                 End Using
