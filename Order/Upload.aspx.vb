@@ -1700,6 +1700,7 @@ Partial Class Order_Upload
                                         If controlType = "Motorized" OrElse controlType = "Motorised" Then
                                             controlType = chainColour
                                             If controlType = "Battery Wand" Then controlType = "Battery Remote"
+                                            If controlType = "Battery Matter Enabled / Remote" Then controlType = "Battery Remote"
                                             chainName = "No Remote"
                                         End If
 
