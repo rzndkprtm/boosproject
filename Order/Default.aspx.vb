@@ -633,24 +633,24 @@ Partial Class Order_Default
                         thisCmd.ExecuteNonQuery()
                     End Using
 
-                    'Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Sell', InvoiceNumber, InvoiceDate, DueDate, Collector, Payment, PaymentDate, @Price, @Amount, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
-                    '    thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
-                    '    thisCmd.Parameters.AddWithValue("@Price", finalSell)
-                    '    thisCmd.Parameters.AddWithValue("@Amount", amountSell)
-                    '    thisCmd.ExecuteNonQuery()
-                    'End Using
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Sell', InvoiceNumber, InvoiceDate, DueDate, Collector, Payment, PaymentDate, @Price, @Amount, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
+                        thisCmd.Parameters.AddWithValue("@Price", finalSell)
+                        thisCmd.Parameters.AddWithValue("@Amount", amountSell)
+                        thisCmd.ExecuteNonQuery()
+                    End Using
 
-                    'Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Buy', InvoiceNumber, NULL, NULL, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
-                    '    thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
-                    '    thisCmd.Parameters.AddWithValue("@Price", finalBuy)
-                    '    thisCmd.ExecuteNonQuery()
-                    'End Using
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Buy', InvoiceNumber, NULL, NULL, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
+                        thisCmd.Parameters.AddWithValue("@Price", finalBuy)
+                        thisCmd.ExecuteNonQuery()
+                    End Using
 
-                    'Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Factory', InvoiceNumber, NULL, DueDate, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
-                    '    thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
-                    '    thisCmd.Parameters.AddWithValue("@Price", finalFactory)
-                    '    thisCmd.ExecuteNonQuery()
-                    'End Using
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Factory', InvoiceNumber, NULL, DueDate, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                        thisCmd.Parameters.AddWithValue("@HeaderId", thisId)
+                        thisCmd.Parameters.AddWithValue("@Price", finalFactory)
+                        thisCmd.ExecuteNonQuery()
+                    End Using
 
                     thisConn.Close()
                 End Using
@@ -860,11 +860,11 @@ Partial Class Order_Default
             If Session("RoleName") = "Developer" Then
                 ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))
                 ddlStatus.Items.Add(New ListItem("Quoted", "Quoted"))
-                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("Waiting Proforma", "Waiting Proforma"))
                 ddlStatus.Items.Add(New ListItem("Proforma Sent", "Proforma Sent"))
                 ddlStatus.Items.Add(New ListItem("Payment Received", "Payment Received"))
                 ddlStatus.Items.Add(New ListItem("Pending Payment", "Pending Payment"))
+                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
                 ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
                 ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
@@ -875,11 +875,11 @@ Partial Class Order_Default
             If Session("RoleName") = "IT" Then
                 ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))
                 ddlStatus.Items.Add(New ListItem("Quoted", "Quoted"))
-                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("Waiting Proforma", "Waiting Proforma"))
                 ddlStatus.Items.Add(New ListItem("Proforma Sent", "Proforma Sent"))
                 ddlStatus.Items.Add(New ListItem("Payment Received", "Payment Received"))
                 ddlStatus.Items.Add(New ListItem("Pending Payment", "Pending Payment"))
+                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
                 ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
                 ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
@@ -890,11 +890,11 @@ Partial Class Order_Default
             If Session("RoleName") = "Factory Office" Then
                 ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))
                 ddlStatus.Items.Add(New ListItem("Quoted", "Quoted"))
-                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("Waiting Proforma", "Waiting Proforma"))
                 ddlStatus.Items.Add(New ListItem("Proforma Sent", "Proforma Sent"))
                 ddlStatus.Items.Add(New ListItem("Payment Received", "Payment Received"))
                 ddlStatus.Items.Add(New ListItem("Pending Payment", "Pending Payment"))
+                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
                 ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
                 ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
@@ -905,11 +905,11 @@ Partial Class Order_Default
             If Session("RoleName") = "Sales" Then
                 ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))
                 ddlStatus.Items.Add(New ListItem("Quoted", "Quoted"))
-                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("Waiting Proforma", "Waiting Proforma"))
                 ddlStatus.Items.Add(New ListItem("Proforma Sent", "Proforma Sent"))
                 ddlStatus.Items.Add(New ListItem("Payment Received", "Payment Received"))
                 ddlStatus.Items.Add(New ListItem("Pending Payment", "Pending Payment"))
+                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
                 ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
                 ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
@@ -924,11 +924,11 @@ Partial Class Order_Default
             If Session("RoleName") = "Account" Then
                 ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))
                 ddlStatus.Items.Add(New ListItem("Quoted", "Quoted"))
-                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("Waiting Proforma", "Waiting Proforma"))
                 ddlStatus.Items.Add(New ListItem("Proforma Sent", "Proforma Sent"))
                 ddlStatus.Items.Add(New ListItem("Payment Received", "Payment Received"))
                 ddlStatus.Items.Add(New ListItem("Pending Payment", "Pending Payment"))
+                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
                 ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
                 ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
@@ -938,8 +938,8 @@ Partial Class Order_Default
             If Session("RoleName") = "Data Entry" Then
                 ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))
                 ddlStatus.Items.Add(New ListItem("Quoted", "Quoted"))
-                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("Payment Received", "Payment Received"))
+                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                 ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
                 ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
                 ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
@@ -956,18 +956,21 @@ Partial Class Order_Default
                 ddlStatus.Items.Add(New ListItem("Unshipment", "Unshipment"))
             End If
             If Session("RoleName") = "Customer" Then
-                ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))
-                ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
-                ddlStatus.Items.Add(New ListItem("Waiting Proforma", "Waiting Proforma"))
-                ddlStatus.Items.Add(New ListItem("Proforma Sent", "Proforma Sent"))
-                ddlStatus.Items.Add(New ListItem("Payment Received", "Payment Received"))
-                ddlStatus.Items.Add(New ListItem("Pending Payment", "Pending Payment"))
-                ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
-                ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
-                ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
-                ddlStatus.Items.Add(New ListItem("Completed", "Completed"))
-                ddlStatus.Items.Add(New ListItem("Canceled", "Canceled"))
-                If Session("CompanyId") = "3" Then
+                Dim cashSale As Boolean = orderClass.GetCustomerCashSale(Session("CustomerId").ToString())
+                If cashSale = True Then
+                    ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))
+                    ddlStatus.Items.Add(New ListItem("Waiting Proforma", "Waiting Proforma"))
+                    ddlStatus.Items.Add(New ListItem("Proforma Sent", "Proforma Sent"))
+                    ddlStatus.Items.Add(New ListItem("Payment Received", "Payment Received"))
+                    ddlStatus.Items.Add(New ListItem("Pending Payment", "Pending Payment"))
+                    ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
+                    ddlStatus.Items.Add(New ListItem("In Production", "In Production"))
+                    ddlStatus.Items.Add(New ListItem("On Hold", "On Hold"))
+                    ddlStatus.Items.Add(New ListItem("Shipped Out", "Shipped Out"))
+                    ddlStatus.Items.Add(New ListItem("Completed", "Completed"))
+                    ddlStatus.Items.Add(New ListItem("Canceled", "Canceled"))
+                End If
+                If cashSale = False Then
                     ddlStatus.Items.Add(New ListItem("Unsubmitted", "Unsubmitted"))
                     ddlStatus.Items.Add(New ListItem("New Order", "New Order"))
                     ddlStatus.Items.Add(New ListItem("In Production", "In Production"))

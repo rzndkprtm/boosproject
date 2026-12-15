@@ -39,13 +39,24 @@
                         <div class="card">
                             <div class="card-header">
                                 <div class="row">
-                                    <div class="col-12 col-sm-12 col-lg-4 mb-2">
+                                    <div class="col-12 col-sm-12 col-lg-3 mb-2">
                                         <div class="input-group">
                                             <span class="input-group-text">Company :</span>
                                             <asp:DropDownList runat="server" ID="ddlCompany" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlCompany_SelectedIndexChanged"></asp:DropDownList>
                                         </div>
                                     </div>
-                                    <div class="col-12 col-sm-12 col-lg-8 d-flex justify-content-end">
+                                    <div class="col-12 col-sm-12 col-lg-3 mb-2">
+                                        <div class="input-group">
+                                            <span class="input-group-text">Type :</span>
+                                            <asp:DropDownList runat="server" ID="ddlType" CssClass="form-select" AutoPostBack="true">
+                                                <asp:ListItem Value="" Text="All"></asp:ListItem>
+                                                <asp:ListItem Value="Sell" Text="Sell"></asp:ListItem>
+                                                <asp:ListItem Value="Buy" Text="Buy"></asp:ListItem>
+                                                <asp:ListItem Value="Factory" Text="Factory"></asp:ListItem>
+                                            </asp:DropDownList>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-lg-6 d-flex justify-content-end">
                                         <asp:Panel runat="server" DefaultButton="btnSearch" Width="100%">
                                             <div class="input-group">
                                                 <span class="input-group-text">Search :</span>
@@ -65,65 +76,23 @@
                                                     <%# Container.DataItemIndex + 1 %>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:BoundField DataField="Id" HeaderText="ID" />
                                             <asp:BoundField DataField="OrderId" HeaderText="Order ID" />
                                             <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" />
-                                            <asp:TemplateField HeaderText="Sell Price" ItemStyle-Width="120px">
+                                            <asp:BoundField DataField="Type" HeaderText="Type" />
+                                            <asp:TemplateField HeaderText="Price" ItemStyle-Width="120px">
                                                 <ItemTemplate>
-                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("SellPrice")) %>
+                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("Price")) %>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Sell Paid" ItemStyle-Width="120px">
+                                            <asp:TemplateField HeaderText="Amount" ItemStyle-Width="120px">
                                                 <ItemTemplate>
-                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("SellPaid")) %>
+                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("Amount")) %>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Sell Desc">
+                                            <asp:BoundField DataField="Description" HeaderText="Description" />
+                                            <asp:TemplateField ItemStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
-                                                    <asp:Label runat="server" Text='<%# If(String.IsNullOrEmpty(If(Eval("SellDescription"), "").ToString()), "-", If(If(Eval("SellDescription"), "").ToString().Length > 100, Server.HtmlEncode(If(Eval("SellDescription"), "").ToString().Substring(0, 100)) & " ", Server.HtmlEncode(If(Eval("SellDescription"), "").ToString()))) %>'></asp:Label>
-                                                    <asp:LinkButton runat="server" Text="Full Description" CssClass="text-primary text-decoration-none" CausesValidation="false" Visible='<%# If(Eval("SellDescription"), "").ToString().Length > 100 %>' OnClientClick='<%# "showDescription(" & System.Web.HttpUtility.JavaScriptStringEncode(If(Eval("SellDescription"), "").ToString(), True) & "); return false;" %>'></asp:LinkButton>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Buy Price" ItemStyle-Width="120px">
-                                                <ItemTemplate>
-                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("BuyPrice")) %>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Buy Paid" ItemStyle-Width="120px">
-                                                <ItemTemplate>
-                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("BuyPaid")) %>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Buy Desc">
-                                                <ItemTemplate>
-                                                    <asp:Label runat="server" Text='<%# If(String.IsNullOrEmpty(If(Eval("BuyDescription"), "").ToString()), "-", If(If(Eval("BuyDescription"), "").ToString().Length > 100, Server.HtmlEncode(If(Eval("BuyDescription"), "").ToString().Substring(0, 100)) & " ", Server.HtmlEncode(If(Eval("BuyDescription"), "").ToString()))) %>'></asp:Label>
-                                                    <asp:LinkButton runat="server" Text="Full Description" CssClass="text-primary text-decoration-none" CausesValidation="false" Visible='<%# If(Eval("BuyDescription"), "").ToString().Length > 100 %>' OnClientClick='<%# "showDescription(" & System.Web.HttpUtility.JavaScriptStringEncode(If(Eval("BuyDescription"), "").ToString(), True) & "); return false;" %>'></asp:LinkButton>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Factory Price" ItemStyle-Width="120px">
-                                                <ItemTemplate>
-                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("FactoryPrice")) %>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Factory Paid" ItemStyle-Width="120px">
-                                                <ItemTemplate>
-                                                    <%# BindValue(Eval("CompanyId").ToString(), Eval("FactoryPaid")) %>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Factory Desc">
-                                                <ItemTemplate>
-                                                    <asp:Label runat="server" Text='<%# If(String.IsNullOrEmpty(If(Eval("FactoryDescription"), "").ToString()), "-", If(If(Eval("FactoryDescription"), "").ToString().Length > 100, Server.HtmlEncode(If(Eval("FactoryDescription"), "").ToString().Substring(0, 100)) & " ", Server.HtmlEncode(If(Eval("FactoryDescription"), "").ToString()))) %>'></asp:Label>
-                                                    <asp:LinkButton runat="server" Text="Full Description" CssClass="text-primary text-decoration-none" CausesValidation="false" Visible='<%# If(Eval("FactoryDescription"), "").ToString().Length > 100 %>' OnClientClick='<%# "showDescription(" & System.Web.HttpUtility.JavaScriptStringEncode(If(Eval("FactoryDescription"), "").ToString(), True) & "); return false;" %>'></asp:LinkButton>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center">
-                                                <ItemTemplate>
-                                                    <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
-                                                    <ul class="dropdown-menu">
-                                                        <li>
-                                                            <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalChange" onclick='<%# String.Format("return dataChange(`{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}`, `{7}`, `{8}`, `{9}`);", Eval("Id"), Convert.ToDecimal(If(Eval("SellPrice") Is DBNull.Value, 0, Eval("SellPrice"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToDecimal(If(Eval("SellPaid") Is DBNull.Value, 0, Eval("SellPaid"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Eval("SellDescription"), Convert.ToDecimal(If(Eval("BuyPrice") Is DBNull.Value, 0, Eval("BuyPrice"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToDecimal(If(Eval("BuyPaid") Is DBNull.Value, 0, Eval("BuyPaid"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Eval("BuyDescription"), Convert.ToDecimal(If(Eval("FactoryPrice") Is DBNull.Value, 0, Eval("FactoryPrice"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToDecimal(If(Eval("FactoryPaid") Is DBNull.Value, 0, Eval("FactoryPaid"))).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Eval("FactoryDescription")) %>'>Change</a>
-                                                        </li>
-                                                    </ul>
+                                                    <a class="btn btn-sm btn-primary" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalUpdate">Update</a>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                         </Columns>

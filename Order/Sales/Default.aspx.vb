@@ -24,9 +24,10 @@ Partial Class Order_Sales_Default
             If Not String.IsNullOrEmpty(Session("SalesCompany")) Then
                 ddlCompany.SelectedValue = Session("SalesCompany")
             End If
+            ddlType.SelectedValue = Session("SalesType")
             txtSearch.Text = Session("OrderSearch")
 
-            BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue)
+            BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
         End If
     End Sub
 
@@ -34,9 +35,10 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue)
+        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
+        Session("SalesType") = ddlType.SelectedValue
         Session("OrderSearch") = txtSearch.Text
     End Sub
 
@@ -44,16 +46,17 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue)
+        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
+        Session("SalesType") = ddlType.SelectedValue
         Session("OrderSearch") = txtSearch.Text
     End Sub
 
     Protected Sub rptPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs)
         If e.CommandName = "Page" Then
             gvList.PageIndex = Convert.ToInt32(e.CommandArgument)
-            BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue)
+            BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
         End If
     End Sub
 
@@ -61,35 +64,23 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = e.NewPageIndex
 
         MessageError(False, String.Empty)
-        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue)
+        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
     End Sub
 
     Protected Sub gvList_DataBound(sender As Object, e As EventArgs)
         BuildPager()
     End Sub
 
-    Protected Sub BindDataOrder(search As String, company As String)
+    Protected Sub BindDataOrder(search As String, company As String, type As String)
         Try
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@SearchText", search.Trim()),
-                New SqlParameter("@CompanyId", company)
+                New SqlParameter("@CompanyId", company),
+                New SqlParameter("@RoleName", Session("RoleName").ToString()),
+                New SqlParameter("@Type", type)
             }
             gvList.DataSource = orderClass.GetDataTableSP("sp_OrderSales_List", params)
             gvList.DataBind()
-
-            gvList.Columns(1).Visible = LoginAccess("Visible ID") ' ID
-
-            gvList.Columns(4).Visible = LoginAccess("Visible Sell Price") ' SELL PRICE
-            gvList.Columns(5).Visible = LoginAccess("Visible Sell Paid") ' SELL PAID
-            gvList.Columns(6).Visible = LoginAccess("Visible Sell Description") ' SELL DESC
-
-            gvList.Columns(7).Visible = LoginAccess("Visible Buy Price") ' BUY PRICE
-            gvList.Columns(8).Visible = LoginAccess("Visible Buy Paid") ' BUY PAID
-            gvList.Columns(9).Visible = LoginAccess("Visible Buy Description") ' BUY DESC
-
-            gvList.Columns(10).Visible = LoginAccess("Visible Factory Price") ' FACTORY PRICE
-            gvList.Columns(11).Visible = LoginAccess("Visible Factory Paid") ' FACTORY PAID
-            gvList.Columns(12).Visible = LoginAccess("Visible Factory Description") ' FACTORY DESC
 
             divSell.Visible = False
             divBuy.Visible = False
