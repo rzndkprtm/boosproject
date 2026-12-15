@@ -9,6 +9,7 @@ Partial Class Setting_General_Notification_Default
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
     Dim dataLog As Object() = Nothing
 
+
     <WebMethod()>
     Public Shared Function GetNotification() As Object
         Dim result As New List(Of Object)
@@ -113,7 +114,6 @@ Partial Class Setting_General_Notification_Default
     End Sub
 
     Protected Sub BindData(searchText As String)
-        Session("SearchNotification") = String.Empty
         Try
             Dim search As String = String.Empty
             If Not searchText = "" Then

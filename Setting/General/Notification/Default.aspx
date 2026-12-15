@@ -83,8 +83,12 @@
                                                         <li runat="server" visible='<%# LoginAccess("Delete") %>'>
                                                             <a href="javascript:void(0);" runat="server" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDelete" onclick='<%# String.Format("return showDelete(`{0}`);", Eval("Id").ToString()) %>'>Delete</a>
                                                         </li>
-                                                        <li><a href="javascript:void(0);" class="dropdown-item" onclick="showRead('<%# Eval("Id") %>')">View Readers</a></li>
-                                                        <li><a href="javascript:void(0);" class="dropdown-item" onclick="showLog('Notifications', '<%# Eval("Id") %>')">Log</a></li>
+                                                        <li>
+                                                            <a href="javascript:void(0);" class="dropdown-item" onclick="showRead('<%# Eval("Id") %>')">View Readers</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="javascript:void(0);" class="dropdown-item" onclick="showLog('Notifications', '<%# Eval("Id") %>')">Log</a>
+                                                        </li>
                                                     </ul>
                                                 </ItemTemplate>
                                             </asp:TemplateField>

@@ -109,7 +109,6 @@ Partial Class Setting_General_Mailing_Default
     End Sub
 
     Protected Sub BindData(searchText As String)
-        Session("SearchMailing") = String.Empty
         Try
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@SearchText", If(String.IsNullOrEmpty(searchText), CType(DBNull.Value, Object), searchText)),
