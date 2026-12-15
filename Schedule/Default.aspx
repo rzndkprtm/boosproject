@@ -59,7 +59,7 @@
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive">
-                                    <asp:GridView runat="server" ID="gvList" CssClass="table table-bordered table-hover mb-0" AutoGenerateColumns="false" AllowPaging="True" EmptyDataText="DATA NOT FOUND :)" PageSize="50" EmptyDataRowStyle-HorizontalAlign="Center" PagerSettings-Visible="false" OnPageIndexChanging="gvList_PageIndexChanging" OnDataBound="gvList_DataBound">
+                                    <asp:GridView runat="server" ID="gvList" CssClass="table table-bordered table-hover mb-0" AutoGenerateColumns="false" ShowHeaderWhenEmpty="true" AllowPaging="True" EmptyDataText="DATA NOT FOUND :)" PageSize="50" EmptyDataRowStyle-HorizontalAlign="Center" PagerSettings-Visible="false" OnPageIndexChanging="gvList_PageIndexChanging" OnDataBound="gvList_DataBound">
                                         <Columns>
                                             <asp:TemplateField ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
@@ -67,13 +67,6 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="ShipmentNumber" HeaderText="Shipment Number" />
-                                            <asp:BoundField DataField="DestinationAirport" HeaderText="Destination" />
-                                            <asp:BoundField DataField="ETD" HeaderText="ETD" DataFormatString="{0:dd MMM yyyy}" />
-                                            <asp:BoundField DataField="ETA" HeaderText="ETA" DataFormatString="{0:dd MMM yyyy}" />
-                                            <asp:BoundField DataField="TotalPackages" HeaderText="Total Packages" />
-                                            <asp:BoundField DataField="TotalWeight" HeaderText="Total Weight" />
-                                            <asp:BoundField DataField="TotalVolume" HeaderText="Total Volume" />
-                                            <asp:BoundField DataField="Status" HeaderText="Status" />
                                             <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>

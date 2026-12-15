@@ -24,36 +24,11 @@ Partial Class Schedule_Add
             If msgError.InnerText = "" Then
                 Dim thisId As String = scheduleClass.CreateShipmentScheduleId()
 
-                Dim destinationCity As String = String.Empty
-                If ddlAirport.SelectedValue = "SYD" Then
-                    destinationCity = "Sydney"
-                End If
-                If ddlAirport.SelectedValue = "MEL" Then
-                    destinationCity = "Melbourne"
-                End If
-
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO ShipmentSchedules VALUES (@Id, @ShipmentNumber, @ShipmentType, @ShipmentStatus, @OriginCountry, @OriginCity, @OriginAirport, @DestinationCountry, @DestinationCity, @DestinationAirport, @Airline, @FlightNumber, @ETD, @ETA, @BookingReference, @AirwayBillNumber, @TotalPackages, @TotalWeight, @TotalVolume, @Notes, @Status)", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO ShipmentSchedules VALUES (@Id, @ShipmentNumber, @Airline, @AWBULDNumber, @Destination, @GW, @VOL, @CutOff, @JKTLoad, @ETDJKT, @ETADest, @LeadTime, @Invoiced, @InlandPickup, 'Active')", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
                         thisCmd.Parameters.AddWithValue("@ShipmentNumber", txtShipmentNumber.Text.Trim())
-                        thisCmd.Parameters.AddWithValue("@ShipmentType", "Air Freight")
-                        thisCmd.Parameters.AddWithValue("@ShipmentStatus", "Draft")
-                        thisCmd.Parameters.AddWithValue("@OriginCountry", "Indonesia")
-                        thisCmd.Parameters.AddWithValue("@OriginCity", "Jakarta")
-                        thisCmd.Parameters.AddWithValue("@OriginAirport", "CGK")
-                        thisCmd.Parameters.AddWithValue("@DestinationCountry", "Australia")
-                        thisCmd.Parameters.AddWithValue("@DestinationCity", destinationCity)
-                        thisCmd.Parameters.AddWithValue("@DestinationAirport", ddlAirport.SelectedValue)
-                        thisCmd.Parameters.AddWithValue("@Airline", "")
-                        thisCmd.Parameters.AddWithValue("@FlightNumber", "")
-                        thisCmd.Parameters.AddWithValue("@ETD", If(String.IsNullOrEmpty(txtETD.Text), CType(DBNull.Value, Object), txtETD.Text))
-                        thisCmd.Parameters.AddWithValue("@ETA", If(String.IsNullOrEmpty(txtETA.Text), CType(DBNull.Value, Object), txtETA.Text))
-                        thisCmd.Parameters.AddWithValue("@BookingReference", "")
-                        thisCmd.Parameters.AddWithValue("@AirwayBillNumber", "")
-                        thisCmd.Parameters.AddWithValue("@TotalPackages", 0)
-                        thisCmd.Parameters.AddWithValue("@TotalWeight", 0)
-                        thisCmd.Parameters.AddWithValue("@TotalVolume", 0)
-                        thisCmd.Parameters.AddWithValue("@Notes", txtNote.Text)
+                        thisCmd.Parameters.AddWithValue("@ETA", If(String.IsNullOrEmpty(txtEta.Text), CType(DBNull.Value, Object), txtEta.Text))
                         thisCmd.Parameters.AddWithValue("@Status", "Active")
 
                         thisConn.Open()

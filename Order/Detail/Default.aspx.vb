@@ -4242,18 +4242,18 @@ Partial Class Order_Detail_Default
             spanScheduleETD.InnerText = "-"
             spanScheduleETA.InnerText = "-"
 
-            Dim scheduleData As DataRow = orderClass.GetDataRow("SELECT ShipmentSchedules.ShipmentNumber AS ShipmentNumber, ShipmentSchedules.DestinationAirport AS DestinationAirport, ShipmentSchedules.ETD AS ETD, ShipmentSchedules.ETA AS ETA FROM ShipmentSchedules LEFT JOIN ShipmentScheduleDetails ON ShipmentSchedules.Id=ShipmentScheduleDetails.ShipmentScheduleId WHERE ShipmentScheduleDetails.HeaderId='" & headerId & "'")
-            If Not scheduleData Is Nothing Then
-                spanScheduleShipmentNumber.InnerText = scheduleData("ShipmentNumber").ToString()
-                spanScheduleDestination.InnerText = scheduleData("DestinationAirport").ToString()
+            'Dim scheduleData As DataRow = orderClass.GetDataRow("SELECT ShipmentSchedules.ShipmentNumber AS ShipmentNumber, ShipmentSchedules.DestinationAirport AS DestinationAirport, ShipmentSchedules.ETD AS ETD, ShipmentSchedules.ETA AS ETA FROM ShipmentSchedules LEFT JOIN ShipmentScheduleDetails ON ShipmentSchedules.Id=ShipmentScheduleDetails.ShipmentScheduleId WHERE ShipmentScheduleDetails.HeaderId='" & headerId & "'")
+            'If Not scheduleData Is Nothing Then
+            '    spanScheduleShipmentNumber.InnerText = scheduleData("ShipmentNumber").ToString()
+            '    spanScheduleDestination.InnerText = scheduleData("DestinationAirport").ToString()
 
-                If Not String.IsNullOrEmpty(scheduleData("ETD").ToString()) Then
-                    spanScheduleETD.InnerText = Convert.ToDateTime(scheduleData("ETD")).ToString("dd MMM yyyy")
-                End If
-                If Not String.IsNullOrEmpty(scheduleData("ETA").ToString()) Then
-                    spanScheduleETA.InnerText = Convert.ToDateTime(scheduleData("ETA")).ToString("dd MMM yyyy")
-                End If
-            End If
+            '    If Not String.IsNullOrEmpty(scheduleData("ETD").ToString()) Then
+            '        spanScheduleETD.InnerText = Convert.ToDateTime(scheduleData("ETD")).ToString("dd MMM yyyy")
+            '    End If
+            '    If Not String.IsNullOrEmpty(scheduleData("ETA").ToString()) Then
+            '        spanScheduleETA.InnerText = Convert.ToDateTime(scheduleData("ETA")).ToString("dd MMM yyyy")
+            '    End If
+            'End If
         Catch ex As Exception
         End Try
     End Sub
