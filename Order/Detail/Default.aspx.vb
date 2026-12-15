@@ -798,22 +798,12 @@ Partial Class Order_Detail_Default
                         thisCmd.ExecuteNonQuery()
                     End Using
 
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Sell', InvoiceNumber, InvoiceDate, DueDate, Collector, Payment, PaymentDate, @Price, @Amount, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
+                    Using thisCmd As New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, V.Type, OH.InvoiceNumber, CASE WHEN V.Type = 'Sell' THEN OH.InvoiceDate END, CASE WHEN V.Type IN ('Sell', 'Factory') THEN OH.DueDate END, CASE WHEN V.Type = 'Sell' THEN OH.Collector END, CASE WHEN V.Type = 'Sell' THEN OH.Payment ELSE 0 END, CASE WHEN V.Type = 'Sell' THEN OH.PaymentDate END, V.Price, V.Amount, NULL FROM OrderHeaders OH CROSS JOIN (VALUES ('Sell', @SellPrice, @SellAmount), ('Buy', @BuyPrice, 0), ('Factory', @FactoryPrice, 0)) V(Type, Price, Amount) WHERE OH.Id = @HeaderId", thisConn)
                         thisCmd.Parameters.AddWithValue("@HeaderId", lblHeaderId.Text)
-                        thisCmd.Parameters.AddWithValue("@Price", finalSell)
-                        thisCmd.Parameters.AddWithValue("@Amount", amountSell)
-                        thisCmd.ExecuteNonQuery()
-                    End Using
-
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Buy', InvoiceNumber, NULL, NULL, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
-                        thisCmd.Parameters.AddWithValue("@HeaderId", lblHeaderId.Text)
-                        thisCmd.Parameters.AddWithValue("@Price", finalBuy)
-                        thisCmd.ExecuteNonQuery()
-                    End Using
-
-                    Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO OrderSales SELECT NEWID(), @HeaderId, 'Factory', InvoiceNumber, NULL, DueDate, NULL, 0, NULL, @Price, 0, NULL FROM OrderHeaders WHERE Id=@HeaderId", thisConn)
-                        thisCmd.Parameters.AddWithValue("@HeaderId", lblHeaderId.Text)
-                        thisCmd.Parameters.AddWithValue("@Price", finalFactory)
+                        thisCmd.Parameters.AddWithValue("@SellPrice", finalSell)
+                        thisCmd.Parameters.AddWithValue("@SellAmount", amountSell)
+                        thisCmd.Parameters.AddWithValue("@BuyPrice", finalBuy)
+                        thisCmd.Parameters.AddWithValue("@FactoryPrice", finalFactory)
                         thisCmd.ExecuteNonQuery()
                     End Using
 
