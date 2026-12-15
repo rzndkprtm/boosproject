@@ -48,7 +48,7 @@
                                     <div class="col-12 col-sm-12 col-lg-3 mb-2">
                                         <div class="input-group">
                                             <span class="input-group-text">Type :</span>
-                                            <asp:DropDownList runat="server" ID="ddlType" CssClass="form-select" AutoPostBack="true">
+                                            <asp:DropDownList runat="server" ID="ddlType" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlType_SelectedIndexChanged">
                                                 <asp:ListItem Value="" Text="All"></asp:ListItem>
                                                 <asp:ListItem Value="Sell" Text="Sell"></asp:ListItem>
                                                 <asp:ListItem Value="Buy" Text="Buy"></asp:ListItem>

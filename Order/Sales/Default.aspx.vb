@@ -42,6 +42,17 @@ Partial Class Order_Sales_Default
         Session("OrderSearch") = txtSearch.Text
     End Sub
 
+    Protected Sub ddlType_SelectedIndexChanged(sender As Object, e As EventArgs)
+        gvList.PageIndex = 0
+
+        MessageError(False, String.Empty)
+        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
+
+        Session("SalesCompany") = ddlCompany.SelectedValue
+        Session("SalesType") = ddlType.SelectedValue
+        Session("OrderSearch") = txtSearch.Text
+    End Sub
+
     Protected Sub btnSearch_Click(sender As Object, e As EventArgs)
         gvList.PageIndex = 0
 
