@@ -118,11 +118,11 @@
             </div>
         </section>
     </div>
-    <div class="modal fade text-left" id="modalChange" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal fade text-left" id="modalUpdate" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable" role="document">
             <div class="modal-content">
                 <div class="modal-header bg-danger">
-                    <h5 class="modal-title white">Change</h5>
+                    <h5 class="modal-title white">Update</h5>
                 </div>
                 <div class="modal-body">
                     <asp:TextBox runat="server" ID="txtSalesId" style="display:none;"></asp:TextBox>
@@ -145,71 +145,17 @@
                             <asp:TextBox runat="server" TextMode="MultiLine" ID="txtSellDescription" Height="70px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
                         </div>
                     </div>
-                    <div class="row mb-2" runat="server" id="divBuy">
-                        <div class="col-12 form-group">
-                            <div class="divider">
-                                <div class="divider-text">BUY</div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-12 col-lg-6 form-group">
-                            <label class="form-label">Buy Price</label>
-                            <asp:TextBox runat="server" ID="txtBuyPrice" CssClass="form-control" autocomplete="off"></asp:TextBox>
-                        </div>
-                        <div class="col-12 col-sm-12 col-lg-6 form-group">
-                            <label class="form-label">Buy Paid</label>
-                            <asp:TextBox runat="server" ID="txtBuyPaid" CssClass="form-control" autocomplete="off"></asp:TextBox>
-                        </div>
-                        <div class="col-12 form-group">
-                            <label class="form-label">Description</label>
-                            <asp:TextBox runat="server" TextMode="MultiLine" ID="txtBuyDescription" Height="70px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row mb-2" runat="server" id="divFactory">
-                        <div class="col-12 form-group">
-                            <div class="divider">
-                                <div class="divider-text">FACTORY</div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-12 col-lg-6 form-group">
-                            <label class="form-label">Factory Price</label>
-                            <asp:TextBox runat="server" ID="txtFactoryPrice" CssClass="form-control" autocomplete="off"></asp:TextBox>
-                        </div>
-                        <div class="col-12 col-sm-12 col-lg-6 form-group">
-                            <label class="form-label">Factory Paid</label>
-                            <asp:TextBox runat="server" ID="txtFactoryPaid" CssClass="form-control" autocomplete="off"></asp:TextBox>
-                        </div>
-                        <div class="col-12 form-group">
-                            <label class="form-label">Description</label>
-                            <asp:TextBox runat="server" TextMode="MultiLine" ID="txtFactoryDescription" Height="70px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row" runat="server" id="divErrorChange">
+                    <div class="row" runat="server" id="divErrorUpdate">
                         <div class="col-12">
                             <div class="alert alert-danger">
-                                <span runat="server" id="msgErrorChangeOrder"></span>
+                                <span runat="server" id="msgErrorChangeUpdate"></span>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnChange" CssClass="btn btn-danger" Text="Submit" />
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade" id="modalDescription" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalDescriptionLabel">Full Description</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div id="fullDescription" style="white-space: pre-wrap; overflow-wrap: anywhere;"></div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <asp:Button runat="server" ID="btnUpdate" CssClass="btn btn-danger" Text="Submit" />
                 </div>
             </div>
         </div>
@@ -263,26 +209,10 @@
         document.addEventListener("DOMContentLoaded", function () {
             initUpdatePanelLoading();
         });
-        function dataChange(id, sellPrice, sellPaid, sellDesc, buyPrice, buyPaid, buyDesc, factoryPrice, factoryPaid, factoryDesc) {
-            document.getElementById("<%=txtSalesId.ClientID %>").value = id;
-            document.getElementById("<%=txtSellPrice.ClientID %>").value = sellPrice;
-            document.getElementById("<%=txtSellPaid.ClientID %>").value = sellPaid;
-            document.getElementById("<%=txtSellDescription.ClientID %>").value = sellDesc;
-
-            document.getElementById("<%=txtBuyPrice.ClientID %>").value = buyPrice;
-            document.getElementById("<%=txtBuyPaid.ClientID %>").value = buyPaid;
-            document.getElementById("<%=txtBuyDescription.ClientID %>").value = buyDesc;
-
-            document.getElementById("<%=txtFactoryPrice.ClientID %>").value = factoryPrice;
-            document.getElementById("<%=txtFactoryPaid.ClientID %>").value = factoryPaid;
-            document.getElementById("<%=txtFactoryDescription.ClientID %>").value = factoryDesc;
+        function dataChange(id) {
         }
         function showChange() {
             $("#modalChange").modal("show");
-        }
-        function showDescription(description) {
-            document.getElementById("fullDescription").textContent = description || "-";
-            $("#modalDescription").modal("show");
         }
         function showWaiting(hideModal = null) {
             $("#modalWaiting").modal("show");
@@ -295,7 +225,7 @@
             }, 5000);
             return true;
         }
-        ["modalChange", "modalDescription"].forEach(function (id) {
+        ["modalUpdate"].forEach(function (id) {
             const modal = document.getElementById(id);
 
             if (modal) {
