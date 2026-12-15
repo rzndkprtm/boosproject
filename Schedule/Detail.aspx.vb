@@ -119,13 +119,13 @@ Partial Class Schedule_Detail
             End If
 
             lblShipmentNumber.Text = headerData("ShipmentNumber").ToString()
-            lblDestinationAirport.Text = headerData("DestinationAirport").ToString()
-            If Not String.IsNullOrEmpty(headerData("ETD").ToString()) Then
-                lblETD.Text = Convert.ToDateTime(headerData("ETD")).ToString("dd MMM yyyy")
-            End If
-            If Not String.IsNullOrEmpty(headerData("ETA").ToString()) Then
-                lblETA.Text = Convert.ToDateTime(headerData("ETA")).ToString("dd MMM yyyy")
-            End If
+            'lblDestinationAirport.Text = headerData("DestinationAirport").ToString()
+            'If Not String.IsNullOrEmpty(headerData("ETD").ToString()) Then
+            '    lblETD.Text = Convert.ToDateTime(headerData("ETD")).ToString("dd MMM yyyy")
+            'End If
+            'If Not String.IsNullOrEmpty(headerData("ETA").ToString()) Then
+            '    lblETA.Text = Convert.ToDateTime(headerData("ETA")).ToString("dd MMM yyyy")
+            'End If
 
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@ShipmentScheduleId", scheduleId),
@@ -146,7 +146,6 @@ Partial Class Schedule_Detail
         Try
             Using thisConn As New SqlConnection(myConn)
                 Using thisCmd As New SqlCommand("SELECT OrderHeaders.Id, OrderHeaders.OrderId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE OrderHeaders.Active=1 AND (OrderHeaders.Status='In Production' OR OrderHeaders.Status='On Hold') AND Companys.Id<>'3' AND NOT EXISTS (SELECT 1 FROM ShipmentScheduleDetails WHERE ShipmentScheduleDetails.HeaderId=OrderHeaders.Id AND ShipmentScheduleDetails.Status='Active') ORDER BY OrderHeaders.OrderId DESC", thisConn)
-
                     thisConn.Open()
 
                     ddlOrderId.Items.Clear()

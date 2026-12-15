@@ -67,6 +67,11 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="ShipmentNumber" HeaderText="Shipment Number" />
+                                            <asp:BoundField DataField="Airline" HeaderText="Airline" />
+                                            <asp:BoundField DataField="AWBULDNumber" HeaderText="Fedex /ULD" />
+                                            <asp:BoundField DataField="Destination" HeaderText="Destination" />
+                                            <asp:BoundField DataField="GW" HeaderText="GW" />
+                                            <asp:BoundField DataField="VOL" HeaderText="VOL" />
                                             <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
