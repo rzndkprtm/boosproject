@@ -77,11 +77,9 @@ Public Class UploadTicketFile : Implements IHttpHandler, System.Web.SessionState
             Dim ticketNo As String = String.Empty
 
             Using thisConn As New SqlConnection(myConn)
-                thisConn.Open()
-
                 Using ticketCmd As New SqlCommand("SELECT TicketNo FROM Tickets WHERE Id=@TicketId", thisConn)
                     ticketCmd.Parameters.Add("@TicketId", SqlDbType.Int).Value = ticketId
-
+                    thisConn.Open()
                     Dim ticketResult As Object = ticketCmd.ExecuteScalar()
 
                     If ticketResult Is Nothing OrElse ticketResult Is DBNull.Value Then
@@ -198,7 +196,6 @@ Public Class UploadTicketFile : Implements IHttpHandler, System.Web.SessionState
                                 .IsMine = True
                             }
                         })
-
                     Catch
                         Try
                             thisTrans.Rollback()
@@ -242,5 +239,4 @@ Public Class UploadTicketFile : Implements IHttpHandler, System.Web.SessionState
             Return False
         End Get
     End Property
-
 End Class
