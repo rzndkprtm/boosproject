@@ -27,7 +27,7 @@ Partial Class Order_Sales_Default
             ddlType.SelectedValue = Session("SalesType")
             txtSearch.Text = Session("OrderSearch")
 
-            BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
+            BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
         End If
     End Sub
 
@@ -35,7 +35,7 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
@@ -46,7 +46,29 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+
+        Session("SalesCompany") = ddlCompany.SelectedValue
+        Session("SalesType") = ddlType.SelectedValue
+        Session("OrderSearch") = txtSearch.Text
+    End Sub
+
+    Protected Sub ddlStatus_SelectedIndexChanged(sender As Object, e As EventArgs)
+        gvList.PageIndex = 0
+
+        MessageError(False, String.Empty)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+
+        Session("SalesCompany") = ddlCompany.SelectedValue
+        Session("SalesType") = ddlType.SelectedValue
+        Session("OrderSearch") = txtSearch.Text
+    End Sub
+
+    Protected Sub ddlShipmentNumber_SelectedIndexChanged(sender As Object, e As EventArgs)
+        gvList.PageIndex = 0
+
+        MessageError(False, String.Empty)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
@@ -57,7 +79,7 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
@@ -67,7 +89,7 @@ Partial Class Order_Sales_Default
     Protected Sub rptPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs)
         If e.CommandName = "Page" Then
             gvList.PageIndex = Convert.ToInt32(e.CommandArgument)
-            BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
+            BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
         End If
     End Sub
 
@@ -75,17 +97,18 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = e.NewPageIndex
 
         MessageError(False, String.Empty)
-        BindDataOrder(txtSearch.Text, ddlCompany.SelectedValue, ddlType.SelectedValue)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
     End Sub
 
     Protected Sub gvList_DataBound(sender As Object, e As EventArgs)
         BuildPager()
     End Sub
 
-    Protected Sub BindDataOrder(search As String, company As String, type As String)
+    Protected Sub BindDataOrder(company As String, type As String, payment As String, search As String)
         Try
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@SearchText", search.Trim()),
+                New SqlParameter("@Payment", If(String.IsNullOrWhiteSpace(payment), CType(DBNull.Value, Object), payment = "True" OrElse payment = "1")),
                 New SqlParameter("@CompanyId", company),
                 New SqlParameter("@RoleName", Session("RoleName").ToString()),
                 New SqlParameter("@Type", type)
