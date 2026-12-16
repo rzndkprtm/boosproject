@@ -42,8 +42,8 @@
                                         <asp:TextBox runat="server" ID="txtAirline" CssClass="form-control" placeholder="Airline" autocomplete="off"></asp:TextBox>
                                     </div>
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
-                                        <label class="form-label">Fedex AWB / ULD Number</label>
-                                        <asp:TextBox runat="server" ID="TextBox2" CssClass="form-control" placeholder="Fedex AWB / ULD Number" autocomplete="off"></asp:TextBox>
+                                        <label class="form-label">Reference Number</label>
+                                        <asp:TextBox runat="server" ID="txtReferenceNumber" CssClass="form-control" placeholder="Reference Number" autocomplete="off"></asp:TextBox>
                                     </div>
                                     <div class="col-12 col-sm-12 col-lg-5 form-group">
                                         <label class="form-label">Destination</label>
@@ -52,29 +52,29 @@
                                 </div>
                                 <div class="row mb-2">
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
-                                        <label class="form-label">GW (Kgs)</label>
-                                        <asp:TextBox runat="server" ID="txtGw" CssClass="form-control" placeholder="GW" autocomplete="off"></asp:TextBox>
+                                        <label class="form-label">Gross Weight (KGS)</label>
+                                        <asp:TextBox runat="server" ID="txtWeight" CssClass="form-control" placeholder="GW" autocomplete="off"></asp:TextBox>
                                     </div>
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
-                                        <label class="form-label">VOL (M3)</label>
-                                        <asp:TextBox runat="server" ID="txtVol" CssClass="form-control" placeholder="Vol" autocomplete="off"></asp:TextBox>
+                                        <label class="form-label">Volume (M3)</label>
+                                        <asp:TextBox runat="server" ID="txtVolume" CssClass="form-control" placeholder="Vol" autocomplete="off"></asp:TextBox>
                                     </div>
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
-                                        <label class="form-label">Cut Off Date</label>
+                                        <label class="form-label">Cut Off</label>
                                         <asp:TextBox runat="server" TextMode="Date" ID="txtCutOff" CssClass="form-control" autocomplete="off"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="row mb-2">
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
-                                        <label class="form-label">JKT Load Date</label>
-                                        <asp:TextBox runat="server" TextMode="Date" ID="txtLoadDate" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                                        <label class="form-label">Load Date</label>
+                                        <asp:TextBox runat="server" TextMode="Date" ID="txtLoad" CssClass="form-control" autocomplete="off"></asp:TextBox>
                                     </div>
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
-                                        <label class="form-label">ETD JKT</label>
+                                        <label class="form-label">ETD</label>
                                         <asp:TextBox runat="server" TextMode="Date" ID="txtEtd" CssClass="form-control" autocomplete="off"></asp:TextBox>
                                     </div>
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
-                                        <label class="form-label">ETA Destination</label>
+                                        <label class="form-label">ETA</label>
                                         <asp:TextBox runat="server" TextMode="Date" ID="txtEta" CssClass="form-control" autocomplete="off"></asp:TextBox>
                                     </div>
                                 </div>

@@ -22,7 +22,7 @@
     </div>
     <div class="page-content">
         <section class="row">
-            <div class="col-12 col-sm-12 col-lg-6">
+            <div class="col-12 col-sm-12 col-lg-8">
                 <div class="card">
                     <div class="card-header">
                         <h4 class="card-title">Shipment Schedule Form</h4>
@@ -37,29 +37,69 @@
                                     </div>
                                 </div>
                                 <div class="row mb-2">
-                                    <div class="col-12 col-sm-12 col-lg-6 form-group">
-                                        <label class="form-label">Destination Airport</label>
-                                        <asp:DropDownList runat="server" ID="ddlAirport" CssClass="choices form-select">
-                                            <asp:ListItem Value="" Text=""></asp:ListItem>
-                                            <asp:ListItem Value="MEL" Text="MEL"></asp:ListItem>
-                                            <asp:ListItem Value="SYD" Text="SYD"></asp:ListItem>
-                                        </asp:DropDownList>
+                                    <div class="col-12 col-sm-12 col-lg-3 form-group">
+                                        <label class="form-label">Airline</label>
+                                        <asp:TextBox runat="server" ID="txtAirline" CssClass="form-control" placeholder="Airline" autocomplete="off"></asp:TextBox>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Reference Number</label>
+                                        <asp:TextBox runat="server" ID="txtReferenceNumber" CssClass="form-control" placeholder="Reference Number" autocomplete="off"></asp:TextBox>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-lg-5 form-group">
+                                        <label class="form-label">Destination</label>
+                                        <asp:TextBox runat="server" ID="txtDestination" CssClass="form-control" placeholder="Destination" autocomplete="off"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="row mb-2">
-                                    <div class="col-12 col-sm-12 col-lg-6 form-group">
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Gross Weight (KGS)</label>
+                                        <asp:TextBox runat="server" ID="txtWeight" CssClass="form-control" placeholder="GW" autocomplete="off"></asp:TextBox>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Volume (M3)</label>
+                                        <asp:TextBox runat="server" ID="txtVolume" CssClass="form-control" placeholder="Vol" autocomplete="off"></asp:TextBox>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Cut Off</label>
+                                        <asp:TextBox runat="server" TextMode="Date" ID="txtCutOff" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Load Date</label>
+                                        <asp:TextBox runat="server" TextMode="Date" ID="txtLoad" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
                                         <label class="form-label">ETD</label>
-                                        <asp:TextBox runat="server" ID="txtETD" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                                        <asp:TextBox runat="server" TextMode="Date" ID="txtEtd" CssClass="form-control" autocomplete="off"></asp:TextBox>
                                     </div>
-                                    <div class="col-12 col-sm-12 col-lg-6 form-group">
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
                                         <label class="form-label">ETA</label>
-                                        <asp:TextBox runat="server" ID="txtETA" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                                        <asp:TextBox runat="server" TextMode="Date" ID="txtEta" CssClass="form-control" autocomplete="off"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="row mb-2">
-                                    <div class="col-12 form-group">
-                                        <label class="form-label">Note</label>
-                                        <asp:TextBox runat="server" TextMode="MultiLine" ID="txtNote" Height="100px" CssClass="form-control" placeholder="Note ......." autocomplete="off" style="resize:none;"></asp:TextBox>
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Lead Time</label>
+                                        <asp:TextBox runat="server" ID="txtLeadTime" CssClass="form-control" placeholder="Lead Time" autocomplete="off"></asp:TextBox>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Inv to Customer</label>
+                                        <asp:TextBox runat="server" TextMode="Date" ID="txtInvDate" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Inland Pickup</label>
+                                        <asp:TextBox runat="server" TextMode="Date" ID="txtPickup" CssClass="form-control" autocomplete="off"></asp:TextBox>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Status</label>
+                                        <asp:DropDownList runat="server" ID="ddlStatus" CssClass="choices-order form-select">
+                                            <asp:ListItem Value="" Text=""></asp:ListItem>
+                                            <asp:ListItem Value="Active" Text="Active"></asp:ListItem>
+                                            <asp:ListItem Value="Inactive" Text="Inactive"></asp:ListItem>
+                                        </asp:DropDownList>
                                     </div>
                                 </div>
                                 <div class="row" runat="server" id="divError">
@@ -78,7 +118,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-12 col-sm-12 col-lg-6">
+            <div class="col-12 col-sm-12 col-lg-4">
                 <div class="card">
                     <div class="card-header">
                         <h4 class="card-title text-center">Information</h4>

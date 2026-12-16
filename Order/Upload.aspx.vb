@@ -1578,7 +1578,6 @@ Partial Class Order_Upload
                                             Exit For
                                         End If
 
-
                                         If blindName = "Dual Blinds" OrElse blindName = "DB Link 2 Blinds Independent" OrElse blindName = "DB Link 2 Blinds Dependent" OrElse blindName = "DB Link 3 Blinds Independent with Dependent" OrElse blindName = "DB Link 3 Blinds Dependent" Then
                                             If String.IsNullOrEmpty(fabricTypeDB) Then
                                                 MessageError(True, "SECOND FABRIC TYPE IS REQUIRED !")

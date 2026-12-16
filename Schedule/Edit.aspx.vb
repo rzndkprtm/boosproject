@@ -34,22 +34,23 @@ Partial Class Schedule_Edit
         MessageError(False, String.Empty)
         Try
             If msgError.InnerText = "" Then
-                Dim destinationCity As String = String.Empty
-                If ddlAirport.SelectedValue = "SYD" Then
-                    destinationCity = "Sydney"
-                End If
-                If ddlAirport.SelectedValue = "MEL" Then
-                    destinationCity = "Melbourne"
-                End If
-
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE ShipmentSchedules SET ShipmentNumber=@ShipmentNumber, DestinationCity=@DestinationCity, DestinationAirport=@DestinationAirport, ETD=@ETD, ETA=@ETD WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE ShipmentSchedules SET ShipmentNumber=@ShipmentNumber, Airline=@Airline, ReferenceNumber=@ReferenceNumber, Destination=@Destination, GrossWeight=@GrossWeight, Volume=@Volume, CutOffDate=@CutOffDate, LoadDate=@LoadDate, ETD=@ETD, ETA=@ETA, LeadTime=@LeadTime, InvoiceToCustomer=@InvoiceToCustomer, InlandPickup=@InlandPickup, Status=@Status WHERE Id=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", lblId.Text)
                         thisCmd.Parameters.AddWithValue("@ShipmentNumber", txtShipmentNumber.Text.Trim())
-                        thisCmd.Parameters.AddWithValue("@DestinationCity", destinationCity)
-                        thisCmd.Parameters.AddWithValue("@DestinationAirport", ddlAirport.SelectedValue)
-                        thisCmd.Parameters.AddWithValue("@ETD", If(String.IsNullOrEmpty(txtETD.Text), CType(DBNull.Value, Object), txtETD.Text))
-                        thisCmd.Parameters.AddWithValue("@ETA", If(String.IsNullOrEmpty(txtETA.Text), CType(DBNull.Value, Object), txtETA.Text))
+                        thisCmd.Parameters.AddWithValue("@Airline", txtAirline.Text.Trim())
+                        thisCmd.Parameters.AddWithValue("@ReferenceNumber", txtReferenceNumber.Text.Trim())
+                        thisCmd.Parameters.AddWithValue("@Destination", txtDestination.Text.Trim())
+                        thisCmd.Parameters.AddWithValue("@GrossWeight", If(String.IsNullOrEmpty(txtWeight.Text), 0D, Convert.ToDecimal(txtWeight.Text)))
+                        thisCmd.Parameters.AddWithValue("@Volume", If(String.IsNullOrEmpty(txtVolume.Text), 0D, Convert.ToDecimal(txtVolume.Text)))
+                        thisCmd.Parameters.AddWithValue("@CutOffDate", If(String.IsNullOrEmpty(txtCutOff.Text), CType(DBNull.Value, Object), txtCutOff.Text))
+                        thisCmd.Parameters.AddWithValue("@LoadDate", If(String.IsNullOrEmpty(txtLoad.Text), CType(DBNull.Value, Object), txtLoad.Text))
+                        thisCmd.Parameters.AddWithValue("@ETD", If(String.IsNullOrEmpty(txtEtd.Text), CType(DBNull.Value, Object), txtEtd.Text))
+                        thisCmd.Parameters.AddWithValue("@ETA", If(String.IsNullOrEmpty(txtEta.Text), CType(DBNull.Value, Object), txtEta.Text))
+                        thisCmd.Parameters.AddWithValue("@LeadTime", If(String.IsNullOrEmpty(txtLeadTime.Text), CType(DBNull.Value, Object), txtLeadTime.Text))
+                        thisCmd.Parameters.AddWithValue("@InvoiceToCustomer", If(String.IsNullOrEmpty(txtInvDate.Text), CType(DBNull.Value, Object), txtInvDate.Text))
+                        thisCmd.Parameters.AddWithValue("@InlandPickup", If(String.IsNullOrEmpty(txtPickup.Text), CType(DBNull.Value, Object), txtPickup.Text))
+                        thisCmd.Parameters.AddWithValue("@Status", ddlStatus.SelectedValue)
                         thisConn.Open()
                         thisCmd.ExecuteNonQuery()
                     End Using
@@ -95,10 +96,19 @@ Partial Class Schedule_Edit
             End If
 
             txtShipmentNumber.Text = myData("ShipmentNumber").ToString()
-            ddlAirport.SelectedValue = myData("DestinationAirport").ToString()
-            txtETD.Text = If(IsDBNull(myData("ETD")), String.Empty, Convert.ToDateTime(myData("ETD")).ToString("yyyy-MM-dd"))
-            txtETA.Text = If(IsDBNull(myData("ETA")), String.Empty, Convert.ToDateTime(myData("ETA")).ToString("yyyy-MM-dd"))
-            txtNote.Text = myData("Notes").ToString()
+            txtAirline.Text = myData("Airline").ToString()
+            txtReferenceNumber.Text = myData("ReferenceNumber").ToString()
+            txtDestination.Text = myData("Destination").ToString()
+            txtWeight.Text = Convert.ToDecimal(myData("GrossWeight")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+            txtVolume.Text = Convert.ToDecimal(myData("Volume")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+            txtCutOff.Text = If(IsDBNull(myData("CutOffDate")), String.Empty, Convert.ToDateTime(myData("CutOffDate")).ToString("yyyy-MM-dd"))
+            txtLoad.Text = If(IsDBNull(myData("LoadDate")), String.Empty, Convert.ToDateTime(myData("LoadDate")).ToString("yyyy-MM-dd"))
+            txtEtd.Text = If(IsDBNull(myData("ETD")), String.Empty, Convert.ToDateTime(myData("ETD")).ToString("yyyy-MM-dd"))
+            txtEta.Text = If(IsDBNull(myData("ETA")), String.Empty, Convert.ToDateTime(myData("ETA")).ToString("yyyy-MM-dd"))
+            txtLeadTime.Text = myData("LeadTime").ToString()
+            txtInvDate.Text = If(IsDBNull(myData("InvoiceToCustomer")), String.Empty, Convert.ToDateTime(myData("InvoiceToCustomer")).ToString("yyyy-MM-dd"))
+            txtPickup.Text = If(IsDBNull(myData("InlandPickup")), String.Empty, Convert.ToDateTime(myData("InlandPickup")).ToString("yyyy-MM-dd"))
+            ddlStatus.SelectedValue = myData("Status").ToString()
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then

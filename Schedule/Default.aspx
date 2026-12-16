@@ -66,12 +66,17 @@
                                                     <%# Container.DataItemIndex + 1 %>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:BoundField DataField="ShipmentNumber" HeaderText="Shipment Number" />
+                                            <asp:BoundField DataField="ShipmentNumber" HeaderText="Shipment" />
                                             <asp:BoundField DataField="Airline" HeaderText="Airline" />
-                                            <asp:BoundField DataField="AWBULDNumber" HeaderText="Fedex /ULD" />
+                                            <asp:BoundField DataField="ReferenceNumber" HeaderText="Reference" />
                                             <asp:BoundField DataField="Destination" HeaderText="Destination" />
-                                            <asp:BoundField DataField="GW" HeaderText="GW" />
-                                            <asp:BoundField DataField="VOL" HeaderText="VOL" />
+                                            <asp:BoundField DataField="GrossWeight" HeaderText="GW" DataFormatString="{0:0.##}" HtmlEncode="false" />
+                                            <asp:BoundField DataField="Volume" HeaderText="VOL" DataFormatString="{0:0.##}" HtmlEncode="false" />
+                                            <asp:BoundField DataField="CutOffDate" HeaderText="Cut Off" DataFormatString="{0:dd MMM yyyy}" />
+                                            <asp:BoundField DataField="LoadDate" HeaderText="Load" DataFormatString="{0:dd MMM yyyy}" />
+                                            <asp:BoundField DataField="ETD" HeaderText="ETD" DataFormatString="{0:dd MMM yyyy}" />
+                                            <asp:BoundField DataField="ETA" HeaderText="ETA" DataFormatString="{0:dd MMM yyyy}" />
+                                            <asp:BoundField DataField="LeadTime" HeaderText="Lead Time" />
                                             <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
@@ -84,6 +89,9 @@
                                                         </li>
                                                         <li runat="server" visible='<%# (If(Eval("Status"), "").ToString() = "Active" OrElse If(Eval("Status"), "").ToString() = "Inactive") AndAlso LoginAccess("Delete") %>'>
                                                             <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDelete" onclick='<%# String.Format("return dataDelete(`{0}`);", Eval("Id").ToString()) %>'>Delete</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="javascript:void(0);" class="dropdown-item" onclick="showLog('ShipmentSchedules', '<%# Eval("Id") %>')">Log</a>
                                                         </li>
                                                     </ul>
                                                 </ItemTemplate>
