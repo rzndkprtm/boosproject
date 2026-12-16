@@ -119,13 +119,13 @@ Partial Class Schedule_Detail
             End If
 
             lblShipmentNumber.Text = headerData("ShipmentNumber").ToString()
-            'lblDestinationAirport.Text = headerData("DestinationAirport").ToString()
-            'If Not String.IsNullOrEmpty(headerData("ETD").ToString()) Then
-            '    lblETD.Text = Convert.ToDateTime(headerData("ETD")).ToString("dd MMM yyyy")
-            'End If
-            'If Not String.IsNullOrEmpty(headerData("ETA").ToString()) Then
-            '    lblETA.Text = Convert.ToDateTime(headerData("ETA")).ToString("dd MMM yyyy")
-            'End If
+            lblDestination.Text = headerData("Destination").ToString()
+            If Not String.IsNullOrEmpty(headerData("ETD").ToString()) Then
+                lblETD.Text = Convert.ToDateTime(headerData("ETD")).ToString("dd MMM yyyy")
+            End If
+            If Not String.IsNullOrEmpty(headerData("ETA").ToString()) Then
+                lblETA.Text = Convert.ToDateTime(headerData("ETA")).ToString("dd MMM yyyy")
+            End If
 
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@ShipmentScheduleId", scheduleId),

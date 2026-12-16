@@ -38,7 +38,6 @@ Partial Class Setting_UpdateSession
             lastActivity = CType(context.Application("UserPageTime_" & loginId), DateTime)
         End If
 
-
         Dim isOnline As Boolean = page IsNot Nothing AndAlso lastActivity <> DateTime.MinValue AndAlso DateTime.Now.Subtract(lastActivity).TotalSeconds <= 10
 
         If Not isOnline Then

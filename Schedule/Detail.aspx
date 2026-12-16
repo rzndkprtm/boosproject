@@ -49,7 +49,7 @@
                             <div class="col-lg-3 col-md-6">
                                 <div class="text-muted small mb-1">Destination</div>
                                 <div class="fw-semibold">
-                                    <asp:Label runat="server" ID="lblDestinationAirport" Font-Bold="true"></asp:Label>
+                                    <asp:Label runat="server" ID="lblDestination" Font-Bold="true"></asp:Label>
                                 </div>
                             </div>
                             <div class="col-lg-3 col-md-6">
