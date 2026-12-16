@@ -115,13 +115,11 @@ Partial Class Setting_General_Notification_Default
 
     Protected Sub BindData(searchText As String)
         Try
-            Dim search As String = String.Empty
-            If Not searchText = "" Then
-                search = "WHERE Notifications.Title LIKE '%" & searchText.Trim() & "%' OR LoginRoles.Name LIKE '%" & searchText.Trim() & "%'"
-            End If
-            Dim thisQuery As String = String.Format("SELECT Notifications.*, LoginRoles.Name AS RoleName FROM Notifications LEFT JOIN LoginRoles ON Notifications.RoleId=LoginRoles.Id {0} ORDER BY Notifications.Title ASC", search)
-
-            gvList.DataSource = settingClass.GetDataTable(thisQuery)
+            Dim params As New List(Of SqlParameter) From {
+                New SqlParameter("@SearchText", If(String.IsNullOrEmpty(searchText), CType(DBNull.Value, Object), searchText)),
+                New SqlParameter("@RoleName", Session("RoleName").ToString())
+            }
+            gvList.DataSource = settingClass.GetDataTableSP("sp_Notifications_List", params)
             gvList.DataBind()
             gvList.Columns(1).Visible = LoginAccess("Visible ID")
 
