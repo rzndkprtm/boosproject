@@ -191,7 +191,6 @@ Partial Public Class SiteMaster
             hlAddTicket.Visible = False
             divSearch.Visible = False
 
-            liSchedule.Visible = False
             liGuide.Visible = False
             liTicket.Visible = False
             liStocks.Visible = False
@@ -218,7 +217,6 @@ Partial Public Class SiteMaster
             If Session("RoleName") = "Developer" Then
                 divSearch.Visible = True
 
-                liSchedule.Visible = True
                 liGuide.Visible = True
                 liTicket.Visible = True
                 liStocks.Visible = True
@@ -290,6 +288,7 @@ Partial Public Class SiteMaster
                 End If
             End If
             If Session("RoleName") = "Sales" Then
+                'liSchedule.Visible = True
                 liGuide.Visible = True
                 liTicket.Visible = True
                 liStocks.Visible = True

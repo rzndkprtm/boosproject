@@ -33,6 +33,7 @@ Partial Class Order_Detail_Default
             btnPreview.OnClientClick = "window.open('view?action=jobsheet&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
             btnSuratJalan.OnClientClick = "window.open('view?action=suratjalan&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
             btnPreviewInvoice.OnClientClick = "window.open('view?action=invoice&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
+            btnPreviewInvoiceTrader.OnClientClick = "window.open('view?action=invoicetrader&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
             btnPreviewJob.OnClientClick = "window.open('view?action=joborder&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
 
             Dim quoteString As String = "window.open('view?action=quote&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
@@ -1400,35 +1401,57 @@ Partial Class Order_Detail_Default
         End Try
     End Sub
 
-    Protected Sub btnInvoiceDataBuy_Click(sender As Object, e As EventArgs)
-        MessageError_InvoiceDataBuy(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showInvoiceDataBuy(); };"
+    Protected Sub btnDownloadInvoiceTrader_Click(sender As Object, e As EventArgs)
+        MessageError(False, String.Empty)
         Try
-            'Using thisConn As New SqlConnection(myConn)
-            '    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET InvoiceNumber=@InvoiceNumber, Collector=@Collector, InvoiceDate=@InvoiceDate, PaymentDate=@PaymentDate, DueDate=@DueDate, Payment=@Payment WHERE Id=@Id;", thisConn)
-            '        thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-            '        thisCmd.Parameters.AddWithValue("@InvoiceNumber", txtInvoiceNumber.Text.Trim())
-            '        thisCmd.Parameters.AddWithValue("@Collector", If(String.IsNullOrEmpty(ddlCollector.SelectedValue), CType(DBNull.Value, Object), ddlCollector.SelectedValue))
-            '        thisCmd.Parameters.AddWithValue("@InvoiceDate", If(String.IsNullOrEmpty(txtInvoiceDate.Text), CType(DBNull.Value, Object), txtInvoiceDate.Text))
-            '        thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtPaymentDate.Text), CType(DBNull.Value, Object), txtPaymentDate.Text))
-            '        thisCmd.Parameters.AddWithValue("@DueDate", If(String.IsNullOrEmpty(txtDueDate.Text), CType(DBNull.Value, Object), txtDueDate.Text))
-            '        thisCmd.Parameters.AddWithValue("@Payment", ddlPayment.SelectedValue)
-            '        thisConn.Open()
-            '        thisCmd.ExecuteNonQuery()
-            '    End Using
-            'End Using
+            Dim invoiceClass As New InvoiceClass
+            Dim pdfBytes As Byte() = invoiceClass.BindContent_Trader(lblHeaderId.Text)
 
-            'dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Data"}
-            'orderClass.Logs(dataLog)
+            Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", lblInvoiceNumber.Text.ToUpper().Replace(",", ""), lblCustomerName.Text.ToUpper().Replace(",", ""))
+
+            Response.Clear()
+            Response.ContentType = "application/pdf"
+            Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName & "")
+            Response.BinaryWrite(pdfBytes)
+            Response.Flush()
+            Response.End()
+        Catch ex As Exception
+            MessageError(True, ex.ToString())
+            'If Not Session("RoleName") = "Developer" Then
+            '    MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            'End If
+        End Try
+    End Sub
+
+    Protected Sub btnInvoiceDataTrader_Click(sender As Object, e As EventArgs)
+        MessageError_InvoiceDataTrader(False, String.Empty)
+        Dim thisScript As String = "window.onload = function() { showInvoiceDataTrader(); };"
+        Try
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("UPDATE OrderSales SET InvoiceNumber=@InvoiceNumber, Collector=@Collector, InvoiceDate=@InvoiceDate, PaymentDate=@PaymentDate, DueDate=@DueDate, Payment=@Payment, Amount=CASE WHEN @Payment=1 THEN Price ELSE Amount END WHERE HeaderId=@Id AND Type='Buy';", thisConn)
+                    thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
+                    thisCmd.Parameters.AddWithValue("@InvoiceNumber", txtInvoiceNumberTrader.Text.Trim())
+                    thisCmd.Parameters.AddWithValue("@Collector", If(String.IsNullOrEmpty(ddlCollectorTrader.SelectedValue), CType(DBNull.Value, Object), ddlCollectorTrader.SelectedValue))
+                    thisCmd.Parameters.AddWithValue("@InvoiceDate", If(String.IsNullOrEmpty(txtInvoiceDateTrader.Text), CType(DBNull.Value, Object), txtInvoiceDateTrader.Text))
+                    thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtPaymentDateTrader.Text), CType(DBNull.Value, Object), txtPaymentDateTrader.Text))
+                    thisCmd.Parameters.AddWithValue("@DueDate", If(String.IsNullOrEmpty(txtDueDateTrader.Text), CType(DBNull.Value, Object), txtDueDateTrader.Text))
+                    thisCmd.Parameters.AddWithValue("@Payment", ddlPaymentTrader.SelectedValue)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Data (Trader)"}
+            orderClass.Logs(dataLog)
 
             url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
             Response.Redirect(url, False)
         Catch ex As Exception
-            MessageError_InvoiceDataBuy(True, ex.ToString())
+            MessageError_InvoiceDataTrader(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
-                MessageError_InvoiceDataBuy(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+                MessageError_InvoiceDataTrader(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
             End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showInvoiceDataBuy", thisScript, True)
+            ClientScript.RegisterStartupScript(Me.GetType(), "showInvoiceDataTrader", thisScript, True)
         End Try
     End Sub
 
@@ -2214,7 +2237,7 @@ Partial Class Order_Detail_Default
             lblOrderPaid.Text = headerData("OrderPaid").ToString()
 
             If Session("RoleName") = "Trader" Then
-                BindCollectorBuy()
+                BindCollectorTrader()
 
                 lblInvoiceNumberBuy.Text = "-"
                 lblInvoiceDateBuy.Text = "-"
@@ -2224,22 +2247,22 @@ Partial Class Order_Detail_Default
                 If Not traderData Is Nothing Then
                     If Not String.IsNullOrEmpty(traderData("InvoiceNumber").ToString()) Then
                         lblInvoiceNumberBuy.Text = traderData("InvoiceNumber").ToString()
-                        txtInvoiceNumberBuy.Text = headerData("InvoiceNumber").ToString()
+                        txtInvoiceNumberTrader.Text = headerData("InvoiceNumber").ToString()
                     End If
                     If Not String.IsNullOrEmpty(traderData("InvoiceDate").ToString()) Then
                         lblInvoiceDateBuy.Text = Convert.ToDateTime(traderData("InvoiceDate")).ToString("dd MMM yyyy")
-                        txtInvoiceDateBuy.Text = Convert.ToDateTime(headerData("InvoiceDate")).ToString("yyyy-MM-dd")
+                        txtInvoiceDateTrader.Text = Convert.ToDateTime(headerData("InvoiceDate")).ToString("yyyy-MM-dd")
                     End If
                     If Not String.IsNullOrEmpty(traderData("DueDate").ToString()) Then
-                        txtDueDateBuy.Text = Convert.ToDateTime(headerData("DueDate")).ToString("yyyy-MM-dd")
+                        txtDueDateTrader.Text = Convert.ToDateTime(headerData("DueDate")).ToString("yyyy-MM-dd")
                     End If
                     If Not String.IsNullOrEmpty(traderData("CollectorName").ToString()) Then
                         lblCollectorBuy.Text = traderData("CollectorName").ToString()
-                        ddlCollectorBuy.SelectedValue = headerData("Collector").ToString()
+                        ddlCollectorTrader.SelectedValue = headerData("Collector").ToString()
                     End If
                     If Not String.IsNullOrEmpty(traderData("PaymentDate").ToString()) Then
                         lblPaymentDateBuy.Text = Convert.ToDateTime(traderData("PaymentDate")).ToString("dd MMM yyyy")
-                        txtPaymentDateBuy.Text = Convert.ToDateTime(headerData("PaymentDate")).ToString("yyyy-MM-dd")
+                        txtPaymentDateTrader.Text = Convert.ToDateTime(headerData("PaymentDate")).ToString("yyyy-MM-dd")
                     End If
                 End If
             End If
@@ -2339,7 +2362,7 @@ Partial Class Order_Detail_Default
             liDividerInvoiceCustom.Visible = False
             btnInvoiceCustom.Visible = False
 
-            btnInvoiceBuy.Visible = False
+            btnInvoiceTrader.Visible = False
 
             btnPackingList.Visible = False
 
@@ -3721,7 +3744,7 @@ Partial Class Order_Detail_Default
             End If
             If Session("RoleName") = "Trader" Then
                 If lblOrderStatus.Text = "Shipped Out" Then
-                    btnInvoiceBuy.Visible = True
+                    btnInvoiceTrader.Visible = True
                 End If
                 If lblOrderStatus.Text = "Completed" Then
                 End If
@@ -4169,19 +4192,19 @@ Partial Class Order_Detail_Default
         End Try
     End Sub
 
-    Protected Sub BindCollectorBuy()
-        ddlCollectorBuy.Items.Clear()
+    Protected Sub BindCollectorTrader()
+        ddlCollectorTrader.Items.Clear()
         Try
-            ddlCollectorBuy.DataSource = orderClass.GetDataTable("SELECT Id, FullName FROM Logins WHERE RoleId='6'")
-            ddlCollectorBuy.DataTextField = "FullName"
-            ddlCollectorBuy.DataValueField = "Id"
-            ddlCollectorBuy.DataBind()
+            ddlCollectorTrader.DataSource = orderClass.GetDataTable("SELECT Id, FullName FROM Logins WHERE RoleId='6'")
+            ddlCollectorTrader.DataTextField = "FullName"
+            ddlCollectorTrader.DataValueField = "Id"
+            ddlCollectorTrader.DataBind()
 
-            If ddlCollectorBuy.Items.Count > 0 Then
-                ddlCollectorBuy.Items.Insert(0, New ListItem("", ""))
+            If ddlCollectorTrader.Items.Count > 0 Then
+                ddlCollectorTrader.Items.Insert(0, New ListItem("", ""))
             End If
         Catch ex As Exception
-            ddlCollectorBuy.Items.Add(New ListItem(ex.ToString(), ""))
+            ddlCollectorTrader.Items.Add(New ListItem(ex.ToString(), ""))
         End Try
     End Sub
 
@@ -4594,7 +4617,7 @@ Partial Class Order_Detail_Default
         MessageError_SendInvoice(visible, message)
         MessageError_InvoiceNumber(visible, message)
         MessageError_InvoiceData(visible, message)
-        MessageError_InvoiceDataBuy(visible, message)
+        MessageError_InvoiceDataTrader(visible, message)
 
         MessageError_CancelOrder(visible, message)
         MessageError_ShipmentOrder(visible, message)
@@ -4657,8 +4680,8 @@ Partial Class Order_Detail_Default
         divErrorInvoiceData.Visible = visible : msgErrorInvoiceData.InnerText = message
     End Sub
 
-    Protected Sub MessageError_InvoiceDataBuy(visible As Boolean, message As String)
-        divErrorInvoiceDataBuy.Visible = visible : msgErrorInvoiceDataBuy.InnerText = message
+    Protected Sub MessageError_InvoiceDataTrader(visible As Boolean, message As String)
+        divErrorInvoiceDataTrader.Visible = visible : msgErrorInvoiceDataTrader.InnerText = message
     End Sub
 
     Protected Sub MessageError_ShipmentOrder(visible As Boolean, message As String)

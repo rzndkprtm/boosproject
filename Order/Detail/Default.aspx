@@ -93,14 +93,12 @@
                     <li runat="server" id="liDividerInvoiceCustom"><hr class="dropdown-divider"></li>
                     <li><asp:Button runat="server" ID="btnInvoiceCustom" CssClass="dropdown-item" Text="Custom Invoice" OnClick="btnInvoiceCustom_Click" /></li>
                 </ul>
-
-                <button class="btn btn-secondary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnInvoiceBuy">invoice</button>
+                <button class="btn btn-secondary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnInvoiceTrader">invoice</button>
                 <ul class="dropdown-menu">
-                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendInvoice">Send Invoice</a></li>
-                    <li><asp:Button runat="server" ID="btnPreviewInvoiceBuy" CssClass="dropdown-item" Text="Preview Invoice" /></li>
-                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalInvoiceDataBuy">Update Invoice Data</a></li>
+                    <li><asp:Button runat="server" ID="btnPreviewInvoiceTrader" CssClass="dropdown-item" Text="Preview Invoice" /></li>
+                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoiceTrader">Download Invoice (PDF)</a></li>
+                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalInvoiceDataTrader">Update Invoice Data</a></li>
                 </ul>
-
                 <button class="btn btn-secondary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnPackingList">Packing List</button>
                 <ul class="dropdown-menu">
                     <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadPL">Download (PDF)</a></li>
@@ -1218,7 +1216,23 @@
             </div>
         </div>
     </div>
-    <div class="modal fade text-left" id="modalInvoiceDataBuy" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal fade text-center" id="modalDownloadInvoiceTrader" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title white">Download Invoice</h5>
+                </div>
+                <div class="modal-body text-center py-4">
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnDownloadInvoiceTrader" CssClass="btn btn-primary" Text="Confirm" OnClick="btnDownloadInvoiceTrader_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade text-left" id="modalInvoiceDataTrader" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -1229,49 +1243,49 @@
                     <div class="row mb-2">
                         <div class="col-12 form-group">
                             <label class="form-label">Invoice Number</label>
-                            <asp:TextBox runat="server" ID="txtInvoiceNumberBuy" CssClass="form-control" placeholder="Invoice Number ..." autocomplete="off"></asp:TextBox>
+                            <asp:TextBox runat="server" ID="txtInvoiceNumberTrader" CssClass="form-control" placeholder="Invoice Number ..." autocomplete="off"></asp:TextBox>
                         </div>
                     </div>
                     <div class="row mb-2">
                         <div class="col-12 form-group">
                             <label class="form-label">Collector</label>
-                            <asp:DropDownList runat="server" ID="ddlCollectorBuy" CssClass="form-select"></asp:DropDownList>
+                            <asp:DropDownList runat="server" ID="ddlCollectorTrader" CssClass="form-select"></asp:DropDownList>
                         </div>
                     </div>
                     <div class="row mb-2">
                         <div class="col-6 form-group">
                             <label class="form-label">Invoice Date</label>
-                            <asp:TextBox runat="server" ID="txtInvoiceDateBuy" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                            <asp:TextBox runat="server" ID="txtInvoiceDateTrader" TextMode="Date" CssClass="form-control"></asp:TextBox>
                         </div>
                         <div class="col-6 form-group">
                             <label class="form-label">Due Date</label>
-                            <asp:TextBox runat="server" ID="txtDueDateBuy" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                            <asp:TextBox runat="server" ID="txtDueDateTrader" TextMode="Date" CssClass="form-control"></asp:TextBox>
                         </div>                        
                     </div>
                     <div class="row mb-2">
                         <div class="col-6 form-group">
                             <label class="form-label">Payment Status</label>
-                            <asp:DropDownList runat="server" ID="ddlPaymentBuy" CssClass="form-select">
+                            <asp:DropDownList runat="server" ID="ddlPaymentTrader" CssClass="form-select">
                                 <asp:ListItem Value="0" Text="Unpaid"></asp:ListItem>
                                 <asp:ListItem Value="1" Text="Paid"></asp:ListItem>
                             </asp:DropDownList>
                         </div>
                         <div class="col-6 form-group">
                             <label class="form-label">Payment Date</label>
-                            <asp:TextBox runat="server" ID="txtPaymentDateBuy" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                            <asp:TextBox runat="server" ID="txtPaymentDateTrader" TextMode="Date" CssClass="form-control"></asp:TextBox>
                         </div>
                     </div>
-                    <div class="row" runat="server" id="divErrorInvoiceDataBuy">
+                    <div class="row" runat="server" id="divErrorInvoiceDataTrader">
                         <div class="col-12">
                             <div class="alert alert-danger">
-                                <span runat="server" id="msgErrorInvoiceDataBuy"></span>
+                                <span runat="server" id="msgErrorInvoiceDataTrader"></span>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnInvoiceDataBuy" CssClass="btn btn-primary" Text="Submit" OnClick="btnInvoiceDataBuy_Click" OnClientClick="return showWaiting();" />
+                    <asp:Button runat="server" ID="btnInvoiceDataTrader" CssClass="btn btn-primary" Text="Submit" OnClick="btnInvoiceDataTrader_Click" OnClientClick="return showWaiting();" />
                 </div>
             </div>
         </div>
@@ -2082,7 +2096,8 @@
             "modalUnsubmitOrder", "modalReceivePayment", "modalNewOrder", "modalProductionOrder", "modalHoldOrder", "modalShipmentOrder", "modalCompleteOrder", "modalCancelOrder",
             "modalReworkOrder",
             "modalDetailQuote", "modalDownloadQuote", "modalSendQuote",
-            "modalSendInvoice", "modalDownloadInvoice", "modalDownloadInvoiceCSV", "modalInvoiceNumber", "modalInvoiceData", "modalInvoiceDataBuy",
+            "modalSendInvoice", "modalDownloadInvoice", "modalDownloadInvoiceCSV", "modalInvoiceNumber", "modalInvoiceData",
+            "modalDownloadInvoiceTrader", "modalInvoiceDataTrader",
             "modalDownloadPL",
             "modalConvertOrder", "modalReConvertOrder", "modalDataJob", "modalUpdateJobData",
             "modalBuilderDetail", "modalFileOrder", "modalLog",
@@ -2310,8 +2325,8 @@
         function showInvoiceData() {
             $("#modalInvoiceData").modal("show");
         }
-        function showInvoiceDataBuy() {
-            $("#modalInvoiceDataBuy").modal("show");
+        function showInvoiceDataTrader() {
+            $("#modalInvoiceDataTrader").modal("show");
         }
         function showDuplicateOrder() {
             $("#modalDuplicateOrder").modal("show");

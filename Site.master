@@ -102,12 +102,6 @@
                                         <span>Order</span>
                                     </a>
                                 </li>
-                                <li class="menu-item" runat="server" id="liSchedule">
-                                    <a runat="server" href="~/schedule" class='menu-link'>
-                                        <i class="bi bi-box-seam"></i>
-                                        <span>Schedule</span>
-                                    </a>
-                                </li>
                                 <li class="menu-item" runat="server" id="liGuide">
                                     <a runat="server" href="~/guide" class='menu-link'>
                                         <i class="bi bi-book-fill"></i>

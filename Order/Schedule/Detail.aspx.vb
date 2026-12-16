@@ -1,7 +1,7 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
 
-Partial Class Schedule_Detail
+Partial Class Order_Schedule_Detail
     Inherits Page
 
     Dim scheduleClass As New ShipmentScheduleClass
@@ -11,12 +11,12 @@ Partial Class Schedule_Detail
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
         If pageAccess = False Then
-            Response.Redirect("~/schedule", False)
+            Response.Redirect("~/order/schedule", False)
             Exit Sub
         End If
 
         If String.IsNullOrEmpty(Request.QueryString("scheduleid")) Then
-            Response.Redirect("~/schedule", False)
+            Response.Redirect("~/order/schedule", False)
             Exit Sub
         End If
 
@@ -74,7 +74,7 @@ Partial Class Schedule_Detail
             Dim dataLog As Object() = {"ShipmentScheduleDetails", thisId, Session("LoginId").ToString(), "Created"}
             scheduleClass.Logs(dataLog)
 
-            url = String.Format("~/schedule/detail?scheduleid={0}", lblId.Text)
+            url = String.Format("~/order/schedule/detail?scheduleid={0}", lblId.Text)
             Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
@@ -100,7 +100,7 @@ Partial Class Schedule_Detail
             Dim dataLog As Object() = {"ShipmentScheduleDetails", thisId, Session("LoginId").ToString(), "Deleted"}
             scheduleClass.Logs(dataLog)
 
-            url = String.Format("~/schedule/detail?scheduleid={0}", lblId.Text)
+            url = String.Format("~/order/schedule/detail?scheduleid={0}", lblId.Text)
             Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
@@ -114,7 +114,7 @@ Partial Class Schedule_Detail
         Try
             Dim headerData As DataRow = scheduleClass.GetDataRow("SELECT * FROM ShipmentSchedules WHERE Id='" & scheduleId & "'")
             If headerData Is Nothing Then
-                Response.Redirect("~/schedule", False)
+                Response.Redirect("~/order/schedule", False)
                 Exit Sub
             End If
 
@@ -134,6 +134,8 @@ Partial Class Schedule_Detail
             gvList.DataSource = scheduleClass.GetDataTableSP("sp_ShipmentScheduleDetails_List", params)
             gvList.DataBind()
             gvList.Columns(1).Visible = LoginAccess("Visible ID")
+
+            aAddOrder.Visible = LoginAccess("Add Detail")
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then

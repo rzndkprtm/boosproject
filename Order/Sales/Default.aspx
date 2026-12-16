@@ -76,15 +76,22 @@
                                                     <%# Container.DataItemIndex + 1 %>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:BoundField DataField="OrderId" HeaderText="Order ID" />
-                                            <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" />
-                                            <asp:BoundField DataField="Type" HeaderText="Type" />
-                                            <asp:TemplateField HeaderText="Price" ItemStyle-Width="120px">
+                                            <asp:BoundField DataField="OrderId" HeaderText="Order ID" ItemStyle-Width="130px" />
+                                            <asp:BoundField DataField="Type" HeaderText="Type" ItemStyle-Width="100px" />
+                                            <asp:BoundField DataField="CustomerName" HeaderText="Customer" />
+                                            <asp:TemplateField HeaderText="Payment" ItemStyle-Width="100px">
+                                                <ItemTemplate>
+                                                    <span class='<%# If(Convert.ToBoolean(Eval("Payment")), "badge bg-success", "badge bg-danger") %>'>
+                                                        <%# If(Convert.ToBoolean(Eval("Payment")), "Paid", "Unpaid") %>
+                                                    </span>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Price" ItemStyle-Width="180px">
                                                 <ItemTemplate>
                                                     <%# BindValue(Eval("CompanyId").ToString(), Eval("Price")) %>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Amount" ItemStyle-Width="120px">
+                                            <asp:TemplateField HeaderText="Amount" ItemStyle-Width="180px">
                                                 <ItemTemplate>
                                                     <%# BindValue(Eval("CompanyId").ToString(), Eval("Amount")) %>
                                                 </ItemTemplate>

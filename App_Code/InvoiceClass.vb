@@ -324,7 +324,6 @@ Public Class InvoiceClass
                     Dim invDate As Date = Convert.ToDateTime(headerData("InvoiceDate"))
                     issueDate = invDate.ToString("dd MMM yyyy")
                 End If
-
                 If Not IsDBNull(headerData("DueDate")) Then
                     Dim dueDt As Date = Convert.ToDateTime(headerData("DueDate"))
                     dueDate = dueDt.ToString("dd MMM yyyy")
@@ -1220,6 +1219,404 @@ Public Class InvoiceClass
         End Using
     End Function
 
+    Public Function BindContent_Trader(headerId As String) As Byte()
+        Using ms As New MemoryStream()
+            Dim headerData As DataRow = GetDataRow("SELECT OrderSales.*, OrderHeaders.OrderId AS OrderId, OrderHeaders.OrderNumber AS OrderNumber, OrderHeaders.OrderName AS OrderName FROM OrderSales LEFT JOIN OrderHeaders ON OrderSales.HeaderId=OrderHeaders.Id WHERE OrderSales.HeaderId='" & headerId & "' AND OrderSales.Type='Buy'")
+
+            Dim orderId As String = headerData("OrderId").ToString()
+            Dim orderNumber As String = headerData("OrderNumber").ToString()
+            Dim orderName As String = headerData("OrderName").ToString()
+
+            Dim issueDate As String = String.Empty
+            Dim dueDate As String = String.Empty
+
+            If Not String.IsNullOrEmpty(headerData("InvoiceDate").ToString()) Then
+                If Not IsDBNull(headerData("InvoiceDate")) Then
+                    Dim invDate As Date = Convert.ToDateTime(headerData("InvoiceDate"))
+                    issueDate = invDate.ToString("dd MMM yyyy")
+                End If
+                If Not IsDBNull(headerData("DueDate")) Then
+                    Dim dueDt As Date = Convert.ToDateTime(headerData("DueDate"))
+                    dueDate = dueDt.ToString("dd MMM yyyy")
+                End If
+            End If
+
+            Dim invoiceTo As String = "JPM Direct Pty Ltd"
+            invoiceTo &= vbCrLf
+            invoiceTo &= vbCrLf
+            invoiceTo &= "Ground Floor, 97-99 Bathrust St,"
+            invoiceTo &= vbCrLf
+            invoiceTo &= "Sydney NSW 2000"
+            invoiceTo &= vbCrLf
+            invoiceTo &= "Australia"
+
+            Dim invoiceAbn As String = "17 143 599 973"
+            Dim invoiceNumber As String = "Invoice Number"
+            Dim reference As String = String.Format("{0} - {1}", orderNumber, orderName)
+
+            Dim invoiceFrom As String = "JPM Trading"
+            invoiceFrom &= vbCrLf
+            invoiceFrom &= "Attention: Reza Andika Pratama"
+            invoiceFrom &= vbCrLf
+            invoiceFrom &= vbCrLf
+            invoiceFrom &= "Ground Floor, 97-99 Bathrust St,"
+            invoiceFrom &= vbCrLf
+            invoiceFrom &= "Sydney NSW 2000"
+            invoiceFrom &= vbCrLf
+            invoiceFrom &= "Australia"
+
+            Dim sumPrice As Decimal = GetItemData_Decimal("SELECT SUM(BuyPrice) AS SumPrice FROM OrderCostings WHERE HeaderId='" & headerId & "' AND Type='Final'")
+            Dim gst As Decimal = sumPrice * 10 / 100
+            Dim finaltotal As Decimal = sumPrice + gst
+
+            Dim sumPriceText As String = sumPrice.ToString("N2", enUS)
+            Dim gstText As String = gst.ToString("N2", enUS)
+            Dim finalTotalText As String = finaltotal.ToString("N2", enUS)
+
+            Dim doc As New Document(PageSize.A4, 36, 36, 110, 180)
+            Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
+
+            writer.PageEvent = New InvoiceTraderEvents(finalTotalText)
+            doc.Open()
+
+            Dim companyTable As New PdfPTable(2)
+            companyTable.WidthPercentage = 100
+            companyTable.SetWidths(New Single() {0.6F, 0.4F})
+            companyTable.DefaultCell.Border = Rectangle.NO_BORDER
+
+            Dim leftTable As New PdfPTable(3)
+            leftTable.WidthPercentage = 100
+            leftTable.SetWidths({0.27F, 0.03F, 0.7F})
+            leftTable.DefaultCell.Border = Rectangle.NO_BORDER
+
+            leftTable.AddCell(CreateCell("To", True, Element.ALIGN_TOP))
+            leftTable.AddCell(CreateCell(""))
+            leftTable.AddCell(CreateCell(invoiceTo, False, Element.ALIGN_TOP))
+
+            leftTable.AddCell(CreateCell("Invoice Number", True, Element.ALIGN_TOP))
+            leftTable.AddCell(CreateCell(""))
+            leftTable.AddCell(CreateCell(invoiceNumber, False, Element.ALIGN_TOP))
+
+            leftTable.AddCell(CreateCell("Reference", True, Element.ALIGN_TOP))
+            leftTable.AddCell(CreateCell(""))
+            leftTable.AddCell(CreateCell(reference, False, Element.ALIGN_TOP))
+
+            leftTable.AddCell(CreateCell("ABN", True))
+            leftTable.AddCell(CreateCell(""))
+            leftTable.AddCell(CreateCell(invoiceAbn))
+
+            leftTable.AddCell(CreateCell("Issue Date", True))
+            leftTable.AddCell(CreateCell(""))
+            leftTable.AddCell(CreateCell(issueDate))
+
+            leftTable.AddCell(CreateCell("Due Date", True))
+            leftTable.AddCell(CreateCell(""))
+            leftTable.AddCell(CreateCell(dueDate))
+
+            Dim leftCell As New PdfPCell(leftTable)
+            leftCell.Border = Rectangle.NO_BORDER
+            companyTable.AddCell(leftCell)
+
+            Dim rightTable As New PdfPTable(3)
+            rightTable.WidthPercentage = 100
+            rightTable.SetWidths({0.2F, 0.03F, 0.77F})
+            rightTable.DefaultCell.Border = Rectangle.NO_BORDER
+
+            rightTable.AddCell(CreateCell("From", True, Element.ALIGN_TOP))
+            rightTable.AddCell(CreateCell(""))
+            rightTable.AddCell(CreateCell(invoiceFrom, False, Element.ALIGN_TOP))
+
+            rightTable.AddCell(CreateCell("ABN", True))
+            rightTable.AddCell(CreateCell(""))
+            rightTable.AddCell(CreateCell("17 143 599 973"))
+
+            Dim rightCell As New PdfPCell(rightTable)
+            rightCell.Border = Rectangle.NO_BORDER
+            companyTable.AddCell(rightCell)
+
+            doc.Add(companyTable)
+
+            Dim emptyLine As New Paragraph(" ", New Font(Font.FontFamily.TIMES_ROMAN, 10))
+            emptyLine.SpacingBefore = 1
+            doc.Add(emptyLine)
+
+            Dim line As New draw.LineSeparator(0.5F, 100.0F, BaseColor.BLACK, Element.ALIGN_CENTER, -2)
+            doc.Add(New Chunk(line))
+
+            emptyLine.SpacingAfter = 3
+            doc.Add(emptyLine)
+
+            Dim table As New PdfPTable(3)
+            table.WidthPercentage = 100
+            table.SetWidths(New Single() {0.7F, 0.1F, 0.2F})
+
+            table.AddCell(CreateCellDetail("Description", True))
+            table.AddCell(CreateCellDetail("Qty", True, Element.ALIGN_CENTER))
+            table.AddCell(CreateCellDetail("Unit Price", True, Element.ALIGN_RIGHT))
+
+            Dim params As New List(Of SqlParameter) From {
+                New SqlParameter("@HeaderId", headerId)
+            }
+            Dim detailData As DataTable = GetDataTableSP("sp_OrderDetails_List_Invoice", params)
+            For i As Integer = 0 To detailData.Rows.Count - 1
+                Dim itemNumber As Integer = detailData.Rows(i)("Item").ToString()
+                Dim itemId As String = detailData.Rows(i)("Id").ToString()
+                Dim serviceId As String = detailData.Rows(i)("ServiceId").ToString()
+                Dim productName As String = detailData.Rows(i)("ProductName").ToString()
+                Dim designName As String = detailData.Rows(i)("DesignName").ToString()
+                Dim designType As String = detailData.Rows(i)("DesignType").ToString()
+                Dim blindName As String = detailData.Rows(i)("BlindName").ToString()
+                Dim fabricId As String = detailData.Rows(i)("FabricType").ToString()
+                Dim fabricColourId As String = detailData.Rows(i)("FabricColour").ToString()
+                Dim width As String = detailData.Rows(i)("Width").ToString()
+                Dim drop As String = detailData.Rows(i)("Height").ToString()
+                Dim size As String = String.Format("({0}x{1})", width, drop)
+                Dim frameColour As String = detailData.Rows(i)("FrameColour").ToString()
+                Dim trackType As String = detailData.Rows(i)("TrackType").ToString()
+                Dim trackColour As String = detailData.Rows(i)("TrackColour").ToString()
+                Dim itemNote As String = detailData.Rows(i)("Notes").ToString()
+
+                Dim linearMetre As Decimal = 0D
+                Dim squareMetre As Decimal = 0D
+
+                If Not IsDBNull(detailData.Rows(i)("LM")) Then
+                    linearMetre = Math.Round(Convert.ToDecimal(detailData.Rows(i)("LM")), 2)
+                End If
+                If Not IsDBNull(detailData.Rows(i)("SQM")) Then
+                    squareMetre = Math.Round(Convert.ToDecimal(detailData.Rows(i)("SQM")), 2)
+                End If
+
+                Dim linearMetreText As String = String.Format("{0}lm", linearMetre.ToString("0.##", enUS))
+                Dim squareMetreText As String = String.Format("{0}sqm", squareMetre.ToString("0.##", enUS))
+
+                Dim invoiceName As String = detailData.Rows(i)("InvoiceName").ToString()
+                Dim itemDescription As String = invoiceName
+
+                If designName = "Aluminium Blind" Then
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, size, squareMetreText)
+                End If
+                If designName = "Cellular Shades" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, size, squareMetreText)
+                    If blindName = "Day & Night" Then
+                        Dim secondFabricColour As String = GetItemData("SELECT FabricColourIdB FROM OrderDetails WHERE Id='" & itemId & "'")
+                        Dim fabricColourNameB As String = GetFabricColourName(secondFabricColour)
+
+                        itemDescription &= vbCrLf
+                        itemDescription &= fabricColourName
+                        itemDescription &= vbCrLf
+                        itemDescription &= fabricColourNameB
+                    End If
+                End If
+                If designName = "Curtain" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                    itemDescription &= vbCrLf
+                    itemDescription &= String.Format("{0} {1} ({2}) {3}", trackType, trackColour, width, linearMetreText)
+
+                    If blindName = "Curtain Only" Then
+                        itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                    End If
+                    If blindName = "Track Only" Then
+                        itemDescription = String.Format("{0} {1} ({2}) {3}", invoiceName, width, linearMetreText)
+                    End If
+                End If
+                If designName = "Design Shades" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                End If
+                If designName = "Door" Then
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, frameColour, size, squareMetreText)
+                End If
+                If designName = "Evolve Shutter Express" Then
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, size, squareMetreText)
+                End If
+                If designName = "Evolve Shutter Ocean" Then
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, size, squareMetreText)
+                End If
+                If designName = "Linea Valance" Then
+                    itemDescription = String.Format("{0} ({1}mm) {2}", invoiceName, width, linearMetreText)
+                End If
+                If designName = "Panel Glide" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                    If blindName = "Track Only" Then
+                        itemDescription = String.Format("{0} ({1}) {2}", invoiceName, width, linearMetreText)
+                    End If
+                End If
+                If designName = "Pelmet" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, linearMetreText)
+                End If
+                If designName = "Privacy Venetian" Then
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, size, squareMetreText)
+                End If
+                If designName = "Roller Blind" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                End If
+                If designName = "Roller Horizon" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                End If
+                If designName = "Roman Blind" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                End If
+                If designName = "Sample" Then
+                    itemDescription = String.Format("{0} - {1}", designName, invoiceName)
+                    If productName = "Roller Fabric" Then
+                        Dim fabricName As String = GetFabricName(fabricId)
+                        itemDescription = String.Format("{0} - {1} - {2}", designName, invoiceName, fabricName)
+                    End If
+                End If
+                If designName = "Saphora Drape" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                    If blindName = "Track Only" Then
+                        itemDescription = String.Format("{0} ({1}) {2}", invoiceName, width, linearMetreText)
+                    End If
+                End If
+                If designName = "Service" Then
+                    itemDescription = GetItemData("SELECT Name FROM PriceServices WHERE Id='" & serviceId & "'")
+                End If
+                If designName = "Skyline Shutter Express" Then
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, size, squareMetreText)
+                End If
+                If designName = "Skyline Shutter Ocean" Then
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, size, squareMetreText)
+                End If
+                If designName = "Soft Roman" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                End If
+                If designName = "Venetian Blind" Then
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, size, squareMetreText)
+                End If
+                If designName = "Vertical" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    fabricColourName = fabricColourName.Replace("127mm ", "").Replace("89mm ", "").Trim()
+
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, fabricColourName, size, squareMetreText)
+                    If blindName = "Track Only" Then
+                        itemDescription = String.Format("{0} ({1}) {2}", invoiceName, width, linearMetreText)
+                    End If
+                End If
+                If designName = "Window" Then
+                    itemDescription = String.Format("{0} {1} {2} {3}", invoiceName, frameColour, size, squareMetreText)
+                End If
+
+                If designName = "Aluminium Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Cellular Shades Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Curtain Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Design Shades Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Door Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Evolve Part Express" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Evolve Part Ocean" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Outdoor Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Panel Glide Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Privacy Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Roller Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Roman Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Saphora Drape Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Skyline Part Express" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Skyline Part Ocean" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Soft Roman Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Venetian Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Vertical Part" Then
+                    itemDescription = invoiceName
+                End If
+                If designName = "Window Part" Then
+                    itemDescription = invoiceName
+                End If
+
+                Dim checkNote As String = GetItemData("SELECT Description FROM OrderCostings WHERE HeaderId='" & headerId & "' AND ItemId='" & itemId & "' AND Type='Note'")
+                If Not String.IsNullOrEmpty(checkNote) Then
+                    itemDescription &= vbCrLf
+                    itemDescription &= String.Format("* <i>{0}</i>", checkNote)
+                End If
+
+                If designType = "Blinds" OrElse designType = "Shutters" Then
+                    Dim pricingData As DataTable = GetDataTable("SELECT * FROM OrderCostings WHERE HeaderId='" & headerId & "' AND ItemId='" & itemId & "' AND Number='" & itemNumber & "' AND Type='Surcharge'")
+                    If pricingData.Rows.Count > 0 Then
+                        Dim surchargeList As New List(Of String)
+
+                        For iPricing As Integer = 0 To pricingData.Rows.Count - 1
+                            Dim pricingDesc As String = pricingData.Rows(iPricing)("Description").ToString()
+                            pricingDesc = pricingDesc.Replace("#" & itemNumber & " ", "")
+                            surchargeList.Add(pricingDesc)
+                        Next
+                        itemDescription &= vbCrLf
+                        itemDescription &= String.Join(", ", surchargeList)
+                    End If
+                End If
+
+                Dim finalCost As Decimal = GetItemData_Decimal("SELECT SUM(BuyPrice) FROM OrderCostings WHERE HeaderId='" & headerId & "' AND ItemId='" & itemId & "' AND Number='" & itemNumber & "'")
+
+                Dim finalCostText As String = finalCost.ToString("N2", enUS)
+
+                table.AddCell(CreateCellDetail(itemDescription))
+                table.AddCell(CreateCellDetail(detailData.Rows(i)("Qty").ToString(), False, Element.ALIGN_CENTER))
+                table.AddCell(CreateCellDetail(finalCostText, True, Element.ALIGN_RIGHT))
+            Next
+
+            table.AddCell(CreateCellTotal("Sub Total"))
+            table.AddCell(CreateCellTotal(String.Empty))
+            table.AddCell(CreateCellTotal(sumPriceText))
+
+            Dim textGST As String = "Total GST 10%"
+            Dim textTotal As String = String.Format("AUD {0}", finalTotalText)
+
+            table.AddCell(CreateCellTotal(textGST))
+            table.AddCell(CreateCellTotal(String.Empty))
+            table.AddCell(CreateCellTotal(gstText))
+
+            table.AddCell(CreateCellTotal("TOTAL", isBold:=True))
+            table.AddCell(CreateCellTotal(String.Empty))
+            table.AddCell(CreateCellTotal(textTotal, isBold:=True))
+
+            doc.Add(table)
+            doc.Close()
+
+            Return ms.ToArray()
+        End Using
+    End Function
+
     Public Function BindXero(headerId As String) As String
         Try
             If String.IsNullOrEmpty(headerId) Then Return String.Empty
@@ -1681,6 +2078,113 @@ Public Class InvoiceLocalEvents
 
         Dim headerBottomY As Single = headerTopY - headerHeight - 5
         lineTable.WriteSelectedRows(0, -1, 36, headerBottomY, cb)
+    End Sub
+End Class
+
+Public Class InvoiceTraderEvents
+    Inherits PdfPageEventHelper
+
+    Private totalPrice As String
+
+    Public Sub New(totalPrice As String)
+        Me.totalPrice = totalPrice
+    End Sub
+
+    Public Overrides Sub OnEndPage(writer As PdfWriter, document As Document)
+        Dim cb As PdfContentByte = writer.DirectContent
+
+        Dim headerTable As New PdfPTable(2)
+        headerTable.TotalWidth = document.PageSize.Width - 72
+        headerTable.LockedWidth = True
+        headerTable.SetWidths(New Single() {0.6F, 0.4F})
+
+        Dim imagePath As String = HttpContext.Current.Server.MapPath("~/assets/images/logo/jpmdirect.jpg")
+        Dim img As Image = Image.GetInstance(imagePath)
+        img.ScaleToFit(150, 60)
+
+        Dim imgCell As New PdfPCell(img)
+        imgCell.Border = 0
+        imgCell.HorizontalAlignment = Element.ALIGN_LEFT
+        imgCell.VerticalAlignment = Element.ALIGN_TOP
+        headerTable.AddCell(imgCell)
+
+        Dim finalPrice As String = String.Format("{0} AUD", Me.totalPrice)
+
+        Dim phrase As New Paragraph()
+        phrase.Alignment = Element.ALIGN_RIGHT
+        phrase.Add(New Chunk("TAX INVOICE", New Font(Font.FontFamily.TIMES_ROMAN, 12, Font.BOLD)))
+        phrase.Add(Chunk.NEWLINE)
+        phrase.Add(New Chunk(finalPrice, New Font(Font.FontFamily.TIMES_ROMAN, 18, Font.BOLD, BaseColor.BLACK)))
+
+        Dim headerCell As New PdfPCell(phrase)
+        headerCell.Border = 0
+        headerCell.HorizontalAlignment = Element.ALIGN_RIGHT
+        headerCell.VerticalAlignment = Element.ALIGN_TOP
+        headerCell.PaddingTop = 5
+        headerTable.AddCell(headerCell)
+
+        Dim headerTopY As Single = document.PageSize.Height - 20
+        headerTable.WriteSelectedRows(0, -1, 36, headerTopY, cb)
+
+        Dim headerHeight As Single = headerTable.TotalHeight
+
+        Dim lineTable As New PdfPTable(1)
+        lineTable.TotalWidth = document.PageSize.Width - 72
+        lineTable.LockedWidth = True
+
+        Dim line As New draw.LineSeparator(0.5F, 100.0F, BaseColor.BLACK, Element.ALIGN_CENTER, -1)
+        Dim lineChunk As New Chunk(line)
+        Dim linePhrase As New Phrase(lineChunk)
+
+        Dim lineCell As New PdfPCell(linePhrase)
+        lineCell.Border = 0
+        lineCell.PaddingTop = 2
+        lineCell.PaddingBottom = 2
+        lineTable.AddCell(lineCell)
+
+        Dim headerBottomY As Single = headerTopY - headerHeight - 5
+        lineTable.WriteSelectedRows(0, -1, 36, headerBottomY, cb)
+
+        Dim lineBeforeTermsTable As New PdfPTable(1)
+        lineBeforeTermsTable.TotalWidth = document.PageSize.Width - 72
+        lineBeforeTermsTable.LockedWidth = True
+
+        Dim hr As New draw.LineSeparator(1.0F, 100.0F, BaseColor.BLACK, Element.ALIGN_CENTER, -1)
+        Dim hrChunk As New Chunk(hr)
+        Dim hrPhrase As New Phrase(hrChunk)
+
+        Dim hrCell As New PdfPCell(hrPhrase)
+        hrCell.Border = 0
+        hrCell.PaddingTop = 5
+        hrCell.PaddingBottom = 5
+        lineBeforeTermsTable.AddCell(hrCell)
+
+        lineBeforeTermsTable.WriteSelectedRows(0, -1, 36, document.PageSize.GetBottom(120), cb)
+
+        Dim termsTable As New PdfPTable(1)
+        termsTable.TotalWidth = document.PageSize.Width - 72
+        termsTable.LockedWidth = True
+
+        Dim termsText As String = "Account Name : JPM Trading" & vbCrLf &
+                                  "BSB : 084 209" & vbCrLf &
+                                  "Acct :  721 649 678" & vbCrLf &
+                                  "Bank : National Australia Bank Limited (NAB)" & vbCrLf & vbCrLf &
+                                  "https://pay.b2bpay.com.au/JPMDi"
+
+        Dim termsPhrase As New Phrase()
+        termsPhrase.Add(New Chunk("Terms & Conditions:" & vbCrLf, New Font(Font.FontFamily.TIMES_ROMAN, 10, Font.BOLD)))
+        termsPhrase.Add(New Chunk(vbCrLf, New Font(Font.FontFamily.TIMES_ROMAN, 10)))
+        termsPhrase.Add(New Chunk(termsText & vbCrLf & vbCrLf, New Font(Font.FontFamily.TIMES_ROMAN, 10)))
+
+        Dim termsCell As New PdfPCell(termsPhrase)
+        termsCell.Border = 0
+        termsCell.HorizontalAlignment = Element.ALIGN_LEFT
+        termsCell.VerticalAlignment = Element.ALIGN_TOP
+        termsCell.PaddingTop = 5
+        termsCell.PaddingBottom = 5
+        termsTable.AddCell(termsCell)
+
+        termsTable.WriteSelectedRows(0, -1, 36, document.PageSize.GetBottom(100), cb)
     End Sub
 End Class
 

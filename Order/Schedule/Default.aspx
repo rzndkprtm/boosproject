@@ -1,4 +1,4 @@
-﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Default.aspx.vb" Inherits="Schedule_Default" MasterPageFile="~/Site.Master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Shipment Schedule" %>
+﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Default.aspx.vb" Inherits="Order_Schedule_Default" MasterPageFile="~/Site.Master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Shipment Schedule" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="page-heading">
@@ -12,6 +12,7 @@
                     <nav aria-label="breadcrumb" class="breadcrumb-header float-start float-lg-end">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a runat="server" href="~/">Home</a></li>
+                            <li class="breadcrumb-item"><a runat="server" href="~/order">Order</a></li>
                             <li class="breadcrumb-item active" aria-current="page"><%: Page.Title %></li>
                         </ol>
                     </nav>
@@ -82,10 +83,10 @@
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                     <ul class="dropdown-menu">
                                                         <li runat="server" visible='<%# If(Eval("Status"), "").ToString() = "Active" AndAlso LoginAccess("Detail") %>'>
-                                                            <a class="dropdown-item" id="aDetail" href='<%# Page.ResolveUrl("~/schedule/detail?scheduleid=" & Eval("Id")) %>'>Detail</a>
+                                                            <a class="dropdown-item" id="aDetail" href='<%# Page.ResolveUrl("~/order/schedule/detail?scheduleid=" & Eval("Id")) %>'>Detail</a>
                                                         </li>
                                                         <li runat="server" visible='<%# If(Eval("Status"), "").ToString() = "Active" AndAlso LoginAccess("Edit") %>'>
-                                                            <a class="dropdown-item" id="aEdit" href='<%# Page.ResolveUrl("~/schedule/edit?scheduleid=" & Eval("Id")) %>'>Edit</a>
+                                                            <a class="dropdown-item" id="aEdit" href='<%# Page.ResolveUrl("~/order/schedule/edit?scheduleid=" & Eval("Id")) %>'>Edit</a>
                                                         </li>
                                                         <li runat="server" visible='<%# (If(Eval("Status"), "").ToString() = "Active" OrElse If(Eval("Status"), "").ToString() = "Inactive") AndAlso LoginAccess("Delete") %>'>
                                                             <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDelete" onclick='<%# String.Format("return dataDelete(`{0}`);", Eval("Id").ToString()) %>'>Delete</a>

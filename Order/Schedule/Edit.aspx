@@ -1,4 +1,4 @@
-﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Add.aspx.vb" Inherits="Schedule_Add" MasterPageFile="~/Site.Master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Add Shipment Schedule" %>
+﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Edit.aspx.vb" Inherits="Order_Schedule_Edit" MasterPageFile="~/Site.Master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Edit Shipment Schedule" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="page-heading">
@@ -12,7 +12,8 @@
                     <nav aria-label="breadcrumb" class="breadcrumb-header float-start float-lg-end">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a runat="server" href="~/">Home</a></li>
-                            <li class="breadcrumb-item"><a runat="server" href="~/schedule">Shipment Schedule</a></li>
+                            <li class="breadcrumb-item"><a runat="server" href="~/order">Order</a></li>
+                            <li class="breadcrumb-item"><a runat="server" href="~/order/schedule">Shipment Schedule</a></li>
                             <li class="breadcrumb-item active" aria-current="page"><%: Page.Title %></li>
                         </ol>
                     </nav>
@@ -92,6 +93,16 @@
                                         <asp:TextBox runat="server" TextMode="Date" ID="txtPickup" CssClass="form-control" autocomplete="off"></asp:TextBox>
                                     </div>
                                 </div>
+                                <div class="row mb-2">
+                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                        <label class="form-label">Status</label>
+                                        <asp:DropDownList runat="server" ID="ddlStatus" CssClass="choices-order form-select">
+                                            <asp:ListItem Value="" Text=""></asp:ListItem>
+                                            <asp:ListItem Value="Active" Text="Active"></asp:ListItem>
+                                            <asp:ListItem Value="Inactive" Text="Inactive"></asp:ListItem>
+                                        </asp:DropDownList>
+                                    </div>
+                                </div>
                                 <div class="row" runat="server" id="divError">
                                     <div class="col-12">
                                         <div class="alert alert-danger">
@@ -117,6 +128,10 @@
                 </div>
             </div>
         </section>
+    </div>
+    <div runat="server" visible="false">
+        <asp:Label runat="server" ID="lblId"></asp:Label>
+        <asp:Label runat="server" ID="lblReturnPage"></asp:Label>
     </div>
     <script type="text/javascript">
         window.history.replaceState(null, null, window.location.href);

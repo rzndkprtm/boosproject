@@ -1,6 +1,6 @@
 ﻿Imports System.Data.SqlClient
 
-Partial Class Schedule_Default
+Partial Class Order_Schedule_Default
     Inherits Page
 
     Dim settingClass As New SettingClass
@@ -11,7 +11,7 @@ Partial Class Schedule_Default
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
         If pageAccess = False Then
-            Response.Redirect("~/", False)
+            Response.Redirect("~/order", False)
             Exit Sub
         End If
 
@@ -23,7 +23,7 @@ Partial Class Schedule_Default
     End Sub
 
     Protected Sub btnAdd_Click(sender As Object, e As EventArgs)
-        Response.Redirect("~/schedule/add", False)
+        Response.Redirect("~/order/schedule/add", False)
     End Sub
 
     Protected Sub btnSearch_Click(sender As Object, e As EventArgs)
@@ -70,7 +70,7 @@ Partial Class Schedule_Default
             settingClass.Logs(dataLog)
 
             Session("SearchSchedule") = txtSearch.Text
-            Response.Redirect("~/schedule", False)
+            Response.Redirect("~/order/schedule", False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then

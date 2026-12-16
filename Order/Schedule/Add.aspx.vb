@@ -1,6 +1,6 @@
 ﻿Imports System.Data.SqlClient
 
-Partial Class Schedule_Add
+Partial Class Order_Schedule_Add
     Inherits Page
 
     Dim scheduleClass As New ShipmentScheduleClass
@@ -9,7 +9,7 @@ Partial Class Schedule_Add
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
         If pageAccess = False Then
-            Response.Redirect("~/schedule", False)
+            Response.Redirect("~/order/schedule", False)
             Exit Sub
         End If
 
@@ -49,7 +49,7 @@ Partial Class Schedule_Add
                 Dim dataLog As Object() = {"ShipmentSchedules", thisId, Session("LoginId").ToString(), "Shipment Schedule Created"}
                 scheduleClass.Logs(dataLog)
 
-                Dim url As String = String.Format("~/schedule/detail?scheduleid={0}", thisId)
+                Dim url As String = String.Format("~/order/schedule/detail?scheduleid={0}", thisId)
                 Response.Redirect(url, False)
             End If
         Catch ex As Exception
@@ -61,7 +61,7 @@ Partial Class Schedule_Add
     End Sub
 
     Protected Sub btnCancel_Click(sender As Object, e As EventArgs)
-        Response.Redirect("~/schedule", False)
+        Response.Redirect("~/order/schedule", False)
     End Sub
 
     Protected Sub MessageError(visible As Boolean, message As String)

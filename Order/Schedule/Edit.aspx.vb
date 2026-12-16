@@ -1,7 +1,7 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
 
-Partial Class Schedule_Edit
+Partial Class Order_Schedule_Edit
     Inherits Page
 
     Dim scheduleClass As New ShipmentScheduleClass
@@ -10,12 +10,12 @@ Partial Class Schedule_Edit
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
         If pageAccess = False Then
-            Response.Redirect("~/schedule", False)
+            Response.Redirect("~/order/schedule", False)
             Exit Sub
         End If
 
         If String.IsNullOrEmpty(Request.QueryString("scheduleid")) Then
-            Response.Redirect("~/schedule", False)
+            Response.Redirect("~/order/schedule", False)
             Exit Sub
         End If
 
@@ -59,9 +59,9 @@ Partial Class Schedule_Edit
                 Dim dataLog As Object() = {"ShipmentSchedules", lblId.Text, Session("LoginId").ToString(), "Shipment Schedule Udpated"}
                 scheduleClass.Logs(dataLog)
 
-                Dim url As String = "~/schedule"
+                Dim url As String = "~/order/schedule"
                 If lblReturnPage.Text = "detail" Then
-                    url = String.Format("~/schedule/detail?scheduleid={0}", lblId.Text)
+                    url = String.Format("~/order/schedule/detail?scheduleid={0}", lblId.Text)
                 End If
                 Response.Redirect(url, False)
             End If
@@ -74,13 +74,13 @@ Partial Class Schedule_Edit
     End Sub
 
     Protected Sub btnCancel_Click(sender As Object, e As EventArgs)
-        Response.Redirect("~/schedule", False)
+        Response.Redirect("~/order/schedule", False)
     End Sub
 
     Protected Sub BindData(scheduleId As String)
         Try
             If String.IsNullOrEmpty(scheduleId) Then
-                Response.Redirect("~/schedule", False)
+                Response.Redirect("~/order/schedule", False)
                 Exit Sub
             End If
 

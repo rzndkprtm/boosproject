@@ -119,6 +119,17 @@ Partial Class Order_Default
         Response.Redirect("~/order/sales", False)
     End Sub
 
+    Protected Sub btnSchedule_Click(sender As Object, e As EventArgs)
+        Session("OrderCompany") = ddlCompany.SelectedValue
+        Session("OrderState") = ddlState.SelectedValue
+        Session("OrderType") = ddlType.SelectedValue
+        Session("OrderStatus") = ddlStatus.SelectedValue
+        Session("OrderSearch") = txtSearch.Text
+        Session("OrderActive") = ddlActive.SelectedValue
+
+        Response.Redirect("~/order/schedule", False)
+    End Sub
+
     Protected Sub btnFile_Click(sender As Object, e As EventArgs)
         Session("OrderCompany") = ddlCompany.SelectedValue
         Session("OrderState") = ddlState.SelectedValue
@@ -755,6 +766,7 @@ Partial Class Order_Default
             btnRework.Visible = LoginAccess("Rework")
             btnArchive.Visible = LoginAccess("Archive")
             btnSales.Visible = LoginAccess("Sales")
+            btnSchedule.Visible = LoginAccess("Shipment Schedule")
             btnFile.Visible = LoginAccess("File")
 
             divActive.Visible = LoginAccess("Active")
@@ -762,7 +774,7 @@ Partial Class Order_Default
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@Search", search.Trim()),
                 New SqlParameter("@Status", status),
-                New SqlParameter("@CompanyId", company),
+                New SqlParameter("@CompanyId", If(Session("RoleName") = "Trader", "2", company)),
                 New SqlParameter("@Active", active),
                 New SqlParameter("@RoleName", Session("RoleName").ToString()),
                 New SqlParameter("@LevelName", Session("LevelName").ToString()),

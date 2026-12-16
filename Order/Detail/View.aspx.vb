@@ -13,6 +13,7 @@ Partial Class Order_Detail_View
             If action = "jobsheet" Then JobSheet(headerId)
             If action = "joborder" Then JobOrder(headerId)
             If action = "invoice" Then Invoice(headerId)
+            If action = "invoicetrader" Then InvoiceTrader(headerId)
             If action = "custominvoice" Then
                 Dim itemId As String = String.Empty
                 If Not String.IsNullOrEmpty(Request("itemid").ToString()) Then
@@ -69,6 +70,35 @@ Partial Class Order_Detail_View
             If companyId = "3" Then
                 pdfBytes = invoiceClass.BindContent_Local("All", headerId, String.Empty)
             End If
+
+            Response.Clear()
+            Response.ContentType = "application/pdf"
+            Response.AddHeader("Content-Disposition", "inline; filename=" & fileName & "")
+            Response.BinaryWrite(pdfBytes)
+            Response.Flush()
+            Response.End()
+        Catch ex As Exception
+        End Try
+    End Sub
+
+    Protected Sub InvoiceTrader(headerId As String)
+        Try
+            Dim invoiceClass As New InvoiceClass
+
+            Dim invoiceNumber As String = String.Empty
+            Dim customerName As String = String.Empty
+            Dim companyId As String = String.Empty
+
+            Dim orderData As DataRow = invoiceClass.GetDataRow("SELECT Customers.CompanyId AS CompanyId, OrderHeaders.InvoiceNumber AS InvoiceNumber, Customers.Name AS CustomerName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            If Not orderData Is Nothing Then
+                invoiceNumber = orderData("InvoiceNumber").ToString().ToUpper()
+                customerName = orderData("CustomerName").ToString().ToUpper()
+                companyId = orderData("CompanyId").ToString()
+            End If
+
+            Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", invoiceNumber.Replace(",", ""), customerName.ToUpper().Replace(",", ""))
+
+            Dim pdfBytes As Byte() = invoiceClass.BindContent_Trader(headerId)
 
             Response.Clear()
             Response.ContentType = "application/pdf"
