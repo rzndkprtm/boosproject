@@ -79,7 +79,7 @@ Partial Class Setting_General_Notification_Edit
                 End If
 
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE Notifications SET RoleId=@RoleId, CompanyId=@CompanyId, LoginId=@LoginId, Title=@Title, Message=@Message, StartDate=@StartDate, EndDate=@EndDate, Active=@Active WHERE Id=@Id; DELETE FROM NotificationLogs WHERE NotificationId=@Id;", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE Notifications SET RoleId=@RoleId, CompanyId=@CompanyId, LoginId=@LoginId, Title=@Title, Message=@Message, StartDate=@StartDate, EndDate=@EndDate, Status=@Status WHERE Id=@Id; DELETE FROM NotificationLogs WHERE NotificationId=@Id;", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", lblId.Text)
                         thisCmd.Parameters.AddWithValue("@RoleId", ddlLoginRole.SelectedValue)
                         thisCmd.Parameters.AddWithValue("@CompanyId", If(String.IsNullOrEmpty(ddlCompany.SelectedValue), CType(DBNull.Value, Object), ddlCompany.SelectedValue))
@@ -88,7 +88,7 @@ Partial Class Setting_General_Notification_Edit
                         thisCmd.Parameters.AddWithValue("@Message", htmlContent)
                         thisCmd.Parameters.AddWithValue("@StartDate", txtStartDate.Text.Trim())
                         thisCmd.Parameters.AddWithValue("@EndDate", txtEndDate.Text.Trim())
-                        thisCmd.Parameters.AddWithValue("@Active", ddlActive.SelectedValue)
+                        thisCmd.Parameters.AddWithValue("@Status", ddlStatus.SelectedValue)
                         thisConn.Open()
                         thisCmd.ExecuteNonQuery()
                     End Using
@@ -113,7 +113,7 @@ Partial Class Setting_General_Notification_Edit
 
     Protected Sub BindData(notifId As String)
         Try
-            Dim thisData As DataRow = settingClass.GetDataRow("SELECT * FROM Notifications WHERE Id='" & notifId & "'")
+            Dim thisData As DataRow = settingClass.GetDataRow("SELECT * FROM Notifications WHERE Id='" & notifId & "' AND (Status='Active' OR Status='Inactive')")
             If thisData Is Nothing Then Exit Sub
 
             Dim roleId As String = thisData("RoleId").ToString()
@@ -130,7 +130,7 @@ Partial Class Setting_General_Notification_Edit
             hfMessage.Value = thisData("Message").ToString()
             txtStartDate.Text = Convert.ToDateTime(thisData("StartDate")).ToString("yyyy-MM-dd")
             txtEndDate.Text = Convert.ToDateTime(thisData("EndDate")).ToString("yyyy-MM-dd")
-            ddlActive.SelectedValue = Convert.ToInt32(thisData("Active"))
+            ddlStatus.SelectedValue = thisData("Status").ToString()
 
             If Not thisData("LoginId").ToString() = "" Then
                 Dim companyArray() As String = thisData("LoginId").ToString().Split(",")
@@ -151,7 +151,7 @@ Partial Class Setting_General_Notification_Edit
     Protected Sub BindLoginRole()
         ddlLoginRole.Items.Clear()
         Try
-            ddlLoginRole.DataSource = settingClass.GetDataTable("SELECT * FROM LoginRoles WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
+            ddlLoginRole.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM LoginRoles WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
             ddlLoginRole.DataTextField = "Name"
             ddlLoginRole.DataValueField = "Id"
             ddlLoginRole.DataBind()
@@ -170,7 +170,7 @@ Partial Class Setting_General_Notification_Edit
     Protected Sub BindCompany()
         ddlCompany.Items.Clear()
         Try
-            ddlCompany.DataSource = settingClass.GetDataTable("SELECT * FROM Companys WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
+            ddlCompany.DataSource = settingClass.GetDataTable("SELECT Id, Alias FROM Companys WHERE Status='Active' OR Status='Inactive' ORDER BY Name ASC")
             ddlCompany.DataTextField = "Alias"
             ddlCompany.DataValueField = "Id"
             ddlCompany.DataBind()
@@ -190,9 +190,9 @@ Partial Class Setting_General_Notification_Edit
         lbLoginId.Items.Clear()
         Try
             If Not String.IsNullOrEmpty(roleId) Then
-                Dim thisString As String = "SELECT Logins.* FROM Logins WHERE Logins.RoleId='" & roleId & "' ORDER BY Logins.UserName ASC"
+                Dim thisString As String = "SELECT Logins.Id, Logins.FullName FROM Logins WHERE Logins.RoleId='" & roleId & "' ORDER BY Logins.UserName ASC"
                 If Not String.IsNullOrEmpty(companyId) Then
-                    thisString = "SELECT Logins.* FROM Logins LEFT JOIN Customers ON Logins.CustomerId=Customers.Id WHERE Logins.RoleId='" & roleId & "' AND Customers.CompanyId='" & companyId & "' ORDER BY Logins.UserName ASC"
+                    thisString = "SELECT Logins.Id, Logins.FullName FROM Logins LEFT JOIN Customers ON Logins.CustomerId=Customers.Id WHERE Logins.RoleId='" & roleId & "' AND Customers.CompanyId='" & companyId & "' ORDER BY Logins.UserName ASC"
                 End If
 
                 lbLoginId.DataSource = settingClass.GetDataTable(thisString)

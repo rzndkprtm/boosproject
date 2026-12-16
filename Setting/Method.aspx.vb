@@ -4,13 +4,13 @@ Imports System.Web.Services
 Partial Class Setting_Method
     Inherits Page
 
+    Private Shared ReadOnly settingClass As New SettingClass()
+
     <WebMethod()>
     Public Shared Function GetLogs(type As String, dataId As String) As List(Of LogDto)
-        Dim settingClass As New SettingClass
-        Dim thisTable As DataTable = settingClass.GetDataTable("SELECT * FROM Logs WHERE Type='" & type & "' AND DataId='" & dataId & "' ORDER BY ActionDate ASC")
-
         Dim result As New List(Of LogDto)
 
+        Dim thisTable As DataTable = settingClass.GetDataTable("SELECT * FROM Logs WHERE Type='" & type & "' AND DataId='" & dataId & "' ORDER BY ActionDate ASC")
         For Each r As DataRow In thisTable.Rows
             result.Add(New LogDto With {.TextLog = settingClass.GetTextLog(r("Id").ToString())})
         Next
@@ -20,11 +20,9 @@ Partial Class Setting_Method
 
     <WebMethod()>
     Public Shared Function GetReads(dataId As String) As List(Of ReadDto)
-        Dim settingClass As New SettingClass
-        Dim thisTable As DataTable = settingClass.GetDataTable("SELECT Logins.FullName, Logins.UserName, NotificationLogs.ShowDate FROM NotificationLogs LEFT JOIN Logins ON NotificationLogs.LoginId=Logins.Id WHERE NotificationLogs.NotificationId = '" & dataId & "' ORDER BY NotificationLogs.ShowDate DESC")
-
         Dim result As New List(Of ReadDto)
 
+        Dim thisTable As DataTable = settingClass.GetDataTable("SELECT Logins.FullName, Logins.UserName, NotificationLogs.ShowDate FROM NotificationLogs LEFT JOIN Logins ON NotificationLogs.LoginId=Logins.Id WHERE NotificationLogs.NotificationId = '" & dataId & "' ORDER BY NotificationLogs.ShowDate DESC")
         For Each r As DataRow In thisTable.Rows
             Dim fullName As String = r("FullName").ToString()
             Dim userName As String = r("UserName").ToString()

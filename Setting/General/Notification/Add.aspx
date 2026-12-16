@@ -62,10 +62,10 @@
                                         <asp:TextBox runat="server" ID="txtEndDate" TextMode="Date" CssClass="form-control"></asp:TextBox>
                                     </div>
                                     <div class="col-12 col-sm-12 col-lg-4">
-                                        <label class="form-label">Active</label>
-                                        <asp:DropDownList runat="server" ID="ddlActive" CssClass="form-select">
-                                            <asp:ListItem Value="0" Text="No"></asp:ListItem>
-                                            <asp:ListItem Value="1" Text="Yes"></asp:ListItem>
+                                        <label class="form-label">Status</label>
+                                        <asp:DropDownList runat="server" ID="ddlStatus" CssClass="form-select">
+                                            <asp:ListItem Value="Active" Text="Active"></asp:ListItem>
+                                            <asp:ListItem Value="Inactive" Text="Inactive"></asp:ListItem>
                                         </asp:DropDownList>
                                     </div>
                                 </div>

@@ -18,7 +18,7 @@ Partial Class Setting_General_Notification_Default
             Dim settingClass As New SettingClass
             Dim loginId As String = HttpContext.Current.Session("LoginId").ToString()
 
-            Dim thisTable As DataTable = settingClass.GetDataTable("SELECT N.* FROM Notifications N CROSS APPLY STRING_SPLIT(N.LoginId, ',') A WHERE A.VALUE='" & loginId & "' AND N.Active=1 AND CAST(GETDATE() AS DATE) BETWEEN CAST(N.StartDate AS DATE) AND CAST(N.EndDate AS DATE) AND NOT EXISTS (SELECT 1 FROM NotificationLogs L WHERE L.NotificationId=N.Id AND L.LoginId='" & loginId & "' ) ORDER BY N.Id")
+            Dim thisTable As DataTable = settingClass.GetDataTable("SELECT N.* FROM Notifications N CROSS APPLY STRING_SPLIT(N.LoginId, ',') A WHERE A.VALUE='" & loginId & "' AND N.Status='Active' AND CAST(GETDATE() AS DATE) BETWEEN CAST(N.StartDate AS DATE) AND CAST(N.EndDate AS DATE) AND NOT EXISTS (SELECT 1 FROM NotificationLogs L WHERE L.NotificationId=N.Id AND L.LoginId='" & loginId & "' ) ORDER BY N.Id")
 
             For Each row As DataRow In thisTable.Rows
                 Dim fullName As String = "<strong>" & HttpContext.Current.Session("FullName").ToString() & "</strong>"
@@ -99,8 +99,8 @@ Partial Class Setting_General_Notification_Default
             Dim thisId As String = txtIdDelete.Text
 
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As SqlCommand = New SqlCommand("DELETE FROM Notifications WHERE Id=@Id; DELETE FROM NotificationLogs WHERE NotificationId=@Id;", thisConn)
-                    thisCmd.Parameters.AddWithValue("@Id", thisId)
+                Using thisCmd As New SqlCommand("UPDATE Notifications SET Status='Deleted', Title=CASE WHEN Title LIKE '%(DELETED)%' THEN Title ELSE Title + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                    thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = CInt(thisId)
                     thisConn.Open()
                     thisCmd.ExecuteNonQuery()
                 End Using
@@ -119,7 +119,7 @@ Partial Class Setting_General_Notification_Default
             If Not searchText = "" Then
                 search = "WHERE Notifications.Title LIKE '%" & searchText.Trim() & "%' OR LoginRoles.Name LIKE '%" & searchText.Trim() & "%'"
             End If
-            Dim thisQuery As String = String.Format("SELECT Notifications.*, LoginRoles.Name AS RoleName, CASE WHEN Notifications.Active=1 THEN 'Yes' WHEN Notifications.Active=0 THEN 'No' ELSE 'Error' END AS DataActive FROM Notifications LEFT JOIN LoginRoles ON Notifications.RoleId=LoginRoles.Id {0} ORDER BY Notifications.Title ASC", search)
+            Dim thisQuery As String = String.Format("SELECT Notifications.*, LoginRoles.Name AS RoleName FROM Notifications LEFT JOIN LoginRoles ON Notifications.RoleId=LoginRoles.Id {0} ORDER BY Notifications.Title ASC", search)
 
             gvList.DataSource = settingClass.GetDataTable(thisQuery)
             gvList.DataBind()
