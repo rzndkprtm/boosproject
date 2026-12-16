@@ -1569,11 +1569,15 @@ Partial Class Order_Upload
                                             Exit For
                                         End If
 
-                                        fabricColourId = orderClass.GetItemData("SELECT Id FROM FabricColours WHERE FabricId='" & fabricId & "' AND Colour='" & fabricColour & "' AND (Status='In Stock' OR Status='Limited Stock')")
+                                        fabricColourId = orderClass.GetItemData("SELECT Id FROM FabricColours WHERE FabricId='" & fabricId & "' AND Colour='" & fabricColour & "'")
+                                        If Session("RoleName") = "Customer" Then
+                                            fabricColourId = orderClass.GetItemData("SELECT Id FROM FabricColours WHERE FabricId='" & fabricId & "' AND Colour='" & fabricColour & "' AND (Status='In Stock' OR Status='Limited Stock')")
+                                        End If
                                         If String.IsNullOrEmpty(fabricColourId) Then
                                             MessageError(True, "PLEASE CHECK YOUR FABRIC COLOUR !")
                                             Exit For
                                         End If
+
 
                                         If blindName = "Dual Blinds" OrElse blindName = "DB Link 2 Blinds Independent" OrElse blindName = "DB Link 2 Blinds Dependent" OrElse blindName = "DB Link 3 Blinds Independent with Dependent" OrElse blindName = "DB Link 3 Blinds Dependent" Then
                                             If String.IsNullOrEmpty(fabricTypeDB) Then
