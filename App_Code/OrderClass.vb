@@ -4024,10 +4024,16 @@ Public Class OrderClass
                         costingDescription = priceProductGroupNameB
                     End If
 
+                    If companyId = "3" Then thisFactory = thisSell
+                    If companyId = "4" Then thisBuy = thisSell
+
                     Dim costingArray As Object() = {headerId, itemId, itemNumber, "Base", costingDescription, thisCustomer, thisSell, thisBuy, thisFactory}
                     OrderCostings(costingArray)
 
                     If designName = "Curtain" AndAlso blindName = "Complete Set (Double)" Then
+                        If companyId = "3" Then thisFactoryAdditional = thisSellAdditional
+                        If companyId = "4" Then thisBuyAdditional = thisSellAdditional
+
                         costingDescription = String.Format("#2 {0}", priceAdditionalNameB)
                         costingArray = {headerId, itemId, itemNumber, "Base", costingDescription, thisCustomerAdditional, thisSellAdditional, thisBuyAdditional, thisFactoryAdditional}
                         OrderCostings(costingArray)
@@ -4406,6 +4412,9 @@ Public Class OrderClass
                         Next
                     Next
 
+                    If companyId = "3" Then thisFactory = thisSell
+                    If companyId = "4" Then thisBuy = thisSell
+
                     Dim costingDescription As String = String.Format("#3 {0}", priceProductGroupNameC)
                     Dim costingArray As Object() = {headerId, itemId, itemNumber, "Base", costingDescription, thisCustomer, thisSell, thisBuy, thisFactory}
                     Dim surchargeArray As Object() = {headerId, itemId, designId, itemNumber, priceGroupId}
@@ -4782,6 +4791,9 @@ Public Class OrderClass
                             costFactory = thisFactory
                         Next
                     Next
+
+                    If companyId = "3" Then thisFactory = thisSell
+                    If companyId = "4" Then thisBuy = thisSell
 
                     Dim costingDescription As String = String.Format("#4 {0}", priceProductGroupNameD)
                     Dim costingArray As Object() = {headerId, itemId, itemNumber, "Base", costingDescription, thisCustomer, thisSell, thisBuy, thisFactory}
@@ -5160,6 +5172,9 @@ Public Class OrderClass
                         Next
                     Next
 
+                    If companyId = "3" Then thisFactory = thisSell
+                    If companyId = "4" Then thisBuy = thisSell
+
                     Dim costingDescription As String = String.Format("#5 {0}", priceProductGroupNameE)
                     Dim costingArray As Object() = {headerId, itemId, itemNumber, "Base", costingDescription, thisCustomer, thisSell, thisBuy, thisFactory}
                     Dim surchargeArray As Object() = {headerId, itemId, designId, itemNumber, priceGroupId}
@@ -5536,6 +5551,9 @@ Public Class OrderClass
                             costFactory = thisFactory
                         Next
                     Next
+
+                    If companyId = "3" Then thisFactory = thisSell
+                    If companyId = "4" Then thisBuy = thisSell
 
                     Dim costingDescription As String = String.Format("#6 {0}", priceProductGroupNameF)
                     Dim costingArray As Object() = {headerId, itemId, itemNumber, "Base", costingDescription, thisCustomer, thisSell, thisBuy, thisFactory}
