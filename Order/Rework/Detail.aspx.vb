@@ -626,6 +626,7 @@ Partial Class Order_Rework_Detail
                 End If
                 If Session("RoleName") = "Factory Office" Then
                     aDeleteRework.Visible = True
+                    aAddItem.Visible = True
                     aSubmitRework.Visible = True
                 End If
                 If Session("RoleName") = "Customer" Then
