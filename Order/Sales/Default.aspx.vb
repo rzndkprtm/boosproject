@@ -27,8 +27,11 @@ Partial Class Order_Sales_Default
                 ddlCompany.SelectedValue = Session("SalesCompany")
             End If
             BindShipmentNumber(ddlCompany.SelectedValue)
+            If Not String.IsNullOrEmpty(Session("SalesShipment")) Then
+                ddlShipmentNumber.SelectedValue = Session("SalesShipment")
+            End If
             ddlType.SelectedValue = Session("SalesType")
-            txtSearch.Text = Session("OrderSearch")
+            txtSearch.Text = Session("SalesSearch")
 
             BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
         End If
@@ -43,7 +46,8 @@ Partial Class Order_Sales_Default
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
-        Session("OrderSearch") = txtSearch.Text
+        Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesSearch") = txtSearch.Text
     End Sub
 
     Protected Sub ddlType_SelectedIndexChanged(sender As Object, e As EventArgs)
@@ -54,7 +58,8 @@ Partial Class Order_Sales_Default
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
-        Session("OrderSearch") = txtSearch.Text
+        Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesSearch") = txtSearch.Text
     End Sub
 
     Protected Sub ddlStatus_SelectedIndexChanged(sender As Object, e As EventArgs)
@@ -65,7 +70,8 @@ Partial Class Order_Sales_Default
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
-        Session("OrderSearch") = txtSearch.Text
+        Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesSearch") = txtSearch.Text
     End Sub
 
     Protected Sub ddlShipmentNumber_SelectedIndexChanged(sender As Object, e As EventArgs)
@@ -76,7 +82,8 @@ Partial Class Order_Sales_Default
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
-        Session("OrderSearch") = txtSearch.Text
+        Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesSearch") = txtSearch.Text
     End Sub
 
     Protected Sub btnSearch_Click(sender As Object, e As EventArgs)
@@ -87,7 +94,8 @@ Partial Class Order_Sales_Default
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
-        Session("OrderSearch") = txtSearch.Text
+        Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesSearch") = txtSearch.Text
     End Sub
 
     Protected Sub rptPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs)

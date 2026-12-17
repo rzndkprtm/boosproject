@@ -203,7 +203,7 @@
                                                     <asp:BoundField DataField="Description" HeaderText="Description" />
                                                     <asp:TemplateField ItemStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
-                                                            <a class="btn btn-sm btn-info" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalUpdate" onclick='<%# String.Format("return dataUpdate(`{0}`);", Eval("Id").ToString()) %>'>Update</a>
+                                                            <a class="btn btn-sm btn-info" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalUpdate" onclick='<%# String.Format("return dataUpdate(`{0}`, `{1}`, `{2}`, `{3}`);", Eval("Id").ToString(), Convert.ToDecimal(Eval("Price")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToDecimal(Eval("Amount")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToInt32(Eval("Payment"))) %>'>Update</a>
                                                         </ItemTemplate>
                                                     </asp:TemplateField>
                                                 </Columns>
@@ -239,6 +239,30 @@
                 </div>
                 <div class="modal-body">
                     <asp:TextBox runat="server" ID="txtSalesId" style="display:none;"></asp:TextBox>
+                    <div class="row mb-2">
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Payment Status</label>
+                            <asp:DropDownList runat="server" ID="ddlUpdatePayment" CssClass="form-select">
+                                <asp:ListItem Value="0" Text="Unpaid"></asp:ListItem>
+                                <asp:ListItem Value="1" Text="Paid"></asp:ListItem>
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Payment Date</label>
+                            <asp:TextBox runat="server" ID="txtUpdatePaymentDate" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Price</label>
+                            <asp:TextBox runat="server" ID="txtUpdatePrice" CssClass="form-control" placeholder="........." autocomplete="off"></asp:TextBox>
+                        </div>
+                        <div class="col-12 col-sm-12 col-lg-6 form-group">
+                            <label class="form-label">Amount</label>
+                            <asp:TextBox runat="server" ID="txtUpdateAmount" CssClass="form-control" placeholder="........." autocomplete="off"></asp:TextBox>
+                        </div>
+                    </div>
+                    
                     <div class="row" runat="server" id="divErrorUpdate">
                         <div class="col-12">
                             <div class="alert alert-danger">
@@ -303,8 +327,11 @@
         document.addEventListener("DOMContentLoaded", function () {
             initUpdatePanelLoading();
         });
-        function dataUpdate(id) {
+        function dataUpdate(id, price, amount, payment) {
             document.getElementById("<%=txtSalesId.ClientID %>").value = id;
+            document.getElementById("<%=txtUpdatePrice.ClientID %>").value = price;
+            document.getElementById("<%=txtUpdateAmount.ClientID %>").value = amount;
+            document.getElementById("<%=ddlUpdatePayment.ClientID %>").value = payment;
         }
         function showUpdate() {
             $("#modalUpdate").modal("show");
