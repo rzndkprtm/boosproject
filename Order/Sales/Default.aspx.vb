@@ -34,10 +34,21 @@ Partial Class Order_Sales_Default
                 ddlShipmentNumber.SelectedValue = Session("SalesShipment")
             End If
             ddlType.SelectedValue = Session("SalesType")
+            ddlStatus.SelectedValue = Session("SalesStatus")
             txtSearch.Text = Session("SalesSearch")
 
             BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
         End If
+    End Sub
+
+    Protected Sub btnGenerate_Click(sender As Object, e As EventArgs)
+        Session("SalesCompany") = ddlCompany.SelectedValue
+        Session("SalesType") = ddlType.SelectedValue
+        Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesStatus") = ddlStatus.SelectedValue
+        Session("SalesSearch") = txtSearch.Text
+
+        Response.Redirect("~/order/sales/generate", False)
     End Sub
 
     Protected Sub ddlCompany_SelectedIndexChanged(sender As Object, e As EventArgs)
@@ -50,6 +61,7 @@ Partial Class Order_Sales_Default
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
         Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesStatus") = ddlStatus.SelectedValue
         Session("SalesSearch") = txtSearch.Text
     End Sub
 
@@ -62,6 +74,7 @@ Partial Class Order_Sales_Default
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
         Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesStatus") = ddlStatus.SelectedValue
         Session("SalesSearch") = txtSearch.Text
     End Sub
 
@@ -74,6 +87,7 @@ Partial Class Order_Sales_Default
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
         Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesStatus") = ddlStatus.SelectedValue
         Session("SalesSearch") = txtSearch.Text
     End Sub
 
@@ -86,6 +100,7 @@ Partial Class Order_Sales_Default
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
         Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesStatus") = ddlStatus.SelectedValue
         Session("SalesSearch") = txtSearch.Text
     End Sub
 
@@ -98,6 +113,7 @@ Partial Class Order_Sales_Default
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
         Session("SalesShipment") = ddlShipmentNumber.SelectedValue
+        Session("SalesStatus") = ddlStatus.SelectedValue
         Session("SalesSearch") = txtSearch.Text
     End Sub
 
@@ -137,13 +153,13 @@ Partial Class Order_Sales_Default
                 Exit Sub
             End If
 
-            If Not Decimal.TryParse(txtUpdateAmount.Text.Trim(), Globalization.NumberStyles.Number, Globalization.CultureInfo.InvariantCulture, mount) Then
+            If Not Decimal.TryParse(txtUpdateAmount.Text.Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, mount) Then
                 MessageError_Update(True, "MOUNT MUST BE A VALID NUMBER !")
                 ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
                 Exit Sub
             End If
 
-            If Not Decimal.TryParse(txtUpdatePrice.Text.Trim(), Globalization.NumberStyles.Number, Globalization.CultureInfo.InvariantCulture, price) Then
+            If Not Decimal.TryParse(txtUpdatePrice.Text.Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, price) Then
                 MessageError_Update(True, "PRICE MUST BE A VALID NUMBER !")
                 ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
                 Exit Sub
@@ -153,7 +169,7 @@ Partial Class Order_Sales_Default
                 txtUpdateAmount.Text = txtUpdatePrice.Text
             End If
 
-            If Not Decimal.TryParse(txtUpdateAmount.Text.Trim(), Globalization.NumberStyles.Number, Globalization.CultureInfo.InvariantCulture, amount) Then
+            If Not Decimal.TryParse(txtUpdateAmount.Text.Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, amount) Then
                 MessageError_Update(True, "AMOUNT MUST BE A VALID NUMBER !")
                 ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
                 Exit Sub
@@ -221,6 +237,8 @@ Partial Class Order_Sales_Default
             }
             gvList.DataSource = orderClass.GetDataTableSP("sp_OrderSales_List", params)
             gvList.DataBind()
+
+            btnGenerate.Visible = LoginAccess("Generate")
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then

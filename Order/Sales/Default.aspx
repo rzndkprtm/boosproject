@@ -101,6 +101,11 @@
                 </div>
             </div>
         </section>
+        <section class="row mb-3">
+            <div class="col-12 d-flex justify-content-end flex-wrap gap-2">
+                <asp:Button runat="server" ID="btnGenerate" CssClass="btn btn-info" Text="Generate" OnClick="btnGenerate_Click" />
+            </div>
+        </section>
         <section class="row">
             <div class="col-12">
                 <asp:UpdatePanel runat="server" ID="updatePanel" UpdateMode="Conditional">
