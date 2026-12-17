@@ -243,25 +243,6 @@
                 </div>
                 <div class="modal-body">
                     <asp:TextBox runat="server" ID="txtSalesId" style="display:none;"></asp:TextBox>
-                    <div class="row mb-2" runat="server" id="divSell">
-                        <div class="col-12 form-group">
-                            <div class="divider">
-                                <div class="divider-text">SELL</div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-12 col-lg-6 form-group">
-                            <label class="form-label">Sell Price</label>
-                            <asp:TextBox runat="server" ID="txtSellPrice" CssClass="form-control" autocomplete="off"></asp:TextBox>
-                        </div>
-                        <div class="col-12 col-sm-12 col-lg-6 form-group">
-                            <label class="form-label">Sell Paid</label>
-                            <asp:TextBox runat="server" ID="txtSellPaid" CssClass="form-control" autocomplete="off"></asp:TextBox>
-                        </div>
-                        <div class="col-12 form-group">
-                            <label class="form-label">Description</label>
-                            <asp:TextBox runat="server" TextMode="MultiLine" ID="txtSellDescription" Height="70px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
-                        </div>
-                    </div>
                     <div class="row" runat="server" id="divErrorUpdate">
                         <div class="col-12">
                             <div class="alert alert-danger">
@@ -327,6 +308,7 @@
             initUpdatePanelLoading();
         });
         function dataChange(id) {
+            document.getElementById("<%=txtSalesId.ClientID %>").value = id;
         }
         function showChange() {
             $("#modalChange").modal("show");
