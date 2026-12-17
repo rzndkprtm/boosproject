@@ -148,7 +148,7 @@
                                             </div>
                                         </div>
                                         <div class="row mt-2 g-3">
-                                            <div class="col-12 col-md-6">
+                                            <div class="col-12 col-md-4">
                                                 <div class="input-group">
                                                     <span class="input-group-text">Shipment Number :</span>
                                                     <asp:DropDownList runat="server" ID="ddlShipmentNumber" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlShipmentNumber_SelectedIndexChanged"></asp:DropDownList>

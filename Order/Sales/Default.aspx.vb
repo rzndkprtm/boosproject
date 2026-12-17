@@ -24,10 +24,11 @@ Partial Class Order_Sales_Default
             If Not String.IsNullOrEmpty(Session("SalesCompany")) Then
                 ddlCompany.SelectedValue = Session("SalesCompany")
             End If
+            BindShipmentNumber(ddlCompany.SelectedValue)
             ddlType.SelectedValue = Session("SalesType")
             txtSearch.Text = Session("OrderSearch")
 
-            BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+            BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
         End If
     End Sub
 
@@ -35,7 +36,8 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+        BindShipmentNumber(ddlCompany.SelectedValue)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
@@ -46,7 +48,7 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
@@ -57,7 +59,7 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
@@ -68,7 +70,7 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
@@ -79,7 +81,7 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = 0
 
         MessageError(False, String.Empty)
-        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
 
         Session("SalesCompany") = ddlCompany.SelectedValue
         Session("SalesType") = ddlType.SelectedValue
@@ -89,7 +91,7 @@ Partial Class Order_Sales_Default
     Protected Sub rptPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs)
         If e.CommandName = "Page" Then
             gvList.PageIndex = Convert.ToInt32(e.CommandArgument)
-            BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+            BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
         End If
     End Sub
 
@@ -97,21 +99,22 @@ Partial Class Order_Sales_Default
         gvList.PageIndex = e.NewPageIndex
 
         MessageError(False, String.Empty)
-        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, txtSearch.Text)
+        BindDataOrder(ddlCompany.SelectedValue, ddlType.SelectedValue, ddlStatus.SelectedValue, ddlShipmentNumber.SelectedValue, txtSearch.Text)
     End Sub
 
     Protected Sub gvList_DataBound(sender As Object, e As EventArgs)
         BuildPager()
     End Sub
 
-    Protected Sub BindDataOrder(company As String, type As String, payment As String, search As String)
+    Protected Sub BindDataOrder(company As String, type As String, payment As String, shipNumber As String, search As String)
         Try
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@SearchText", search.Trim()),
                 New SqlParameter("@Payment", If(String.IsNullOrWhiteSpace(payment), CType(DBNull.Value, Object), payment = "True" OrElse payment = "1")),
                 New SqlParameter("@CompanyId", company),
                 New SqlParameter("@RoleName", Session("RoleName").ToString()),
-                New SqlParameter("@Type", type)
+                New SqlParameter("@Type", type),
+                New SqlParameter("@ShipmentNumber", shipNumber)
             }
             gvList.DataSource = orderClass.GetDataTableSP("sp_OrderSales_List", params)
             gvList.DataBind()
@@ -139,6 +142,24 @@ Partial Class Order_Sales_Default
             End If
         Catch ex As Exception
             ddlCompany.Items.Clear()
+        End Try
+    End Sub
+
+    Protected Sub BindShipmentNumber(companyId As String)
+        ddlShipmentNumber.Items.Clear()
+        Try
+            Dim thisQuery As String = "SELECT OrderHeaders.ShipmentNumber FROM OrderSales INNER JOIN OrderHeaders ON OrderSales.HeaderId = OrderHeaders.Id INNER JOIN Customers ON OrderHeaders.CustomerId = Customers.Id GROUP BY OrderHeaders.ShipmentNumber ORDER BY OrderHeaders.ShipmentNumber DESC"
+            If Not String.IsNullOrEmpty(companyId) Then
+                thisQuery = "SELECT OrderHeaders.ShipmentNumber FROM OrderSales INNER JOIN OrderHeaders ON OrderSales.HeaderId = OrderHeaders.Id INNER JOIN Customers ON OrderHeaders.CustomerId = Customers.Id WHERE Customers.CompanyId = '" & companyId & "' GROUP BY OrderHeaders.ShipmentNumber ORDER BY OrderHeaders.ShipmentNumber DESC"
+            End If
+            ddlShipmentNumber.DataSource = orderClass.GetDataTable(thisQuery)
+            ddlShipmentNumber.DataTextField = "ShipmentNumber"
+            ddlShipmentNumber.DataValueField = "ShipmentNumber"
+            ddlShipmentNumber.DataBind()
+
+            ddlShipmentNumber.Items.Insert(0, New ListItem("All", ""))
+        Catch ex As Exception
+            ddlShipmentNumber.Items.Clear()
         End Try
     End Sub
 
