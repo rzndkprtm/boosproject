@@ -50,14 +50,10 @@
                 <a runat="server" href="~/order/rework" class="btn btn-secondary me-1">Close</a>
             </div>
         </section>
-        <section class="row mb-3">
+        <section class="row mb-3" runat="server" id="divError">
             <div class="col-12">
-                <div class="row mb-2" runat="server" id="divError">
-                    <div class="col-12">
-                        <div class="alert alert-danger shadow-sm">
-                            <span runat="server" id="msgError"></span>
-                        </div>
-                    </div>
+                <div class="alert alert-danger shadow-sm">
+                    <span runat="server" id="msgError"></span>
                 </div>
             </div>
         </section>

@@ -20,6 +20,8 @@ Partial Class Order_Sales_Default
 
         If Not IsPostBack Then
             MessageError(False, String.Empty)
+            MessageError_Update(False, String.Empty)
+
             BindCompany()
             If Not String.IsNullOrEmpty(Session("SalesCompany")) Then
                 ddlCompany.SelectedValue = Session("SalesCompany")
@@ -104,6 +106,20 @@ Partial Class Order_Sales_Default
 
     Protected Sub gvList_DataBound(sender As Object, e As EventArgs)
         BuildPager()
+    End Sub
+
+    Protected Sub btnUpdate_Click(sender As Object, e As EventArgs)
+        MessageError_Update(False, String.Empty)
+        Dim thisScript As String = "window.onload = function() { showUpdate(); };"
+        Try
+
+        Catch ex As Exception
+            MessageError_Update(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError_Update(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
+            ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
+        End Try
     End Sub
 
     Protected Sub BindDataOrder(company As String, type As String, payment As String, shipNumber As String, search As String)
@@ -218,6 +234,10 @@ Partial Class Order_Sales_Default
 
     Protected Sub MessageError(visible As Boolean, message As String)
         divError.Visible = visible : msgError.InnerText = message
+    End Sub
+
+    Protected Sub MessageError_Update(visible As Boolean, message As String)
+        divErrorUpdate.Visible = visible : msgErrorUpdate.InnerText = message
     End Sub
 
     Protected Function LoginAccess(action As String) As Boolean

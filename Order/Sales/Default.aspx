@@ -96,12 +96,8 @@
     <div class="page-content">
         <section class="row mb-3" runat="server" id="divError">
             <div class="col-12">
-                <div class="row mb-2">
-                    <div class="col-12">
-                        <div class="alert alert-danger">
-                            <span runat="server" id="msgError"></span>
-                        </div>
-                    </div>
+                <div class="alert alert-danger">
+                    <span runat="server" id="msgError"></span>
                 </div>
             </div>
         </section>
@@ -207,7 +203,7 @@
                                                     <asp:BoundField DataField="Description" HeaderText="Description" />
                                                     <asp:TemplateField ItemStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
-                                                            <a class="btn btn-sm btn-primary" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalUpdate">Update</a>
+                                                            <a class="btn btn-sm btn-info" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalUpdate" onclick='<%# String.Format("return dataUpdate(`{0}`);", Eval("Id").ToString()) %>'>Update</a>
                                                         </ItemTemplate>
                                                     </asp:TemplateField>
                                                 </Columns>
@@ -238,7 +234,7 @@
     <div class="modal fade text-left" id="modalUpdate" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable" role="document">
             <div class="modal-content">
-                <div class="modal-header bg-danger">
+                <div class="modal-header bg-info">
                     <h5 class="modal-title white">Update</h5>
                 </div>
                 <div class="modal-body">
@@ -246,14 +242,14 @@
                     <div class="row" runat="server" id="divErrorUpdate">
                         <div class="col-12">
                             <div class="alert alert-danger">
-                                <span runat="server" id="msgErrorChangeUpdate"></span>
+                                <span runat="server" id="msgErrorUpdate"></span>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnUpdate" CssClass="btn btn-danger" Text="Submit" />
+                    <asp:Button runat="server" ID="btnUpdate" CssClass="btn btn-info" Text="Submit" OnClick="btnUpdate_Click" />
                 </div>
             </div>
         </div>
@@ -307,11 +303,11 @@
         document.addEventListener("DOMContentLoaded", function () {
             initUpdatePanelLoading();
         });
-        function dataChange(id) {
+        function dataUpdate(id) {
             document.getElementById("<%=txtSalesId.ClientID %>").value = id;
         }
-        function showChange() {
-            $("#modalChange").modal("show");
+        function showUpdate() {
+            $("#modalUpdate").modal("show");
         }
         function showWaiting(hideModal = null) {
             $("#modalWaiting").modal("show");

@@ -21,14 +21,10 @@
         </div>
     </div>
     <div class="page-content">
-        <section class="row mb-3">
+        <section class="row mb-3" runat="server" id="divError">
             <div class="col-12">
-                <div class="row mb-2" runat="server" id="divError">
-                    <div class="col-12">
-                        <div class="alert alert-danger">
-                            <span runat="server" id="msgError"></span>
-                        </div>
-                    </div>
+                <div class="alert alert-danger">
+                    <span runat="server" id="msgError"></span>
                 </div>
             </div>
         </section>
