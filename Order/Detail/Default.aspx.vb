@@ -1199,6 +1199,14 @@ Partial Class Order_Detail_Default
                             thisCmd.ExecuteNonQuery()
                         End Using
                     End If
+                    If lblOrderStatus.Text = "Shipped Out" Then
+                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Collector=@Collector, InvoiceDate=GETDATE(), DueDate=DATEADD(DAY, 14, GETDATE()) WHERE Id=@Id;", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
+                            thisCmd.Parameters.AddWithValue("@Collector", Session("LoginId").ToString())
+                            thisConn.Open()
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+                    End If
                 End Using
 
                 Dim mailingClass As New MailingClass
@@ -1374,6 +1382,8 @@ Partial Class Order_Detail_Default
         Dim thisScript As String = "window.onload = function() { showInvoiceData(); };"
         Try
             Using thisConn As New SqlConnection(myConn)
+                thisConn.Open()
+
                 Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET InvoiceNumber=@InvoiceNumber, Collector=@Collector, InvoiceDate=@InvoiceDate, PaymentDate=@PaymentDate, DueDate=@DueDate, Payment=@Payment WHERE Id=@Id;", thisConn)
                     thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
                     thisCmd.Parameters.AddWithValue("@InvoiceNumber", txtInvoiceNumber.Text.Trim())
@@ -1382,9 +1392,17 @@ Partial Class Order_Detail_Default
                     thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtPaymentDate.Text), CType(DBNull.Value, Object), txtPaymentDate.Text))
                     thisCmd.Parameters.AddWithValue("@DueDate", If(String.IsNullOrEmpty(txtDueDate.Text), CType(DBNull.Value, Object), txtDueDate.Text))
                     thisCmd.Parameters.AddWithValue("@Payment", ddlPayment.SelectedValue)
-                    thisConn.Open()
                     thisCmd.ExecuteNonQuery()
                 End Using
+
+                If lblOrderStatus.Text = "Shipped Out" Then
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OS SET OS.InvoiceNumber = OH.InvoiceNumber, OS.InvoiceDate = OH.InvoiceDate, OS.DueDate = OH.DueDate, OS.Collector = OH.Collector, OS.Payment = OH.Payment, OS.PaymentDate = OH.PaymentDate, OS.Amount = CASE WHEN OH.Payment = 1 THEN OS.Price ELSE OS.Amount END FROM OrderSales OS INNER JOIN OrderHeaders OH ON OH.Id = OS.HeaderId WHERE OS.HeaderId = @Id;", thisConn)
+                        thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
+                        thisCmd.ExecuteNonQuery()
+                    End Using
+                End If
+
+                thisConn.Close()
             End Using
 
             dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Data"}
@@ -1417,9 +1435,9 @@ Partial Class Order_Detail_Default
             Response.End()
         Catch ex As Exception
             MessageError(True, ex.ToString())
-            'If Not Session("RoleName") = "Developer" Then
-            '    MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            'End If
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
         End Try
     End Sub
 
@@ -1465,9 +1483,6 @@ Partial Class Order_Detail_Default
         Try
             Dim packingClass As New PackingListClass
             Dim pdfBytes As Byte() = packingClass.BindContent_Local(lblHeaderId.Text)
-            'If lblCompanyId.Text = "3" Then
-            '    pdfBytes = packingClass.BindContent_Local(lblHeaderId.Text)
-            'End If
 
             Dim fileName As String = String.Format("PACKING LIST {0} {1}.pdf", lblOrderId.Text.ToUpper(), lblCustomerName.Text.ToUpper())
 
@@ -2753,6 +2768,8 @@ Partial Class Order_Detail_Default
                     btnInvoice.Visible = True
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
+                        liDividerInvoice.Visible = True
+                        aUpdateInvoiceData.Visible = True
                         liDividerInvoiceCustom.Visible = True
                         btnInvoiceCustom.Visible = True
                     End If

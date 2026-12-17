@@ -1,4 +1,5 @@
-﻿Imports System.Data.SqlClient
+﻿Imports System.Data
+Imports System.Data.SqlClient
 Imports System.Globalization
 
 Partial Class Order_Sales_Default
@@ -124,15 +125,39 @@ Partial Class Order_Sales_Default
         Try
             Dim thisId As String = txtSalesId.Text
             Dim headerId As String = txtSalesHeaderId.Text
+            Dim roleName As String = Session("RoleName").ToString()
 
-            If ddlUpdatePayment.SelectedValue = "1" AndAlso txtUpdatePaymentDate.Text = "" Then
+            Dim price As Decimal
+            Dim amount As Decimal
+            Dim mount As Decimal
+
+            If ddlUpdatePayment.SelectedValue = "1" AndAlso String.IsNullOrWhiteSpace(txtUpdatePaymentDate.Text) Then
                 MessageError_Update(True, "PAYMENT DATE IS REQUIRED !")
                 ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
                 Exit Sub
             End If
 
-            Dim price As Decimal = Convert.ToDecimal(txtUpdatePrice.Text, System.Globalization.CultureInfo.InvariantCulture)
-            Dim amount As Decimal = Convert.ToDecimal(txtUpdateAmount.Text, System.Globalization.CultureInfo.InvariantCulture)
+            If Not Decimal.TryParse(txtUpdateAmount.Text.Trim(), Globalization.NumberStyles.Number, Globalization.CultureInfo.InvariantCulture, mount) Then
+                MessageError_Update(True, "MOUNT MUST BE A VALID NUMBER !")
+                ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
+                Exit Sub
+            End If
+
+            If Not Decimal.TryParse(txtUpdatePrice.Text.Trim(), Globalization.NumberStyles.Number, Globalization.CultureInfo.InvariantCulture, price) Then
+                MessageError_Update(True, "PRICE MUST BE A VALID NUMBER !")
+                ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
+                Exit Sub
+            End If
+
+            If ddlUpdatePayment.SelectedValue = "1" AndAlso (String.IsNullOrWhiteSpace(txtUpdateAmount.Text) OrElse txtUpdateAmount.Text.Trim() = "0") Then
+                txtUpdateAmount.Text = txtUpdatePrice.Text
+            End If
+
+            If Not Decimal.TryParse(txtUpdateAmount.Text.Trim(), Globalization.NumberStyles.Number, Globalization.CultureInfo.InvariantCulture, amount) Then
+                MessageError_Update(True, "AMOUNT MUST BE A VALID NUMBER !")
+                ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
+                Exit Sub
+            End If
 
             If amount > price Then
                 MessageError_Update(True, "AMOUNT CANNOT BE GREATER THAN PRICE!")
@@ -140,46 +165,39 @@ Partial Class Order_Sales_Default
                 Exit Sub
             End If
 
-            If msgErrorUpdate.InnerText = "" Then
-                If ddlUpdatePayment.SelectedValue = "1" AndAlso (txtUpdateAmount.Text = "" OrElse txtUpdateAmount.Text = "0") Then
-                    txtUpdateAmount.Text = txtUpdatePrice.Text
-                End If
+            Using thisConn As New SqlConnection(myConn)
+                thisConn.Open()
 
-                If ddlType.SelectedValue = "Sell" Then
-                    Using thisConn As New SqlConnection(myConn)
-                        thisConn.Open()
+                Using thisTran As SqlTransaction = thisConn.BeginTransaction()
+                    Try
+                        If ddlType.SelectedValue = "Sell" Then
+                            Using thisCmd As New SqlCommand("UPDATE OrderHeaders SET PaymentDate=GETDATE(), DueDate=NULL, Payment=1 WHERE Id=@Id", thisConn, thisTran)
+                                thisCmd.Parameters.Add("@Id", SqlDbType.NVarChar).Value = headerId
+                                thisCmd.ExecuteNonQuery()
+                            End Using
+                        End If
 
-                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET PaymentDate=GETDATE(), DueDate=NULL, Payment=1 WHERE Id=@Id", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", headerId)
+                        Using thisCmd As New SqlCommand("UPDATE OrderSales SET PaymentDate=@PaymentDate, Price=@Price, Amount=@Amount, Payment=@Payment, Description=@Description WHERE Id=@Id", thisConn, thisTran)
+                            thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = Convert.ToInt32(thisId)
+                            thisCmd.Parameters.Add("@Payment", SqlDbType.Bit).Value = ddlUpdatePayment.SelectedValue = "1"
+                            thisCmd.Parameters.Add("@PaymentDate", SqlDbType.DateTime).Value = If(String.IsNullOrWhiteSpace(txtUpdatePaymentDate.Text), CType(DBNull.Value, Object), Convert.ToDateTime(txtUpdatePaymentDate.Text))
+                            thisCmd.Parameters.Add("@Price", SqlDbType.Decimal).Value = price
+                            thisCmd.Parameters("@Price").Precision = 18
+                            thisCmd.Parameters("@Price").Scale = 2
+                            thisCmd.Parameters.Add("@Amount", SqlDbType.Decimal).Value = amount
+                            thisCmd.Parameters("@Amount").Precision = 18
+                            thisCmd.Parameters("@Amount").Scale = 2
+                            thisCmd.Parameters.Add("@Description", SqlDbType.NVarChar).Value = txtUpdateDescription.Text
                             thisCmd.ExecuteNonQuery()
                         End Using
 
-                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderSales SET PaymentDate=@PaymentDate, Price=@Price, Amount=@Amount, Payment=@Payment WHERE Id=@Id", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", thisId)
-                            thisCmd.Parameters.AddWithValue("@Payment", ddlUpdatePayment.SelectedValue)
-                            thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtUpdatePaymentDate.Text), CType(DBNull.Value, Object), txtUpdatePaymentDate.Text))
-                            thisCmd.Parameters.AddWithValue("@Price", txtUpdatePrice.Text)
-                            thisCmd.Parameters.AddWithValue("@Amount", txtUpdateAmount.Text)
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-
-                        thisConn.Close()
-                    End Using
-                End If
-
-                If ddlType.SelectedValue = "Buy" OrElse ddlType.SelectedValue = "Factory" Then
-                    Using thisConn As New SqlConnection(myConn)
-                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderSales SET PaymentDate=@PaymentDate, Price=@Price, Amount=@Amount, Payment=@Payment WHERE Id=@Id", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", thisId)
-                            thisCmd.Parameters.AddWithValue("@Payment", ddlUpdatePayment.SelectedValue)
-                            thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtUpdatePaymentDate.Text), CType(DBNull.Value, Object), txtUpdatePaymentDate.Text))
-                            thisCmd.Parameters.AddWithValue("@Price", txtUpdatePrice.Text)
-                            thisCmd.Parameters.AddWithValue("@Amount", txtUpdateAmount.Text)
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-                    End Using
-                End If
-            End If
+                        thisTran.Commit()
+                    Catch
+                        thisTran.Rollback()
+                        Throw
+                    End Try
+                End Using
+            End Using
 
             Response.Redirect("~/order/sales", False)
         Catch ex As Exception
