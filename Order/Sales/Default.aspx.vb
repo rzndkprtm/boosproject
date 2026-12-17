@@ -5,7 +5,7 @@ Imports System.Globalization
 Partial Class Order_Sales_Default
     Inherits Page
 
-    Dim orderClass As New OrderClass
+    Dim salesClass As New OrderClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
     Dim url As String = String.Empty
     Dim dataLog As Object() = Nothing
@@ -235,7 +235,7 @@ Partial Class Order_Sales_Default
                 New SqlParameter("@Type", type),
                 New SqlParameter("@ShipmentNumber", shipNumber)
             }
-            gvList.DataSource = orderClass.GetDataTableSP("sp_OrderSales_List", params)
+            gvList.DataSource = salesClass.GetDataTableSP("sp_OrderSales_List", params)
             gvList.DataBind()
 
             btnGenerate.Visible = LoginAccess("Generate")
@@ -251,7 +251,7 @@ Partial Class Order_Sales_Default
         ddlCompany.Items.Clear()
         Try
             ddlCompany.Enabled = True
-            ddlCompany.DataSource = orderClass.GetDataTable("SELECT Id, Alias FROM Companys WHERE Status='Active' ORDER BY Name ASC")
+            ddlCompany.DataSource = salesClass.GetDataTable("SELECT Id, Alias FROM Companys WHERE Status='Active' ORDER BY Name ASC")
             ddlCompany.DataTextField = "Alias"
             ddlCompany.DataValueField = "Id"
             ddlCompany.DataBind()
@@ -273,7 +273,7 @@ Partial Class Order_Sales_Default
             If Not String.IsNullOrEmpty(companyId) Then
                 thisQuery = "SELECT OrderHeaders.ShipmentNumber FROM OrderSales INNER JOIN OrderHeaders ON OrderSales.HeaderId = OrderHeaders.Id INNER JOIN Customers ON OrderHeaders.CustomerId = Customers.Id WHERE Customers.CompanyId = '" & companyId & "' GROUP BY OrderHeaders.ShipmentNumber ORDER BY OrderHeaders.ShipmentNumber DESC"
             End If
-            ddlShipmentNumber.DataSource = orderClass.GetDataTable(thisQuery)
+            ddlShipmentNumber.DataSource = salesClass.GetDataTable(thisQuery)
             ddlShipmentNumber.DataTextField = "ShipmentNumber"
             ddlShipmentNumber.DataValueField = "ShipmentNumber"
             ddlShipmentNumber.DataBind()
