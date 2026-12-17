@@ -203,7 +203,7 @@
                                                     <asp:BoundField DataField="Description" HeaderText="Description" />
                                                     <asp:TemplateField ItemStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
                                                         <ItemTemplate>
-                                                            <a class="btn btn-sm btn-info" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalUpdate" onclick='<%# String.Format("return dataUpdate(`{0}`, `{1}`, `{2}`, `{3}`);", Eval("Id").ToString(), Convert.ToDecimal(Eval("Price")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToDecimal(Eval("Amount")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToInt32(Eval("Payment"))) %>'>Update</a>
+                                                            <a class="btn btn-sm btn-info" runat="server" visible='<%# Convert.ToBoolean(Not Convert.ToBoolean(Eval("Payment"))) %>' href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalUpdate" onclick='<%# String.Format("return dataUpdate(`{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`);", Eval("Id").ToString(), Eval("HeaderId").ToString(), Eval("Type").ToString(), Convert.ToDecimal(Eval("Price")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToDecimal(Eval("Amount")).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), Convert.ToInt32(Eval("Payment"))) %>'>Update</a>
                                                         </ItemTemplate>
                                                     </asp:TemplateField>
                                                 </Columns>
@@ -239,6 +239,8 @@
                 </div>
                 <div class="modal-body">
                     <asp:TextBox runat="server" ID="txtSalesId" style="display:none;"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtSalesHeaderId" style="display:none;"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtSalesType" style="display:none;"></asp:TextBox>
                     <div class="row mb-2">
                         <div class="col-12 col-sm-12 col-lg-6 form-group">
                             <label class="form-label">Payment Status</label>
@@ -255,7 +257,7 @@
                     <div class="row mb-2">
                         <div class="col-12 col-sm-12 col-lg-6 form-group">
                             <label class="form-label">Price</label>
-                            <asp:TextBox runat="server" ID="txtUpdatePrice" CssClass="form-control" placeholder="........." autocomplete="off"></asp:TextBox>
+                            <asp:TextBox runat="server" ID="txtUpdatePrice" CssClass="form-control"></asp:TextBox>
                         </div>
                         <div class="col-12 col-sm-12 col-lg-6 form-group">
                             <label class="form-label">Amount</label>
@@ -327,8 +329,10 @@
         document.addEventListener("DOMContentLoaded", function () {
             initUpdatePanelLoading();
         });
-        function dataUpdate(id, price, amount, payment) {
+        function dataUpdate(id, headerId, type, price, amount, payment) {
             document.getElementById("<%=txtSalesId.ClientID %>").value = id;
+            document.getElementById("<%=txtSalesHeaderId.ClientID %>").value = headerId;
+            document.getElementById("<%=txtSalesType.ClientID %>").value = type;
             document.getElementById("<%=txtUpdatePrice.ClientID %>").value = price;
             document.getElementById("<%=txtUpdateAmount.ClientID %>").value = amount;
             document.getElementById("<%=ddlUpdatePayment.ClientID %>").value = payment;

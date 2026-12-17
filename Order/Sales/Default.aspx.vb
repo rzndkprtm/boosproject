@@ -18,6 +18,8 @@ Partial Class Order_Sales_Default
             Exit Sub
         End If
 
+        txtUpdatePrice.Attributes("readonly") = "readonly"
+
         If Not IsPostBack Then
             MessageError(False, String.Empty)
             MessageError_Update(False, String.Empty)
@@ -120,7 +122,66 @@ Partial Class Order_Sales_Default
         MessageError_Update(False, String.Empty)
         Dim thisScript As String = "window.onload = function() { showUpdate(); };"
         Try
+            Dim thisId As String = txtSalesId.Text
+            Dim headerId As String = txtSalesHeaderId.Text
 
+            If ddlUpdatePayment.SelectedValue = "1" AndAlso txtUpdatePaymentDate.Text = "" Then
+                MessageError_Update(True, "PAYMENT DATE IS REQUIRED !")
+                ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
+                Exit Sub
+            End If
+
+            Dim price As Decimal = Convert.ToDecimal(txtUpdatePrice.Text, System.Globalization.CultureInfo.InvariantCulture)
+            Dim amount As Decimal = Convert.ToDecimal(txtUpdateAmount.Text, System.Globalization.CultureInfo.InvariantCulture)
+
+            If amount > price Then
+                MessageError_Update(True, "AMOUNT CANNOT BE GREATER THAN PRICE!")
+                ClientScript.RegisterStartupScript(Me.GetType(), "showUpdate", thisScript, True)
+                Exit Sub
+            End If
+
+            If msgErrorUpdate.InnerText = "" Then
+                If ddlUpdatePayment.SelectedValue = "1" AndAlso (txtUpdateAmount.Text = "" OrElse txtUpdateAmount.Text = "0") Then
+                    txtUpdateAmount.Text = txtUpdatePrice.Text
+                End If
+
+                If ddlType.SelectedValue = "Sell" Then
+                    Using thisConn As New SqlConnection(myConn)
+                        thisConn.Open()
+
+                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET PaymentDate=GETDATE(), DueDate=NULL, Payment=1 WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", headerId)
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+
+                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderSales SET PaymentDate=@PaymentDate, Price=@Price, Amount=@Amount, Payment=@Payment WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", thisId)
+                            thisCmd.Parameters.AddWithValue("@Payment", ddlUpdatePayment.SelectedValue)
+                            thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtUpdatePaymentDate.Text), CType(DBNull.Value, Object), txtUpdatePaymentDate.Text))
+                            thisCmd.Parameters.AddWithValue("@Price", txtUpdatePrice.Text)
+                            thisCmd.Parameters.AddWithValue("@Amount", txtUpdateAmount.Text)
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+
+                        thisConn.Close()
+                    End Using
+                End If
+
+                If ddlType.SelectedValue = "Buy" OrElse ddlType.SelectedValue = "Factory" Then
+                    Using thisConn As New SqlConnection(myConn)
+                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderSales SET PaymentDate=@PaymentDate, Price=@Price, Amount=@Amount, Payment=@Payment WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", thisId)
+                            thisCmd.Parameters.AddWithValue("@Payment", ddlUpdatePayment.SelectedValue)
+                            thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtUpdatePaymentDate.Text), CType(DBNull.Value, Object), txtUpdatePaymentDate.Text))
+                            thisCmd.Parameters.AddWithValue("@Price", txtUpdatePrice.Text)
+                            thisCmd.Parameters.AddWithValue("@Amount", txtUpdateAmount.Text)
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+                    End Using
+                End If
+            End If
+
+            Response.Redirect("~/order/sales", False)
         Catch ex As Exception
             MessageError_Update(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
