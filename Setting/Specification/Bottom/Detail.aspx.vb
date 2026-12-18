@@ -116,7 +116,8 @@ Partial Class Setting_Specification_Bottom_Detail
                     If Not Session("RoleName") = "Developer" Then
                         MessageError_ProcessColour(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
                     End If
-                    ClientScript.RegisterStartupScript(Me.GetType(), "showProcessColour", thisScript, True)
+                    End If
+            ClientScript.RegisterStartupScript(Me.GetType(), "showProcessColour", thisScript, True)
                 End Try
             End If
         End If
@@ -159,7 +160,7 @@ Partial Class Setting_Specification_Bottom_Detail
                         End Using
                     End Using
 
-                    Dim dataLog As Object() = {"BottomColours", thisId, Session("LoginId").ToString(), "Bottom Colour Created"}
+                    dataLog = {"BottomColours", thisId, Session("LoginId").ToString(), "Bottom Colour Created"}
                     settingClass.Logs(dataLog)
 
                     url = String.Format("~/setting/specification/bottom/detail?bottomid={0}", lblId.Text)
@@ -180,7 +181,7 @@ Partial Class Setting_Specification_Bottom_Detail
                         End Using
                     End Using
 
-                    Dim dataLog As Object() = {"BottomColours", lblIdColour.Text, Session("LoginId").ToString(), "Bottom Colour Updated"}
+                    dataLog = {"BottomColours", lblIdColour.Text, Session("LoginId").ToString(), "Bottom Colour Updated"}
                     settingClass.Logs(dataLog)
 
                     url = String.Format("~/setting/specification/bottom/detail?bottomid={0}", lblId.Text)
@@ -214,7 +215,7 @@ Partial Class Setting_Specification_Bottom_Detail
 
             Dim changeDesc As String = String.Format("Change Status Bottom Colour : {0}", newStatus)
 
-            Dim dataLog As Object() = {"BottomColours", thisId, Session("LoginId").ToString(), changeDesc}
+            dataLog = {"BottomColours", thisId, Session("LoginId").ToString(), changeDesc}
             settingClass.Logs(dataLog)
 
             url = String.Format("~/setting/specification/bottom/detail?bottomid={0}", lblId.Text)

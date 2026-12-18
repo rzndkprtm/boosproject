@@ -67,7 +67,7 @@
                                             <asp:BoundField DataField="Id" HeaderText="ID" />
                                             <asp:BoundField DataField="Name" HeaderText="Name" />
                                             <asp:BoundField DataField="DesignsName" HeaderText="Design Type" />
-                                            <asp:BoundField DataField="CompanyDetailsName" HeaderText="Company Detail" />
+                                            <asp:BoundField DataField="CompanyDetailsName" HeaderText="Sub Company" />
                                             <asp:BoundField DataField="Status" HeaderText="Status" />
                                             <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>

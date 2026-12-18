@@ -7,7 +7,6 @@ Partial Class Setting_Specification_Bottom_Edit
     Dim settingClass As New SettingClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
     Dim url As String = String.Empty
-    Dim returnPage As String = String.Empty
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -22,7 +21,7 @@ Partial Class Setting_Specification_Bottom_Edit
         End If
 
         If Not String.IsNullOrEmpty(Request.QueryString("returnpage")) Then
-            returnPage = Request.QueryString("returnpage").ToString()
+            lblReturnPage.Text = Request.QueryString("returnpage").ToString()
         End If
 
         lblId.Text = Request.QueryString("bottomid").ToString()
@@ -88,7 +87,7 @@ Partial Class Setting_Specification_Bottom_Edit
                 settingClass.Logs(dataLog)
 
                 url = "~/setting/specification/bottom"
-                If returnPage = "detail" Then
+                If lblReturnPage.Text = "detail" Then
                     url = String.Format("~/setting/specification/bottom/detail?bottomid={0}", lblId.Text)
                 End If
                 Response.Redirect(url, False)
@@ -103,7 +102,7 @@ Partial Class Setting_Specification_Bottom_Edit
 
     Protected Sub btnCancel_Click(sender As Object, e As EventArgs)
         url = "~/setting/specification/bottom"
-        If returnPage = "detail" Then
+        If lblReturnPage.Text = "detail" Then
             url = String.Format("~/setting/specification/bottom/detail?bottomid={0}", lblId.Text)
         End If
         Response.Redirect(url, False)

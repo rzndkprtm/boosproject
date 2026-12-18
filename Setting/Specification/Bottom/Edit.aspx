@@ -30,52 +30,40 @@
                         <h4 class="card-title">Bottom Form</h4>
                     </div>
                     <div class="card-body">
-                        <div class="form form-horizontal">
+                        <div class="form form-vertical">
                             <div class="form-body">
-                                <div class="row">
-                                    <div class="col-12 col-sm-12 col-lg-3">
-                                        <label>Name</label>
-                                    </div>
-                                    <div class="col-12 col-sm-12 col-lg-6 form-group">
+                                <div class="row mb-2">
+                                    <div class="col-12 form-group">
+                                        <label class="form-label">Bottom Type Name</label>
                                         <asp:TextBox runat="server" ID="txtName" CssClass="form-control" placeholder="Name ..." autocomplete="off"></asp:TextBox>
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <div class="col-12 col-sm-12 col-lg-3">
-                                        <label>Design Type</label>
-                                    </div>
-                                    <div class="col-12 col-sm-12 col-lg-9 form-group">
+                                <div class="row mb-2">
+                                    <div class="col-12 col-sm-12 col-lg-6 form-group">
+                                        <label class="form-label">Design Type</label>
                                         <asp:ListBox runat="server" ID="lbDesign" CssClass="choices form-select multiple-remove" SelectionMode="Multiple"></asp:ListBox>
                                     </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-12 col-sm-12 col-lg-3">
-                                        <label>Company Detail</label>
-                                    </div>
-                                    <div class="col-12 col-sm-12 col-lg-9 form-group">
+                                    <div class="col-12 col-sm-12 col-lg-6 form-group">
+                                        <label class="form-label">Sub Company</label>
                                         <asp:ListBox runat="server" ID="lbCompanyDetail" CssClass="choices form-select multiple-remove" SelectionMode="Multiple"></asp:ListBox>
                                     </div>
                                 </div>
-                                <div class="row mb-3">
-                                    <div class="col-12 col-sm-12 col-lg-3">
-                                        <label>Description</label>
-                                    </div>
-                                    <div class="col-12 col-sm-12 col-lg-8 form-group">
+                                <div class="row mb-2">
+                                    <div class="col-12 form-group">
+                                        <label class="form-label">Description</label>
                                         <asp:TextBox runat="server" TextMode="MultiLine" ID="txtDescription" Height="100px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
                                     </div>
                                 </div>
-                                <div class="row mb-3">
-                                    <div class="col-12 col-sm-12 col-lg-3">
-                                        <label>Status</label>
-                                    </div>
+                                <div class="row mb-2">
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
-                                        <asp:DropDownList runat="server" ID="ddlStatus" CssClass="form-select">
+                                        <label class="form-label">Status</label>
+                                        <asp:DropDownList runat="server" ID="ddlStatus" CssClass="choices form-select">
                                             <asp:ListItem Value="Active" Text="Active"></asp:ListItem>
                                             <asp:ListItem Value="Inactive" Text="Inactive"></asp:ListItem>
                                         </asp:DropDownList>
                                     </div>
                                 </div>
-                                <div class="row" runat="server" id="divError">
+                                <div class="row mt-3" runat="server" id="divError">
                                     <div class="col-12">
                                         <div class="alert alert-danger">
                                             <span runat="server" id="msgError"></span>
@@ -96,5 +84,9 @@
     </div>
     <div runat="server" visible="false">
         <asp:Label runat="server" ID="lblId"></asp:Label>
+        <asp:Label runat="server" ID="lblReturnPage"></asp:Label>
     </div>
+    <script type="text/javascript">
+        window.history.replaceState(null, null, window.location.href);
+    </script>
 </asp:Content>

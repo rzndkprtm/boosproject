@@ -208,7 +208,7 @@
                         </div>
                     </div>
                     <div class="row mb-2" runat="server" id="divStatus">
-                        <div class="col-12 col-sm-12 col-lg-4 form-group">
+                        <div class="col-12 col-sm-12 col-lg-5 form-group">
                             <label class="form-label">Status</label>
                             <asp:DropDownList runat="server" ID="ddlStatus" CssClass="form-select">
                                 <asp:ListItem Value="" Text=""></asp:ListItem>

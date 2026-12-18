@@ -65,10 +65,10 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="Id" HeaderText="ID" />
-                                            <asp:BoundField DataField="DesignName" HeaderText="Design Name" />
+                                            <asp:BoundField DataField="DesignName" HeaderText="Design Type" />
                                             <asp:BoundField DataField="Name" HeaderText="Blind Name" />
                                             <asp:BoundField DataField="Alias" HeaderText="Alias" />
-                                            <asp:BoundField DataField="CompanyDetailName" HeaderText="Company Detail" />
+                                            <asp:BoundField DataField="CompanyDetailName" HeaderText="Sub Company" />
                                             <asp:BoundField DataField="Status" HeaderText="Status" />
                                             <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
                                                 <ItemTemplate>
