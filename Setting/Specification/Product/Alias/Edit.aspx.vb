@@ -39,6 +39,14 @@ Partial Class Setting_Specification_Product_Alias_Edit
                 Exit Sub
             End If
 
+            If lblSecondId.Text <> ddlSecondId.SelectedValue Then
+                Dim checkData As Integer = settingClass.GetItemData_Integer("SELECT COUNT(*) FROM ProductAlias WHERE Id='" & ddlFirstId.SelectedValue & "' AND SecondId='" & ddlSecondId.SelectedValue & "'")
+                If checkData > 0 Then
+                    MessageError(True, "PRODUCT ALIAS DATA IS ALREADY AVAILABLE !")
+                    Exit Sub
+                End If
+            End If
+
             If msgError.InnerText = "" Then
                 Using thisConn As New SqlConnection(myConn)
                     Using thisCmd As SqlCommand = New SqlCommand("UPDATE ProductAlias SET FirstId=@FirstId, SecondId=@SecondId WHERE Id=@Id", thisConn)
@@ -73,6 +81,7 @@ Partial Class Setting_Specification_Product_Alias_Edit
 
             ddlFirstId.SelectedValue = thisData("FirstID").ToString()
             ddlSecondId.SelectedValue = thisData("SecondID").ToString()
+            lblSecondId.Text = thisData("SecondID").ToString()
         Catch ex As Exception
             MessageError(True, ex.ToString())
         End Try

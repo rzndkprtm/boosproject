@@ -5,7 +5,6 @@ Partial Class Setting_Specification_Product_Alias_Add
     Inherits Page
 
     Dim settingClass As New SettingClass
-
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
     Dim dataLog As Object() = Nothing
 
@@ -34,6 +33,12 @@ Partial Class Setting_Specification_Product_Alias_Add
                 Exit Sub
             End If
 
+            Dim checkData As Integer = settingClass.GetItemData_Integer("SELECT COUNT(*) FROM ProductAlias WHERE Id='" & ddlFirstId.SelectedValue & "' AND SecondId='" & ddlSecondId.SelectedValue & "'")
+            If checkData > 0 Then
+                MessageError(True, "PRODUCT ALIAS DATA IS ALREADY AVAILABLE !")
+                Exit Sub
+            End If
+
             If msgError.InnerText = "" Then
                 Dim thisId As String = settingClass.CreateId("SELECT TOP 1 Id FROM ProductAlias ORDER BY Id DESC")
 
@@ -47,7 +52,7 @@ Partial Class Setting_Specification_Product_Alias_Add
                     End Using
                 End Using
 
-                dataLog = {"ProductAlias", thisId, Session("LoginId").ToString(), "Alias Created"}
+                dataLog = {"ProductAlias", thisId, Session("LoginId").ToString(), "Product Alias Created"}
                 settingClass.Logs(dataLog)
 
                 Response.Redirect("~/setting/specification/product/alias", False)
