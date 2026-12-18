@@ -116,8 +116,7 @@ Partial Class Setting_Specification_Bottom_Detail
                     If Not Session("RoleName") = "Developer" Then
                         MessageError_ProcessColour(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
                     End If
-                    End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showProcessColour", thisScript, True)
+                    ClientScript.RegisterStartupScript(Me.GetType(), "showProcessColour", thisScript, True)
                 End Try
             End If
         End If
