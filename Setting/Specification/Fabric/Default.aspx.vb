@@ -46,7 +46,7 @@ Partial Class Setting_Specification_Fabric_Default
     Protected Sub btnGroupLocal_Click(sender As Object, e As EventArgs)
         Session("SearchFabric") = txtSearch.Text
         Session("CompanyFabric") = ddlCompanyDetail.SelectedValue
-        Response.Redirect("~/setting/specification/fabric/jakarta", False)
+        Response.Redirect("~/setting/specification/fabric/local", False)
     End Sub
 
     Protected Sub btnSearch_Click(sender As Object, e As EventArgs)
