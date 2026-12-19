@@ -1,4 +1,4 @@
-﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Detail.aspx.vb" Inherits="Setting_Specification_Bottom_Detail" MasterPageFile="~/Site.Master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Bottom Detail" %>
+﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Default.aspx.vb" Inherits="Setting_Specification_Bottom_Detail_Default" MasterPageFile="~/Site.Master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Bottom Detail" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <style>
@@ -109,7 +109,7 @@
                     <div class="card-footer bg-light border-top px-4 py-3">
                         <div class="d-flex justify-content-end align-items-center flex-wrap gap-2">
                             <asp:Button runat="server" ID="btnEdit" CssClass="btn btn-info" Text="Edit" OnClick="btnEdit_Click" />
-                            <a href="javascript:void(0);" runat="server" id="aDeleteBottom" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">Delete Bottom</a>
+                            <a href="javascript:void(0);" runat="server" id="aDeleteBottom" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">Delete</a>
                             <a href="javascript:void(0);" class="btn btn-secondary" onclick="showLog('Bottoms', '<%= lblId.Text %>')">Log</a>
                         </div>
                     </div>
@@ -128,7 +128,7 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <asp:GridView runat="server" ID="gvList" CssClass="table table-bordered table-hover mb-0" AutoGenerateColumns="false" AllowPaging="True" EmptyDataText="DATA NOT FOUND :)" PageSize="50" EmptyDataRowStyle-HorizontalAlign="Center" PagerSettings-Position="TopAndBottom" OnPageIndexChanging="gvList_PageIndexChanging" OnRowCommand="gvList_RowCommand">
+                            <asp:GridView runat="server" ID="gvList" CssClass="table table-bordered table-hover mb-0" AutoGenerateColumns="false" AllowPaging="True" EmptyDataText="DATA NOT FOUND :)" PageSize="50" EmptyDataRowStyle-HorizontalAlign="Center" PagerSettings-Visible="false" OnPageIndexChanging="gvList_PageIndexChanging" OnDataBound="gvList_DataBound">
                                 <Columns>
                                     <asp:TemplateField ItemStyle-HorizontalAlign="Center">
                                         <ItemTemplate>
@@ -146,10 +146,13 @@
                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                             <ul class="dropdown-menu">
                                                 <li runat="server" visible='<%# LoginAccess("Detail Colour") %>'>
-                                                    <asp:LinkButton runat="server" ID="linkDetail" CssClass="dropdown-item" Text="Detail / Edit" CommandName="Detail" CommandArgument='<%# Eval("Id") %>'></asp:LinkButton>
+                                                    <a class="dropdown-item" id="aEdit" href='<%# Page.ResolveUrl("~/setting/specification/bottom/detail/edit?bottomcolourid=" & Eval("Id")) %>'>Edit</a>
                                                 </li>
                                                 <li runat="server" visible='<%# LoginAccess("Change Status Colour") %>'>
                                                     <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalChangeStatusColour" onclick='<%# String.Format("return showChangeStatusColour(`{0}`, `{1}`, `{2}`);", Eval("Id").ToString(), Eval("Name").ToString(), Eval("Status").ToString()) %>'>Change Status</a>
+                                                </li>
+                                                <li runat="server" visible='<%# LoginAccess("Delete Colour") %>'>
+                                                    <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDeleteColour" onclick='<%# String.Format("return showDeleteColour(`{0}`);", Eval("Id").ToString()) %>'>Delete</a>
                                                 </li>
                                                 <li>
                                                     <a href="javascript:void(0);" class="dropdown-item" onclick="showLog('BottomColours', '<%# Eval("Id") %>')">Log</a>
@@ -158,10 +161,20 @@
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                 </Columns>
-                                <PagerStyle BackColor="DodgerBlue" ForeColor="White" HorizontalAlign="Center" />
-                                <PagerSettings PreviousPageText="Prev" NextPageText="Next" Mode="NumericFirstLast" />
-                                <AlternatingRowStyle BackColor="White" />
                             </asp:GridView>
+                        </div>
+                        <div class="d-flex justify-content-end mt-3">
+                            <nav id="navPager" runat="server" visible="false">
+                                <ul class="pagination pagination mb-0">
+                                    <asp:Repeater ID="rptPager" runat="server" OnItemCommand="rptPager_ItemCommand">
+                                        <ItemTemplate>
+                                            <li class='page-item <%# Eval("CssClass") %>'>
+                                                <asp:LinkButton runat="server" ID="lnkPage" CssClass="page-link" Text='<%# Eval("Text") %>' CommandName="Page" CommandArgument='<%# Eval("PageIndex") %>' />
+                                            </li>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
+                                </ul>
+                            </nav>
                         </div>
                     </div>
                 </div>
@@ -184,56 +197,6 @@
             </div>
         </div>
     </div>
-    <div class="modal fade text-left" id="modalProcessColour" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 runat="server" class="modal-title" id="titleProcessColour"></h4>
-                </div>
-                <div class="modal-body">
-                    <div class="row mb-2">
-                        <div class="col-12 col-sm-12 col-lg-4 form-group">
-                            <label class="form-label">BOE ID</label>
-                            <asp:TextBox runat="server" ID="txtBoeId" CssClass="form-control" placeholder="BOE ID ..." autocomplete="off"></asp:TextBox>
-                        </div>
-                        <div class="col-12 col-sm-12 col-lg-8 form-group">
-                            <label class="form-label">Colour</label>
-                            <asp:TextBox runat="server" ID="txtColour" CssClass="form-control" placeholder="Colour ..." autocomplete="off"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row mb-2">
-                        <div class="col-12 form-group">
-                            <label class="form-label">Description</label>
-                            <asp:TextBox runat="server" TextMode="MultiLine" ID="txtDescription" Height="100px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row mb-2" runat="server" id="divStatus">
-                        <div class="col-12 col-sm-12 col-lg-5 form-group">
-                            <label class="form-label">Status</label>
-                            <asp:DropDownList runat="server" ID="ddlStatus" CssClass="form-select">
-                                <asp:ListItem Value="" Text=""></asp:ListItem>
-                                <asp:ListItem Value="In Stock" Text="In Stock"></asp:ListItem>
-                                <asp:ListItem Value="Limited Stock" Text="Limited Stock"></asp:ListItem>
-                                <asp:ListItem Value="Out of Stock" Text="Out of Stock"></asp:ListItem>
-                                <asp:ListItem Value="Discontinued" Text="Discontinued"></asp:ListItem>
-                            </asp:DropDownList>
-                        </div>
-                    </div>
-                    <div class="row mb-2" runat="server" id="divErrorProcessColour">
-                        <div class="col-12">
-                            <div class="alert alert-danger">
-                                <span runat="server" id="msgErrorProcessColour"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnProcessColour" CssClass="btn btn-primary" Text="Submit" OnClick="btnProcessColour_Click" />
-                </div>
-            </div>
-        </div>
-    </div>
     <div class="modal fade text-left" id="modalChangeStatusColour" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
@@ -241,7 +204,7 @@
                     <h4 class="modal-title">Change Status</h4>
                 </div>
                 <div class="modal-body">
-                    <asp:TextBox runat="server" ID="txtIdStatusColour" style="display:none;"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtStatusColourId" style="display:none;"></asp:TextBox>
                     <div class="row">
                         <div class="col-12 form-group">
                             <label class="form-label">Name</label>
@@ -280,6 +243,23 @@
             </div>
         </div>
     </div>
+    <div class="modal modal-blur fade" id="modalDeleteColour" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-danger">
+                    <h5 class="modal-title white">Delete Bottom Colour</h5>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <asp:TextBox runat="server" ID="txtDeleteColourId" style="display:none;"></asp:TextBox>
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnDeleteColour" CssClass="btn btn-danger" Text="Confirm" OnClick="btnDeleteColour_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal modal-blur fade" id="modalLog" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
@@ -300,7 +280,6 @@
     </div>
     <div runat="server" visible="false">
         <asp:Label runat="server" ID="lblIdColour"></asp:Label>
-        <asp:Label runat="server" ID="lblAction"></asp:Label>
     </div>
     <script type="text/javascript">
         document.addEventListener('DOMContentLoaded', function () {
@@ -316,18 +295,18 @@
                         return;
                     }
 
-                    const btn = this.querySelector("a[id*='linkDetail']");
+                    const btn = this.querySelector("a[id*='aEdit']");
                     if (btn) btn.click();
                 });
             }
         });
-        function showProcessColour() {
-            $("#modalProcessColour").modal("show");
-        }
         function showChangeStatusColour(id, name, status) {
-            document.getElementById("<%=txtIdStatusColour.ClientID %>").value = id;
+            document.getElementById("<%=txtStatusColourId.ClientID %>").value = id;
             document.getElementById("<%=txtChangeName.ClientID %>").value = name;
             document.getElementById("<%=ddlOldStatusColour.ClientID %>").value = status;
+        }
+        function showDeleteColour(id) {
+            document.getElementById("<%=txtDeleteColourId.ClientID %>").value = id;
         }
         function showLog(type, dataId) {
             $("#logError").addClass("d-none").html("");
@@ -362,7 +341,7 @@
                 }
             });
         }
-        ["modalDelete", "modalProcessColour", "modalChangeStatusColour", "modalLog"].forEach(function (id) {
+        ["modalDelete", "modalChangeStatusColour", "modalDeleteColour", "modalLog"].forEach(function (id) {
             document.getElementById(id).addEventListener("hide.bs.modal", function () {
                 document.activeElement.blur();
                 document.body.focus();

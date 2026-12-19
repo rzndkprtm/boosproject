@@ -1,4 +1,5 @@
-﻿Imports System.Data.SqlClient
+﻿Imports System.Data
+Imports System.Data.SqlClient
 
 Partial Class Setting_Specification_Bottom_Default
     Inherits Page
@@ -67,6 +68,24 @@ Partial Class Setting_Specification_Bottom_Default
 
             dataLog = {"Bottoms", thisId, Session("LoginId").ToString(), "Bottom Type Deleted"}
             settingClass.Logs(dataLog)
+
+            Dim thisData As DataTable = settingClass.GetDataTable("SELECT Id FROM BottomColours WHERE BottomId='" & thisId & "' AND Status<>'Deleted'")
+            If Not thisData.Rows.Count = 0 Then
+                For i As Integer = 0 To thisData.Rows.Count - 1
+                    Dim colourId As String = thisData.Rows(i)("Id").ToString()
+
+                    Using thisConn As New SqlConnection(myConn)
+                        Using thisCmd As New SqlCommand("UPDATE BottomColours SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", colourId)
+                            thisConn.Open()
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+                    End Using
+
+                    dataLog = {"BottomColours", colourId, Session("LoginId").ToString(), "Bottom Colour Deleted"}
+                    settingClass.Logs(dataLog)
+                Next
+            End If
 
             Session("SearchBottom") = txtSearch.Text
             Response.Redirect("~/setting/specification/bottom", False)

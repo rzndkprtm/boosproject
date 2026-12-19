@@ -98,20 +98,58 @@ Partial Class Setting_Specification_Fabric_Default
             dataLog = {"Fabrics", thisId, Session("LoginId").ToString(), "Fabric Type Deleted"}
             settingClass.Logs(dataLog)
 
-            Dim aliasData As DataRow = settingClass.GetDataRow("SELECT SecondId FROM FabricAlias WHERE Type='Fabrics' AND FirstId='" & thisId & "'")
-            If aliasData IsNot Nothing Then
-                Dim aliasId As String = aliasData(0).ToString()
+            Dim colourData As DataTable = settingClass.GetDataTable("SELECT Id FROM FabricColours WHERE FabricId='" & thisId & "' AND Status<>'Deleted'")
+            If Not colourData.Rows.Count = 0 Then
+                For i As Integer = 0 To colourData.Rows.Count - 1
+                    Dim colourId As String = colourData.Rows(i)("Id").ToString()
 
-                Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As New SqlCommand("UPDATE Fabrics SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
-                        thisCmd.Parameters.AddWithValue("@Id", aliasId)
-                        thisConn.Open()
-                        thisCmd.ExecuteNonQuery()
+                    Using thisConn As New SqlConnection(myConn)
+                        Using thisCmd As New SqlCommand("UPDATE FabricColours SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", colourId)
+                            thisConn.Open()
+                            thisCmd.ExecuteNonQuery()
+                        End Using
                     End Using
-                End Using
 
-                dataLog = {"Fabrics", aliasId, Session("LoginId").ToString(), "Fabric Type Deleted"}
-                settingClass.Logs(dataLog)
+                    dataLog = {"FabricColours", colourId, Session("LoginId").ToString(), "Fabric Colour Deleted"}
+                    settingClass.Logs(dataLog)
+                Next
+            End If
+
+            Dim aliasData As DataTable = settingClass.GetDataTable("SELECT SecondId FROM FabricAlias WHERE Type='Fabrics' AND FirstId='" & thisId & "'")
+            If Not aliasData.Rows.Count = 0 Then
+                For i As Integer = 0 To aliasData.Rows.Count - 1
+                    Dim aliasId As String = aliasData.Rows(i)("SecondId").ToString()
+
+                    Using thisConn As New SqlConnection(myConn)
+                        Using thisCmd As New SqlCommand("UPDATE Fabrics SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", aliasId)
+                            thisConn.Open()
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+                    End Using
+
+                    dataLog = {"Fabrics", aliasId, Session("LoginId").ToString(), "Fabric Type Deleted"}
+                    settingClass.Logs(dataLog)
+
+                    Dim aliasColourData As DataTable = settingClass.GetDataTable("SELECT Id FROM FabricColours WHERE FabricId='" & aliasId & "' AND Status<>'Deleted'")
+                    If Not aliasColourData.Rows.Count = 0 Then
+                        For iAlias As Integer = 0 To aliasColourData.Rows.Count - 1
+                            Dim aliasColourId As String = aliasColourData.Rows(iAlias)("SecondId").ToString()
+
+                            Using thisConn As New SqlConnection(myConn)
+                                Using thisCmd As New SqlCommand("UPDATE FabricColours SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                                    thisCmd.Parameters.AddWithValue("@Id", aliasColourId)
+                                    thisConn.Open()
+                                    thisCmd.ExecuteNonQuery()
+                                End Using
+                            End Using
+
+                            dataLog = {"FabricColours", aliasColourId, Session("LoginId").ToString(), "Fabric Colour Deleted"}
+                            settingClass.Logs(dataLog)
+                        Next
+                    End If
+                Next
             End If
 
             Session("SearchFabric") = txtSearch.Text

@@ -27,3 +27,12 @@ Face Fit = Outside
 Reveal Fit = Inside
 
 DBCC CHECKIDENT ('OrderDetail_Globals', RESEED, 0);
+
+INSERT INTO [dbo].[LoginAccess] ([Id], [RoleId], [LevelId], [Page], [Action], [Description], [Active]) VALUES (NEWID(), 1, 1, N'Add Bottom Detail', N'Load', '', '1');
+INSERT INTO [dbo].[LoginAccess] ([Id], [RoleId], [LevelId], [Page], [Action], [Description], [Active]) VALUES (NEWID(), 1, 2, N'Add Bottom Detail', N'Load', '', '1');
+
+INSERT INTO [dbo].[LoginAccess] ([Id], [RoleId], [LevelId], [Page], [Action], [Description], [Active]) VALUES (NEWID(), 1, 1, N'Edit Bottom Detail', N'Load', '', '1');
+INSERT INTO [dbo].[LoginAccess] ([Id], [RoleId], [LevelId], [Page], [Action], [Description], [Active]) VALUES (NEWID(), 1, 2, N'Edit Bottom Detail', N'Load', '', '1');
+
+INSERT INTO [dbo].[LoginAccess] ([Id], [RoleId], [LevelId], [Page], [Action], [Description], [Active]) VALUES (NEWID(), 1, 1, N'Bottom Detail', N'Delete Colour', '', '1');
+INSERT INTO [dbo].[LoginAccess] ([Id], [RoleId], [LevelId], [Page], [Action], [Description], [Active]) VALUES (NEWID(), 1, 2, N'Bottom Detail', N'Delete Colour', '', '1');

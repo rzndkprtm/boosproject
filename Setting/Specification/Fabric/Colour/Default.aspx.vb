@@ -82,24 +82,26 @@ Partial Class Setting_Specification_Fabric_Colour_Default
             dataLog = {"FabricColours", thisId, Session("LoginId").ToString(), changeDesc}
             settingClass.Logs(dataLog)
 
-            Dim aliasData As DataRow = settingClass.GetDataRow("SELECT SecondId FROM FabricAlias WHERE Type='FabricColours' AND FirstId='" & thisId & "'")
-            If aliasData IsNot Nothing Then
-                Dim aliasId As String = aliasData(0).ToString()
+            Dim aliasData As DataTable = settingClass.GetDataTable("SELECT SecondId FROM FabricAlias WHERE Type='FabricColours' AND FirstId='" & thisId & "'")
+            If Not aliasData.Rows.Count = 0 Then
+                For i As Integer = 0 To aliasData.Rows.Count - 1
+                    Dim aliasId As String = aliasData.Rows(i)("SecondId").ToString()
 
-                Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE FabricColours SET Status=@Status, RollQty=@RollQty, EtaFactory=@EtaFactory WHERE Id=@Id", thisConn)
-                        thisCmd.Parameters.AddWithValue("@Id", aliasId)
-                        thisCmd.Parameters.AddWithValue("@Status", newStatus)
-                        thisCmd.Parameters.AddWithValue("@RollQty", If(String.IsNullOrEmpty(rollQty), CType(DBNull.Value, Object), rollQty))
-                        thisCmd.Parameters.AddWithValue("@EtaFactory", If(String.IsNullOrEmpty(etaFactory), CType(DBNull.Value, Object), etaFactory))
-                        thisConn.Open()
-                        thisCmd.ExecuteNonQuery()
+                    Using thisConn As New SqlConnection(myConn)
+                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE FabricColours SET Status=@Status, RollQty=@RollQty, EtaFactory=@EtaFactory WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", aliasId)
+                            thisCmd.Parameters.AddWithValue("@Status", newStatus)
+                            thisCmd.Parameters.AddWithValue("@RollQty", If(String.IsNullOrEmpty(rollQty), CType(DBNull.Value, Object), rollQty))
+                            thisCmd.Parameters.AddWithValue("@EtaFactory", If(String.IsNullOrEmpty(etaFactory), CType(DBNull.Value, Object), etaFactory))
+                            thisConn.Open()
+                            thisCmd.ExecuteNonQuery()
+                        End Using
                     End Using
-                End Using
 
-                changeDesc = String.Format("Change Status Fabric Colour : {0}", newStatus)
-                dataLog = {"FabricColours", aliasId, Session("LoginId").ToString(), changeDesc}
-                settingClass.Logs(dataLog)
+                    changeDesc = String.Format("Change Status Fabric Colour : {0}", newStatus)
+                    dataLog = {"FabricColours", aliasId, Session("LoginId").ToString(), changeDesc}
+                    settingClass.Logs(dataLog)
+                Next
             End If
 
             Session("SearchFabricColour") = txtSearch.Text

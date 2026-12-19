@@ -91,20 +91,22 @@ Partial Class Setting_Specification_Product_Delete
                             dataLog = {"Products", productId, Session("LoginId").ToString(), "Products Deleted"}
                             settingClass.Logs(dataLog)
 
-                            Dim aliasData As DataRow = settingClass.GetDataRow("SELECT SecondId FROM ProductAlias WHERE FirstId='" & productId & "'")
-                            If aliasData IsNot Nothing Then
-                                Dim aliasId As String = aliasData(0).ToString()
+                            Dim aliasData As DataTable = settingClass.GetDataTable("SELECT SecondId FROM ProductAlias WHERE FirstId='" & productId & "'")
+                            If Not aliasData.Rows.Count = 0 Then
+                                For iAlias As Integer = 0 To aliasData.Rows.Count - 1
+                                    Dim aliasId As String = aliasData.Rows(iAlias)("SecondId").ToString()
 
-                                Using thisConn As New SqlConnection(myConn)
-                                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE Products SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
-                                        thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = CInt(aliasId)
-                                        thisConn.Open()
-                                        thisCmd.ExecuteNonQuery()
+                                    Using thisConn As New SqlConnection(myConn)
+                                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE Products SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                                            thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = CInt(aliasId)
+                                            thisConn.Open()
+                                            thisCmd.ExecuteNonQuery()
+                                        End Using
                                     End Using
-                                End Using
 
-                                dataLog = {"Products", aliasId, Session("LoginId").ToString(), "Products Deleted"}
-                                settingClass.Logs(dataLog)
+                                    dataLog = {"Products", aliasId, Session("LoginId").ToString(), "Products Deleted"}
+                                    settingClass.Logs(dataLog)
+                                Next
                             End If
                         End If
 
@@ -121,21 +123,23 @@ Partial Class Setting_Specification_Product_Delete
                             dataLog = {"Products", productId, Session("LoginId").ToString(), "Products Updated"}
                             settingClass.Logs(dataLog)
 
-                            Dim aliasData As DataRow = settingClass.GetDataRow("SELECT SecondId FROM ProductAlias WHERE FirstId='" & productId & "'")
-                            If aliasData IsNot Nothing Then
-                                Dim aliasId As String = aliasData(0).ToString()
+                            Dim aliasData As DataTable = settingClass.GetDataTable("SELECT SecondId FROM ProductAlias WHERE FirstId='" & productId & "'")
+                            If Not aliasData.Rows.Count = 0 Then
+                                For iAlias As Integer = 0 To aliasData.Rows.Count - 1
+                                    Dim aliasId As String = aliasData.Rows(iAlias)("SecondId").ToString()
 
-                                Using thisConn As New SqlConnection(myConn)
-                                    Using thisCmd As New SqlCommand("UPDATE Products SET CompanyDetailId=(SELECT STRING_AGG(TRIM(value), ',') FROM STRING_SPLIT(CompanyDetailId, ',') WHERE TRIM(value)<>@CompanyDetailId) WHERE Id=@Id;", thisConn)
-                                        thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = CInt(aliasId)
-                                        thisCmd.Parameters.Add("@CompanyDetailId", SqlDbType.Int).Value = CInt(ddlCompanyDetail.SelectedValue)
-                                        thisConn.Open()
-                                        thisCmd.ExecuteNonQuery()
+                                    Using thisConn As New SqlConnection(myConn)
+                                        Using thisCmd As New SqlCommand("UPDATE Products SET CompanyDetailId=(SELECT STRING_AGG(TRIM(value), ',') FROM STRING_SPLIT(CompanyDetailId, ',') WHERE TRIM(value)<>@CompanyDetailId) WHERE Id=@Id;", thisConn)
+                                            thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = CInt(aliasId)
+                                            thisCmd.Parameters.Add("@CompanyDetailId", SqlDbType.Int).Value = CInt(ddlCompanyDetail.SelectedValue)
+                                            thisConn.Open()
+                                            thisCmd.ExecuteNonQuery()
+                                        End Using
                                     End Using
-                                End Using
 
-                                dataLog = {"Products", aliasId, Session("LoginId").ToString(), "Products Updated"}
-                                settingClass.Logs(dataLog)
+                                    dataLog = {"Products", aliasId, Session("LoginId").ToString(), "Products Updated"}
+                                    settingClass.Logs(dataLog)
+                                Next
                             End If
                         End If
                     Next

@@ -100,8 +100,8 @@
                                 </div>
                                 <div class="border-top pt-3 mt-4">
                                     <div class="d-flex flex-wrap gap-2">
-                                        <asp:Button runat="server" ID="btnEditFabric" CssClass="btn btn-primary" Text="Edit Fabric" OnClick="btnEditFabric_Click" />
-                                        <a href="javascript:void(0);" runat="server" id="aDeleteFabric" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">Delete Fabric</a>
+                                        <asp:Button runat="server" ID="btnEditFabric" CssClass="btn btn-primary" Text="Edit" OnClick="btnEditFabric_Click" />
+                                        <a href="javascript:void(0);" runat="server" id="aDeleteFabric" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">Delete</a>
                                         <a href="javascript:void(0);" class="btn btn-outline-secondary" onclick="showLog('Fabrics', '<%= lblId.Text %>')">View Log</a>
                                     </div>
                                 </div>

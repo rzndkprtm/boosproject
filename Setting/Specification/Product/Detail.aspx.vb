@@ -68,22 +68,24 @@ Partial Class Setting_Specification_Product_Detail
             dataLog = {"Products", lblId.Text, Session("LoginId").ToString(), changeDesc}
             settingClass.Logs(dataLog)
 
-            Dim aliasData As DataRow = settingClass.GetDataRow("SELECT SecondId FROM ProductAlias WHERE FirstId='" & lblId.Text & "'")
-            If aliasData IsNot Nothing Then
-                Dim aliasId As String = aliasData(0).ToString()
+            Dim aliasData As DataTable = settingClass.GetDataTable("SELECT SecondId FROM ProductAlias WHERE FirstId='" & lblId.Text & "'")
+            If Not aliasData.Rows.Count = 0 Then
+                For i As Integer = 0 To aliasData.Rows.Count - 1
+                    Dim aliasId As String = aliasData.Rows(i)("SecondId").ToString()
 
-                Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE Products SET Status=@Status WHERE Id=@Id", thisConn)
-                        thisCmd.Parameters.AddWithValue("@Id", aliasId)
-                        thisCmd.Parameters.AddWithValue("@Status", newStatus)
-                        thisConn.Open()
-                        thisCmd.ExecuteNonQuery()
+                    Using thisConn As New SqlConnection(myConn)
+                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE Products SET Status=@Status WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", aliasId)
+                            thisCmd.Parameters.AddWithValue("@Status", newStatus)
+                            thisConn.Open()
+                            thisCmd.ExecuteNonQuery()
+                        End Using
                     End Using
-                End Using
 
-                changeDesc = String.Format("Change Status Product : {0}", newStatus)
-                dataLog = {"Products", aliasId, Session("LoginId").ToString(), changeDesc}
-                settingClass.Logs(dataLog)
+                    changeDesc = String.Format("Change Status Product : {0}", newStatus)
+                    dataLog = {"Products", aliasId, Session("LoginId").ToString(), changeDesc}
+                    settingClass.Logs(dataLog)
+                Next
             End If
 
             url = String.Format("~/setting/specification/product/detail?productid={0}", lblId.Text)
