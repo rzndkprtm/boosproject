@@ -1,12 +1,10 @@
-﻿Imports System.Data
-Imports System.Data.SqlClient
+﻿Imports System.Data.SqlClient
 
 Partial Class Setting_Specification_Fabric_Alias_Default
     Inherits Page
 
     Dim settingClass As New SettingClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim dataLog As Object() = Nothing
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -24,50 +22,26 @@ Partial Class Setting_Specification_Fabric_Alias_Default
     End Sub
 
     Protected Sub btnAdd_Click(sender As Object, e As EventArgs)
-        MessageError_Process(False, String.Empty)
+        Response.Redirect("~/setting/specification/fabric/alias/add", False)
         Session("SearchFabricAlias") = txtSearch.Text
-        Dim thisScript As String = "window.onload = function() { showProcess(); };"
-        Try
-            lblAction.Text = "Add"
-            lblType.Text = "Fabrics"
-            titleProcess.InnerText = "Add Fabric Alias"
-
-            BindFabric(lblType.Text)
-
-            ClientScript.RegisterStartupScript(Me.GetType(), "showProcess", thisScript, True)
-        Catch ex As Exception
-            MessageError_Process(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_Process(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showProcess", thisScript, True)
-        End Try
-    End Sub
-
-    Protected Sub btnAddColour_Click(sender As Object, e As EventArgs)
-        MessageError_Process(False, String.Empty)
-        Session("SearchFabricAlias") = txtSearch.Text
-        Dim thisScript As String = "window.onload = function() { showProcess(); };"
-        Try
-            lblAction.Text = "Add"
-            lblType.Text = "FabricColours"
-            titleProcess.InnerText = "Add Fabric Colour Alias"
-
-            BindFabric(lblType.Text)
-
-            ClientScript.RegisterStartupScript(Me.GetType(), "showProcess", thisScript, True)
-        Catch ex As Exception
-            MessageError_Process(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_Process(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showProcess", thisScript, True)
-        End Try
     End Sub
 
     Protected Sub btnSearch_Click(sender As Object, e As EventArgs)
+        gvList.PageIndex = 0
         MessageError(False, String.Empty)
         BindData(txtSearch.Text)
+        Session("SearchFabricAlias") = txtSearch.Text
+    End Sub
+
+    Protected Sub rptPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs)
+        If e.CommandName = "Page" Then
+            gvList.PageIndex = Convert.ToInt32(e.CommandArgument)
+            BindData(txtSearch.Text)
+        End If
+    End Sub
+
+    Protected Sub gvList_DataBound(sender As Object, e As EventArgs)
+        BuildPager()
     End Sub
 
     Protected Sub gvList_PageIndexChanging(sender As Object, e As GridViewPageEventArgs)
@@ -75,105 +49,6 @@ Partial Class Setting_Specification_Fabric_Alias_Default
 
         MessageError(False, String.Empty)
         BindData(txtSearch.Text)
-    End Sub
-
-    Protected Sub gvList_RowCommand(sender As Object, e As GridViewCommandEventArgs)
-        If Not String.IsNullOrEmpty(e.CommandArgument) Then
-            Dim dataId As String = e.CommandArgument.ToString()
-
-            Session("SearchFabricAlias") = txtSearch.Text
-            If e.CommandName = "Detail" Then
-                MessageError_Process(False, String.Empty)
-                Dim thisScript As String = "window.onload = function() { showProcess(); };"
-                Try
-                    lblId.Text = dataId
-                    lblAction.Text = "Edit"
-
-                    Dim myData As DataRow = settingClass.GetDataRow("SELECT * FROM FabricAlias WHERE Id='" & lblId.Text & "'")
-                    If myData Is Nothing Then Exit Sub
-
-                    lblType.Text = myData("Type").ToString()
-                    BindFabric(lblType.Text)
-                    titleProcess.InnerText = "Edit Alias"
-
-                    ddlFirstId.SelectedValue = myData("FirstID").ToString()
-                    ddlSecondId.SelectedValue = myData("SecondID").ToString()
-
-                    ClientScript.RegisterStartupScript(Me.GetType(), "showProcess", thisScript, True)
-                Catch ex As Exception
-                    MessageError_Process(True, ex.ToString())
-                    If Not Session("RoleName") = "Developer" Then
-                        MessageError_Process(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-                    End If
-                    ClientScript.RegisterStartupScript(Me.GetType(), "showProcess", thisScript, True)
-                End Try
-            End If
-        End If
-    End Sub
-
-    Protected Sub btnProcess_Click(sender As Object, e As EventArgs)
-        MessageError_Process(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showProcess(); };"
-        Try
-            If ddlFirstId.SelectedValue = "" Then
-                MessageError_Process(True, "NAME IS REQUIRED !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showProcess", thisScript, True)
-                Exit Sub
-            End If
-            If ddlSecondId.SelectedValue = "" Then
-                MessageError_Process(True, "NAME IS REQUIRED !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showProcess", thisScript, True)
-                Exit Sub
-            End If
-
-            If msgErrorProcess.InnerText = "" Then
-                If lblAction.Text = "Add" Then
-                    Dim thisId As String = settingClass.CreateId("SELECT TOP 1 Id FROM FabricAlias ORDER BY Id DESC")
-
-                    Using thisConn As New SqlConnection(myConn)
-                        Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO FabricAlias VALUES (@Id, @Type, @FirstId, @SecondId)", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", thisId)
-                            thisCmd.Parameters.AddWithValue("@Type", lblType.Text)
-                            thisCmd.Parameters.AddWithValue("@FirstId", ddlFirstId.SelectedValue)
-                            thisCmd.Parameters.AddWithValue("@SecondId", ddlSecondId.SelectedValue)
-                            thisConn.Open()
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-                    End Using
-
-                    dataLog = {"FabricAlias", thisId, Session("LoginId").ToString(), "Alias Created"}
-                    settingClass.Logs(dataLog)
-
-                    Session("SearchFabricAlias") = txtSearch.Text
-                    Response.Redirect("~/setting/specification/fabric/alias", False)
-                End If
-
-                If lblAction.Text = "Edit" Then
-                    Dim stringUpdate As String = String.Format("UPDATE FabricAlias SET FirstId=@FirstId, SecondId=@SecondId WHERE Id=@Id", lblType.Text)
-                    Using thisConn As New SqlConnection(myConn)
-                        Using thisCmd As SqlCommand = New SqlCommand(stringUpdate, thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", lblId.Text)
-                            thisCmd.Parameters.AddWithValue("@FirstId", ddlFirstId.SelectedValue)
-                            thisCmd.Parameters.AddWithValue("@SecondId", ddlSecondId.SelectedValue)
-                            thisConn.Open()
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-                    End Using
-
-                    dataLog = {"FabricAlias", lblId.Text, Session("LoginId").ToString(), "Alias Updated"}
-                    settingClass.Logs(dataLog)
-
-                    Session("SearchFabricAlias") = txtSearch.Text
-                    Response.Redirect("~/setting/specification/fabric/alias", False)
-                End If
-            End If
-        Catch ex As Exception
-            MessageError_Process(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_Process(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showProcess", thisScript, True)
-        End Try
     End Sub
 
     Protected Sub btnDelete_Click(sender As Object, e As EventArgs)
@@ -200,7 +75,6 @@ Partial Class Setting_Specification_Fabric_Alias_Default
     End Sub
 
     Protected Sub BindData(searchText As String)
-        Session("SearchFabricAlias") = String.Empty
         Try
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@SearchText", searchText.Trim())
@@ -210,7 +84,6 @@ Partial Class Setting_Specification_Fabric_Alias_Default
             gvList.Columns(1).Visible = LoginAccess("Visible ID")
 
             btnAdd.Visible = LoginAccess("Add")
-            btnAddColour.Visible = LoginAccess("Add")
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -219,43 +92,44 @@ Partial Class Setting_Specification_Fabric_Alias_Default
         End Try
     End Sub
 
-    Protected Sub BindFabric(type As String)
-        ddlFirstId.Items.Clear() : ddlSecondId.Items.Clear()
+    Protected Sub BuildPager()
         Try
-            If Not String.IsNullOrEmpty(type) Then
-                Dim thisQuery As String = String.Format("SELECT * FROM {0} ORDER BY Name ASC", type)
-
-                ddlFirstId.DataSource = settingClass.GetDataTable(thisQuery)
-                ddlFirstId.DataTextField = "Name"
-                ddlFirstId.DataValueField = "Id"
-                ddlFirstId.DataBind()
-
-                ddlSecondId.DataSource = settingClass.GetDataTable(thisQuery)
-                ddlSecondId.DataTextField = "Name"
-                ddlSecondId.DataValueField = "Id"
-                ddlSecondId.DataBind()
-
-                If ddlFirstId.Items.Count > 0 Then
-                    ddlFirstId.Items.Insert(0, New ListItem("", ""))
-                End If
-                If ddlSecondId.Items.Count > 0 Then
-                    ddlSecondId.Items.Insert(0, New ListItem("", ""))
-                End If
+            If gvList.PageCount <= 1 Then
+                navPager.Visible = False
+                Return
             End If
+
+            navPager.Visible = True
+
+            Dim currentPage As Integer = gvList.PageIndex
+            Dim totalPages As Integer = gvList.PageCount
+
+            Dim pages As New List(Of Object)
+
+            If currentPage > 0 Then
+                pages.Add(New With {.Text = "Previous", .PageIndex = currentPage - 1, .CssClass = ""})
+            End If
+
+            Dim startPage As Integer = Math.Max(0, currentPage - 2)
+            Dim endPage As Integer = Math.Min(totalPages - 1, currentPage + 2)
+
+            For i As Integer = startPage To endPage
+                pages.Add(New With {.Text = (i + 1).ToString(), .PageIndex = i, .CssClass = If(i = currentPage, "active", "")})
+            Next
+
+            If currentPage < totalPages - 1 Then
+                pages.Add(New With {.Text = "Next", .PageIndex = currentPage + 1, .CssClass = ""})
+            End If
+
+            rptPager.DataSource = pages
+            rptPager.DataBind()
         Catch ex As Exception
-            MessageError_Process(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_Process(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
+            navPager.Visible = False
         End Try
     End Sub
 
     Protected Sub MessageError(visible As Boolean, message As String)
         divError.Visible = visible : msgError.InnerText = message
-    End Sub
-
-    Protected Sub MessageError_Process(visible As Boolean, message As String)
-        divErrorProcess.Visible = visible : msgErrorProcess.InnerText = message
     End Sub
 
     Protected Function LoginAccess(action As String) As Boolean
