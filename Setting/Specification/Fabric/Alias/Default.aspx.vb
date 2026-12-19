@@ -1,7 +1,7 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
 
-Partial Class Setting_Specification_Fabric_Alias
+Partial Class Setting_Specification_Fabric_Alias_Default
     Inherits Page
 
     Dim settingClass As New SettingClass
@@ -264,7 +264,7 @@ Partial Class Setting_Specification_Fabric_Alias
             Dim levelId As String = Session("LevelId").ToString()
             Dim accessClass As New AccessClass
 
-            Return AccessClass.GetLoginAccess(roleId, levelId, Page.Title, action)
+            Return accessClass.GetLoginAccess(roleId, levelId, Page.Title, action)
         Catch ex As Exception
             Response.Redirect("~/account/login", False)
             HttpContext.Current.ApplicationInstance.CompleteRequest()
