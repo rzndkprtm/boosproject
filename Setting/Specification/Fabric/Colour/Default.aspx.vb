@@ -121,6 +121,7 @@ Partial Class Setting_Specification_Fabric_Colour_Default
             }
             gvList.DataSource = settingClass.GetDataTableSP("sp_FabricColours_List", params)
             gvList.DataBind()
+            gvList.Columns(1).Visible = LoginAccess("Visible ID")
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then

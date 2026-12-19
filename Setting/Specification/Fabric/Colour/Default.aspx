@@ -32,7 +32,7 @@
         </section>
         <section class="row mb-3">
             <div class="col-lg-12 d-flex flex-wrap justify-content-end gap-1">
-                <asp:Button runat="server" ID="btnAdd" CssClass="btn btn-primary" Text="Add New" OnClick="btnAdd_Click" />
+                <asp:Button runat="server" ID="btnAdd" CssClass="btn btn-secondary" Text="Add New" OnClick="btnAdd_Click" />
             </div>
         </section>
         <section class="row">
@@ -84,7 +84,9 @@
                                                         <li runat="server" visible='<%# LoginAccess("Change Status") %>'>
                                                             <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalChangeStatus" onclick='<%# String.Format("return dataChangeStatus(`{0}`, `{1}`, `{2}`, `{3}`, `{4}`);", Eval("Id"), Eval("Name"), Eval("Status"), Eval("RollQty"), If(IsDBNull(Eval("EtaFactory")) OrElse String.IsNullOrEmpty(Eval("EtaFactory").ToString()), "", Convert.ToDateTime(Eval("EtaFactory")).ToString("yyyy-MM-dd"))) %>'>Change Status</a>
                                                         </li>
-                                                        <li><a href="javascript:void(0);" class="dropdown-item" onclick="showLog('FabricColours', '<%# Eval("Id") %>')">Log</a></li>
+                                                        <li>
+                                                            <a href="javascript:void(0);" class="dropdown-item" onclick="showLog('FabricColours', '<%# Eval("Id") %>')">Log</a>
+                                                        </li>
                                                     </ul>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
