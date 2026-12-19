@@ -26,7 +26,9 @@ Partial Class Setting_Specification_Default
 
         If Not IsPostBack Then
             divAdditional.Visible = False : divHr.Visible = False
-            If Session("RoleName") = "Developer" Then divAdditional.Visible = True : divHr.Visible = True
+            If Session("RoleName") = "Developer" OrElse Session("RoleName") = "IT" Then
+                divAdditional.Visible = True : divHr.Visible = True
+            End If
 
             If Not IsPostBack Then
                 Dim thisTable As DataTable = settingClass.GetDataTableSP("sp_Dashboard_Specification", Nothing)
