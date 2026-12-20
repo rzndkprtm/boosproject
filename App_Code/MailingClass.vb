@@ -1622,41 +1622,53 @@ Public Class MailingClass
 
             Dim mailBody As String = String.Empty
 
-            mailBody = "<span style='font-family: Cambria; font-size: 16px;'>"
+            mailBody = "<div style='font-family: Cambria, Arial, sans-serif; font-size: 16px; color: #333333;'>"
+
             mailBody &= "Hi <b>Tatang</b>,"
             mailBody &= "<br /><br />"
-            mailBody &= "A new order has been submitted by the customer, including printed fabric."
+
+            mailBody &= "A new order containing printed fabric has been successfully submitted by the customer."
+            mailBody &= "<br /><br />"
+
+            mailBody &= "The customer's uploaded images are available via the link below for your review and download."
+            mailBody &= "<br /><br />"
+
+            mailBody &= "<b>Uploaded Order Files:</b>"
             mailBody &= "<br />"
-            mailBody &= "Please access the web portal and download the images uploaded by the customer."
-            mailBody &= "<br />"
-            mailBody &= "Navigation:"
-            mailBody &= "<br />"
-            mailBody &= "<b><a href='https://ordersblindonline.com/filemanager?folder=" & HttpUtility.UrlEncode(orderId) & "' target='_blank' style='color:#435ebe; text-decoration:underline;'>Click here to access the uploaded order files.</a></b>"
+            mailBody &= "<a href='https://ordersblindonline.com/filemanager?folder=" & HttpUtility.UrlEncode(orderId) & "' target='_blank' style='color: #435ebe; text-decoration: underline; font-weight: bold;'>"
+            mailBody &= "Click here to access the uploaded order files"
+            mailBody &= "</a>"
 
             If orderStatus = "Waiting Proforma" Then
                 mailBody &= "<br /><br />"
-                mailBody &= "This is a <b>PROFORMA</b> customer."
+                mailBody &= "<div style='padding: 12px; background-color: #fff4e5; border-left: 4px solid #f59e0b;'>"
+                mailBody &= "<b style='color: #b45309;'>IMPORTANT: PROFORMA CUSTOMER</b>"
                 mailBody &= "<br />"
-                mailBody &= "Please coordinate with the Account Team before proceeding with the process."
+                mailBody &= "This order belongs to a PROFORMA customer. Please coordinate with the Account Team before proceeding with any further processing."
+                mailBody &= "</div>"
             End If
-            mailBody &= "</span>"
 
-            mailBody &= "<br /><br /><br />"
+            mailBody &= "<br /><br />"
 
-            mailBody &= "<table cellpadding='3' cellspacing='0' style='font-family:Cambria; font-size: 16px;'>"
+            mailBody &= "<b>ORDER INFORMATION</b>"
+            mailBody &= "<br /><br />"
+
+            mailBody &= "<table cellpadding='5' cellspacing='0' style='font-family: Cambria, Arial, sans-serif; font-size: 16px; color: #333333;'>"
             mailBody &= "<tr><td valign='top'>Company</td><td valign='top'>:</td><td valign='top'><b>" & companyName & "</b></td></tr>"
             mailBody &= "<tr><td valign='top'>Customer Name</td><td valign='top'>:</td><td valign='top'><b>" & customerName & "</b></td></tr>"
-            mailBody &= "<tr><td valign='top'>Order #</td><td valign='top'>:</td><td valign='top'><b>" & orderId & "</b></td></tr>"
+            mailBody &= "<tr><td valign='top'>Order ID</td><td valign='top'>:</td><td valign='top'><b>" & orderId & "</b></td></tr>"
             mailBody &= "<tr><td valign='top'>Order Number</td><td valign='top'>:</td><td valign='top'><b>" & orderNumber & "</b></td></tr>"
-            mailBody &= "<tr><td valign='top'>Order Name</td><td valign='top':</td><td valign='top'><b>" & orderName & "</b></td></tr>"
+            mailBody &= "<tr><td valign='top'>Order Name</td><td valign='top'>:</td><td valign='top'><b>" & orderName & "</b></td></tr>"
             mailBody &= "<tr><td valign='top'>Order Note</td><td valign='top'>:</td><td valign='top'><b>" & orderNote & "</b></td></tr>"
             mailBody &= "</table>"
 
-            mailBody &= "<br /><br /><br />"
+            mailBody &= "<br /><br />"
 
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;'>Kind Regards,</span>"
-            mailBody &= "<br /><br /><br />"
-            mailBody &= "<span style='font-family: Cambria; font-size:16px;font-weight: bold;'>Reza Andika Pratama</span>"
+            mailBody &= "Kind Regards,"
+            mailBody &= "<br /><br />"
+            mailBody &= "<b>Reza Andika Pratama</b>"
+
+            mailBody &= "</div>"
 
             Dim subject As String = String.Format("{0} - {1} - {2} - New Order # {3}", customerName, orderNumber, orderName, orderId)
 
