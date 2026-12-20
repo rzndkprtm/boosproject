@@ -49,6 +49,11 @@ Partial Class Setting_Log
         Try
             Dim thisId As String = txtDeleteId.Text
 
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "ACCESS DENIED !")
+                Exit Sub
+            End If
+
             Using thisConn As New SqlConnection(myConn)
                 Using thisCmd As SqlCommand = New SqlCommand("DELETE FROM Logs WHERE Id=@Id", thisConn)
                     thisCmd.Parameters.AddWithValue("@Id", thisId)
