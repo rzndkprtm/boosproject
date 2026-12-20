@@ -66,7 +66,7 @@
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="Id" HeaderText="ID" />
                                             <asp:BoundField DataField="Name" HeaderText="Name" />
-                                            <asp:BoundField DataField="CompanyName" HeaderText="Company Name" />
+                                            <asp:BoundField DataField="CompanyName" HeaderText="Company" />
                                             <asp:BoundField DataField="Type" HeaderText="Type" />
                                             <asp:BoundField DataField="Description" HeaderText="Description" />
                                             <asp:BoundField DataField="Status" HeaderText="Status" />
