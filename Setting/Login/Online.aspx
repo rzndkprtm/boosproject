@@ -71,9 +71,15 @@
                                                 <ItemTemplate>
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                         <ul class="dropdown-menu">
-                                                            <li><a href="javascript:void(0);" class="dropdown-item" data-loginid='<%# Eval("LoginId") %>' onclick="checkUserPage(this.getAttribute('data-loginid')); return false;">Check Page</a></li>
-                                                            <li><a href="javascript:void(0);" runat="server" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendNotification" onclick='<%# String.Format("return dataSendNotification(`{0}`);", Eval("LoginId").ToString()) %>'>Send Notification</a></li>
-                                                            <li><a href="javascript:void(0);" runat="server" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDeleteSession" onclick='<%# String.Format("return dataDeleteSession(`{0}`);", Eval("Id").ToString()) %>'>Delete Session</a></li>
+                                                            <li>
+                                                                <a href="javascript:void(0);" class="dropdown-item" data-loginid='<%# Eval("LoginId") %>' onclick="checkUserPage(this.getAttribute('data-loginid')); return false;">Check Page</a>
+                                                            </li>
+                                                            <li>
+                                                                <a href="javascript:void(0);" runat="server" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendNotification" onclick='<%# String.Format("return dataSendNotification(`{0}`);", Eval("LoginId").ToString()) %>'>Send Notification</a>
+                                                            </li>
+                                                            <li>
+                                                                <a href="javascript:void(0);" runat="server" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDeleteSession" onclick='<%# String.Format("return dataDeleteSession(`{0}`);", Eval("Id").ToString()) %>'>Delete Session</a>
+                                                            </li>
                                                         </ul>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
