@@ -199,6 +199,7 @@ Partial Class Setting_Customer_List
 
             btnAdd.Visible = LoginAccess("Add")
             btnMultiple.Visible = LoginAccess("Multiple Change")
+
             ddlStatus.Visible = LoginAccess("Filter Active")
             divCompany.Visible = LoginAccess("Filter Company")
         Catch ex As Exception
