@@ -32,7 +32,7 @@
                     <div class="card-body">
                         <div class="form form-vertical">
                             <div class="form-body">
-                                <div class="row">
+                                <div class="row mb-2">
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
                                         <label class="form-label">Company</label>
                                         <asp:DropDownList runat="server" ID="ddlCompany" CssClass="form-select"></asp:DropDownList>
@@ -42,7 +42,7 @@
                                         <asp:TextBox runat="server" ID="txtName" CssClass="form-control" placeholder="Name ..." autocomplete="off"></asp:TextBox>
                                     </div>
                                 </div>
-                                <div class="row form-group">
+                                <div class="row mb-2">
                                     <div class="col-12 col-sm-12 col-lg-4 form-group">
                                         <label class="form-label">Type</label>
                                         <asp:DropDownList runat="server" ID="ddlType" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlType_SelectedIndexChanged">
@@ -56,13 +56,13 @@
                                         <asp:FileUpload runat="server" ID="fuFile" CssClass="form-control" />
                                     </div>
                                 </div>
-                                <div class="row">
+                                <div class="row mb-2">
                                     <div class="col-12 form-group">
                                         <label class="form-label">Description</label>
                                         <asp:TextBox runat="server" TextMode="MultiLine" ID="txtDescription" Height="100px" CssClass="form-control" placeholder="Description ...." autocomplete="off" style="resize: none"></asp:TextBox>
                                     </div>
                                 </div>
-                                <div class="row" runat="server" id="divError">
+                                <div class="row mt-3" runat="server" id="divError">
                                     <div class="col-12">
                                         <div class="alert alert-danger">
                                             <span runat="server" id="msgError"></span>
@@ -78,7 +78,19 @@
                     </div>
                 </div>
             </div>
-            <div class="col-12 col-sm-12 col-lg-5"></div>
+            <div class="col-12 col-sm-12 col-lg-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title text-center">Information</h4>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-body"></div>
+                    </div>
+                </div>
+            </div>
         </section>
     </div>
+    <script type="text/javascript">
+        window.history.replaceState(null, null, window.location.href);
+    </script>
 </asp:Content>
