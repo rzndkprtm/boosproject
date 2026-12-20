@@ -1,5 +1,4 @@
 ﻿Imports System.Data
-Imports System.Data.SqlClient
 
 Partial Class Setting_General_Company_Detail_Default
     Inherits Page
@@ -25,7 +24,7 @@ Partial Class Setting_General_Company_Detail_Default
         If Not IsPostBack Then
             MessageError(False, String.Empty)
             BindData(lblId.Text)
-            BindDetail(lblId.Text)
+            BindDataDetail(lblId.Text)
         End If
     End Sub
 
@@ -58,107 +57,26 @@ Partial Class Setting_General_Company_Detail_Default
     End Sub
 
     Protected Sub btnAddDetail_Click(sender As Object, e As EventArgs)
+        url = String.Format("~/setting/general/company/detail/add?companyid={0}", lblId.Text)
+        Response.Redirect(url, False)
+    End Sub
 
+    Protected Sub rptPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs)
+        If e.CommandName = "Page" Then
+            gvList.PageIndex = Convert.ToInt32(e.CommandArgument)
+            BindDataDetail(lblId.Text)
+        End If
+    End Sub
+
+    Protected Sub gvList_DataBound(sender As Object, e As EventArgs)
+        BuildPager()
     End Sub
 
     Protected Sub gvList_PageIndexChanging(sender As Object, e As GridViewPageEventArgs)
         gvList.PageIndex = e.NewPageIndex
 
         MessageError(False, String.Empty)
-        BindData(lblId.Text)
-    End Sub
-
-    Protected Sub gvList_RowCommand(sender As Object, e As GridViewCommandEventArgs)
-        If Not String.IsNullOrEmpty(e.CommandArgument) Then
-            Dim dataId As String = e.CommandArgument.ToString()
-            If e.CommandName = "Detail" Then
-                MessageError_ProcessDetail(False, String.Empty)
-                Dim thisScript As String = "window.onload = function() { showProcessDetail(); };"
-                Try
-                    lblDetailId.Text = dataId
-                    lblAction.Text = "Edit"
-                    titleProcessDetail.InnerText = "Edit Company Detail"
-
-                    Dim myData As DataRow = settingClass.GetDataRow("SELECT * FROM CompanyDetails WHERE Id='" & dataId & "'")
-                    If myData Is Nothing Then Exit Sub
-
-                    txtNameDetail.Text = myData("Name").ToString()
-                    txtNameDetail.Text = myData("Name").ToString()
-                    txtDescriptionDetail.Text = myData("Description").ToString()
-                    ddlStatusDetail.SelectedValue = myData("Status").ToString()
-
-                    ClientScript.RegisterStartupScript(Me.GetType(), "showProcessDetail", thisScript, True)
-                Catch ex As Exception
-                    MessageError_ProcessDetail(True, ex.ToString())
-                    If Not Session("RoleName") = "Developer" Then
-                        MessageError_ProcessDetail(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-                    End If
-                    ClientScript.RegisterStartupScript(Me.GetType(), "showProcessDetail", thisScript, True)
-                End Try
-            End If
-        End If
-    End Sub
-
-    Protected Sub btnProcessDetail_Click(sender As Object, e As EventArgs)
-        MessageError_ProcessDetail(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showProcessDetail(); };"
-        Try
-            If txtNameDetail.Text = "" Then
-                MessageError_ProcessDetail(True, "COMPANY DETAIL NAME IS REQUIRED !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showProcessDetail", thisScript, True)
-                Exit Sub
-            End If
-            If msgErrorProcessDetail.InnerText = "" Then
-                Dim descText As String = txtDescriptionDetail.Text.Replace(vbCrLf, "").Replace(vbCr, "").Replace(vbLf, "")
-
-                If lblAction.Text = "Add" Then
-                    Dim thisId As String = settingClass.CreateId("SELECT TOP 1 Id FROM CompanyDetails ORDER BY Id DESC")
-
-                    Using thisConn As New SqlConnection(myConn)
-                        Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO CompanyDetails VALUES(@Id, @Name, @CompanyId, @Description, @Status)", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", thisId)
-                            thisCmd.Parameters.AddWithValue("@Name", txtNameDetail.Text.Trim())
-                            thisCmd.Parameters.AddWithValue("@CompanyId", lblId.Text)
-                            thisCmd.Parameters.AddWithValue("@Description", descText)
-                            thisCmd.Parameters.AddWithValue("@Status", ddlStatusDetail.SelectedValue)
-                            thisConn.Open()
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-                    End Using
-
-                    dataLog = {"CompanyDetails", thisId, Session("LoginId").ToString(), "Company Detail Created"}
-                    settingClass.Logs(dataLog)
-
-                    url = String.Format("~/setting/general/company/detail?companyid={0}", lblId.Text)
-                    Response.Redirect(url, False)
-                End If
-
-                If lblAction.Text = "Edit" Then
-                    Using thisConn As New SqlConnection(myConn)
-                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE CompanyDetails SET Name=@Name, Description=@Description, Status=@Status WHERE Id=@Id", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", lblDetailId.Text)
-                            thisCmd.Parameters.AddWithValue("@Name", txtNameDetail.Text.Trim())
-                            thisCmd.Parameters.AddWithValue("@Description", descText)
-                            thisCmd.Parameters.AddWithValue("@Status", ddlStatusDetail.SelectedValue)
-                            thisConn.Open()
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-                    End Using
-
-                    dataLog = {"CompanyDetails", lblDetailId.Text, Session("LoginId").ToString(), "Company Detail Updated"}
-                    settingClass.Logs(dataLog)
-
-                    url = String.Format("~/setting/general/company/detail?companyid={0}", lblId.Text)
-                    Response.Redirect(url, False)
-                End If
-            End If
-        Catch ex As Exception
-            MessageError_ProcessDetail(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_ProcessDetail(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showProcessDetail", thisScript, True)
-        End Try
+        BindDataDetail(lblId.Text)
     End Sub
 
     Protected Sub BindData(companyId As String)
@@ -188,7 +106,7 @@ Partial Class Setting_General_Company_Detail_Default
         End Try
     End Sub
 
-    Protected Sub BindDetail(companyId As String)
+    Protected Sub BindDataDetail(companyId As String)
         Try
             gvList.DataSource = settingClass.GetDataTable("SELECT * FROM CompanyDetails WHERE CompanyId='" & companyId & "'")
             gvList.DataBind()
@@ -203,12 +121,44 @@ Partial Class Setting_General_Company_Detail_Default
         End Try
     End Sub
 
-    Protected Sub MessageError(visible As Boolean, message As String)
-        divError.Visible = visible : msgError.InnerText = message
+    Protected Sub BuildPager()
+        Try
+            If gvList.PageCount <= 1 Then
+                navPager.Visible = False
+                Return
+            End If
+
+            navPager.Visible = True
+
+            Dim currentPage As Integer = gvList.PageIndex
+            Dim totalPages As Integer = gvList.PageCount
+
+            Dim pages As New List(Of Object)
+
+            If currentPage > 0 Then
+                pages.Add(New With {.Text = "Previous", .PageIndex = currentPage - 1, .CssClass = ""})
+            End If
+
+            Dim startPage As Integer = Math.Max(0, currentPage - 2)
+            Dim endPage As Integer = Math.Min(totalPages - 1, currentPage + 2)
+
+            For i As Integer = startPage To endPage
+                pages.Add(New With {.Text = (i + 1).ToString(), .PageIndex = i, .CssClass = If(i = currentPage, "active", "")})
+            Next
+
+            If currentPage < totalPages - 1 Then
+                pages.Add(New With {.Text = "Next", .PageIndex = currentPage + 1, .CssClass = ""})
+            End If
+
+            rptPager.DataSource = pages
+            rptPager.DataBind()
+        Catch ex As Exception
+            navPager.Visible = False
+        End Try
     End Sub
 
-    Protected Sub MessageError_ProcessDetail(visible As Boolean, message As String)
-        divErrorProcessDetail.Visible = visible : msgErrorProcessDetail.InnerText = message
+    Protected Sub MessageError(visible As Boolean, message As String)
+        divError.Visible = visible : msgError.InnerText = message
     End Sub
 
     Protected Function LoginAccess(action As String) As Boolean

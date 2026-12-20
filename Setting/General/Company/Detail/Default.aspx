@@ -105,7 +105,7 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <asp:GridView runat="server" ID="gvList" CssClass="table table-bordered table-hover mb-0" AutoGenerateColumns="false" AllowPaging="True" EmptyDataText="DATA NOT FOUND :)" PageSize="50" EmptyDataRowStyle-HorizontalAlign="Center" PagerSettings-Position="TopAndBottom" OnPageIndexChanging="gvList_PageIndexChanging" OnRowCommand="gvList_RowCommand">
+                            <asp:GridView runat="server" ID="gvList" CssClass="table table-bordered table-hover mb-0" AutoGenerateColumns="false" AllowPaging="True" EmptyDataText="DATA NOT FOUND :)" PageSize="50" EmptyDataRowStyle-HorizontalAlign="Center" PagerSettings-Visible="false" OnPageIndexChanging="gvList_PageIndexChanging" OnDataBound="gvList_DataBound">
                                 <Columns>
                                     <asp:TemplateField ItemStyle-HorizontalAlign="Center">
                                         <ItemTemplate>
@@ -121,7 +121,7 @@
                                             <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                             <ul class="dropdown-menu">
                                                 <li runat="server" visible='<%# LoginAccess("Edit Detail") %>'>
-                                                    <asp:LinkButton runat="server" ID="linkDetail" CssClass="dropdown-item" Text="Detail / Edit" CommandName="Detail" CommandArgument='<%# Eval("Id") %>'></asp:LinkButton>
+                                                    <a class="dropdown-item" id="aEdit" href='<%# Page.ResolveUrl("~/setting/general/company/detail/edit?subcompanyid=" & Eval("Id")) %>'>Edit</a>
                                                 </li>
                                                 <li>
                                                     <a href="javascript:void(0);" class="dropdown-item" onclick="showLog('CompanyDetails', '<%# Eval("Id") %>')">Log</a>
@@ -130,10 +130,20 @@
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                 </Columns>
-                                <PagerStyle BackColor="DodgerBlue" ForeColor="White" HorizontalAlign="Center" />
-                                <PagerSettings PreviousPageText="Prev" NextPageText="Next" Mode="NumericFirstLast" />
-                                <AlternatingRowStyle BackColor="White" />
                             </asp:GridView>
+                        </div>
+                        <div class="d-flex justify-content-end mt-3">
+                            <nav id="navPager" runat="server" visible="false">
+                                <ul class="pagination pagination mb-0">
+                                    <asp:Repeater ID="rptPager" runat="server" OnItemCommand="rptPager_ItemCommand">
+                                        <ItemTemplate>
+                                            <li class='page-item <%# Eval("CssClass") %>'>
+                                                <asp:LinkButton runat="server" ID="lnkPage" CssClass="page-link" Text='<%# Eval("Text") %>' CommandName="Page" CommandArgument='<%# Eval("PageIndex") %>' />
+                                            </li>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
+                                </ul>
+                            </nav>
                         </div>
                     </div>
                 </div>
@@ -152,49 +162,6 @@
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
                     <asp:Button runat="server" ID="btnDelete" CssClass="btn btn-danger" Text="Confirm" OnClick="btnDelete_Click" />
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade text-left" id="modalProcessDetail" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" runat="server" id="titleProcessDetail"></h4>
-                </div>
-                <div class="modal-body">
-                    <div class="row mb-2">
-                        <div class="col-12 form-group">
-                            <label class="form-label">Name</label>
-                            <asp:TextBox runat="server" ID="txtNameDetail" CssClass="form-control" placeholder="Name ..." autocomplete="off"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row mb-2">
-                        <div class="col-12 form-group">
-                            <label class="form-label">Description</label>
-                            <asp:TextBox runat="server" TextMode="MultiLine" ID="txtDescriptionDetail" Height="100px" CssClass="form-control" placeholder="Description ..." autocomplete="off" style="resize:none;"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row mb-2">
-                        <div class="col-12 col-sm-12 col-lg-4 form-group">
-                            <label class="form-label">Status</label>
-                            <asp:DropDownList runat="server" ID="ddlStatusDetail" CssClass="form-select">
-                                <asp:ListItem Value="Active" Text="Active"></asp:ListItem>
-                                <asp:ListItem Value="Inactive" Text="Inactive"></asp:ListItem>
-                            </asp:DropDownList>
-                        </div>
-                    </div>
-                    <div class="row mb-2" runat="server" id="divErrorProcessDetail">
-                        <div class="col-12">
-                            <div class="alert alert-danger">
-                                <span runat="server" id="msgErrorProcessDetail"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnProcessDetail" CssClass="btn btn-primary" Text="Submit" OnClick="btnProcessDetail_Click" />
                 </div>
             </div>
         </div>
@@ -219,28 +186,26 @@
     </div>
     <div runat="server" visible="false">
         <asp:Label runat="server" ID="lblId"></asp:Label>
-        <asp:Label runat="server" ID="lblDetailId"></asp:Label>
-        <asp:Label runat="server" ID="lblAction"></asp:Label>
     </div>
     <script type="text/javascript">
         document.addEventListener('DOMContentLoaded', function () {
             const gv = document.getElementById('<%= gvList.ClientID %>');
             if (!gv) return;
+
             for (let i = 1; i < gv.rows.length; i++) {
                 const row = gv.rows[i];
                 row.style.cursor = 'pointer';
+
                 row.addEventListener('click', function (e) {
                     if (e.target.closest("a") || e.target.closest("button") || e.target.closest("[data-bs-toggle]")) {
                         return;
                     }
-                    const btn = this.querySelector("a[id*='linkDetail']");
+
+                    const btn = this.querySelector("a[id*='aEdit']");
                     if (btn) btn.click();
                 });
             }
         });
-        function showProcessDetail() {
-            $("#modalProcessDetail").modal("show");
-        }
         function showLog(type, dataId) {
             $("#logError").addClass("d-none").html("");
             $("#tblLogs tbody").html("");
@@ -274,7 +239,7 @@
                 }
             });
         }
-        ["modalDelete", "modalProcessDetail", "modalLog"].forEach(function (id) {
+        ["modalDelete", "modalLog"].forEach(function (id) {
             document.getElementById(id).addEventListener("hide.bs.modal", function () {
                 document.activeElement.blur();
                 document.body.focus();
