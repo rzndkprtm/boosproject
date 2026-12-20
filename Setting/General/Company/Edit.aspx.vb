@@ -66,7 +66,7 @@ Partial Class Setting_General_Company_Edit
 
                 Dim url As String = "~/setting/general/company"
                 If lblReturnPage.Text = "detail" Then
-                    url = String.Format("~/setting/general/company/detail?cid={0}", lblId.Text)
+                    url = String.Format("~/setting/general/company/detail?companyid={0}", lblId.Text)
                 End If
                 Response.Redirect(url, False)
             End If
@@ -81,7 +81,7 @@ Partial Class Setting_General_Company_Edit
     Protected Sub btnCancel_Click(sender As Object, e As EventArgs)
         Dim url As String = "~/setting/general/company"
         If lblReturnPage.Text = "detail" Then
-            url = String.Format("~/setting/general/company/detail?cid={0}", lblId.Text)
+            url = String.Format("~/setting/general/company/detail?companyid={0}", lblId.Text)
         End If
         Response.Redirect(url, False)
     End Sub

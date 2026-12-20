@@ -31,81 +31,76 @@
             </div>
         </section>
         <section class="row">
-            <div class="col-12 col-sm-12 col-lg-4">
+            <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h4 class="card-title">General Data</h4>
+                        <h4 class="card-title mb-0">General Data</h4>
                     </div>
                     <div class="card-body">
-                        <div class="row mb-2">
-                            <div class="col-12 form-group">
-                                <label class="form-label">Company Name</label>
-                                <br />
-                                <asp:Label runat="server" CssClass="form-label" ID="lblName" Font-Bold="true"></asp:Label>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-12 form-group">
-                                <label class="form-label">Alias</label>
-                                <br />
-                                <asp:Label runat="server" CssClass="form-label" ID="lblAlias" Font-Bold="true"></asp:Label>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-12 form-group">
-                                <label class="form-label">Attention</label>
-                                <br />
-                                <asp:Label runat="server" CssClass="form-label" ID="lblAttention" Font-Bold="true"></asp:Label>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-12 form-group">
-                                <label class="form-label">Address</label>
-                                <br />
-                                <asp:Label runat="server" CssClass="form-label" ID="lblAddress" Font-Bold="true"></asp:Label>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-12 form-group">
-                                <label class="form-label">Phone</label>
-                                <br />
-                                <asp:Label runat="server" CssClass="form-label" ID="lblPhone" Font-Bold="true"></asp:Label>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-12 form-group">
-                                <label class="form-label">Email</label>
-                                <br />
-                                <asp:Label runat="server" CssClass="form-label" ID="lblEmail" Font-Bold="true"></asp:Label>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-12 form-group">
-                                <label class="form-label">Description</label>
-                                <br />
-                                <asp:Label runat="server" CssClass="form-label" ID="lblDescription" Font-Bold="true"></asp:Label>
-                            </div>
-                        </div>
                         <div class="row">
-                            <div class="col-12 form-group">
-                                <label class="form-label">Status</label>
-                                <br />
-                                <asp:Label runat="server" CssClass="form-label" ID="lblStatus" Font-Bold="true"></asp:Label>
+                            <div class="col-12 col-md-6 col-lg-4 mb-3">
+                                <label class="form-label text-muted mb-1">Company Name</label>
+                                <div class="fw-bold">
+                                    <asp:Label runat="server" ID="lblName"></asp:Label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4 mb-3">
+                                <label class="form-label text-muted mb-1">Alias</label>
+                                <div class="fw-bold">
+                                    <asp:Label runat="server" ID="lblAlias"></asp:Label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4 mb-3">
+                                <label class="form-label text-muted mb-1">Attention</label>
+                                <div class="fw-bold">
+                                    <asp:Label runat="server" ID="lblAttention"></asp:Label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4 mb-3">
+                                <label class="form-label text-muted mb-1">Phone</label>
+                                <div class="fw-bold">
+                                    <asp:Label runat="server" ID="lblPhone"></asp:Label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4 mb-3">
+                                <label class="form-label text-muted mb-1">Email</label>
+                                <div class="fw-bold">
+                                    <asp:Label runat="server" ID="lblEmail"></asp:Label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4 mb-3">
+                                <label class="form-label text-muted mb-1">Status</label>
+                                <div class="fw-bold">
+                                    <asp:Label runat="server" ID="lblStatus"></asp:Label>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label text-muted mb-1">Address</label>
+                                <div class="fw-bold">
+                                    <asp:Label runat="server" ID="lblAddress"></asp:Label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label text-muted mb-1">Description</label>
+                                <div class="fw-bold">
+                                    <asp:Label runat="server" ID="lblDescription"></asp:Label>
+                                </div>
                             </div>
                         </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-end gap-2">
+                        <asp:Button runat="server" ID="btnEdit" CssClass="btn btn-primary" Text="Edit" OnClick="btnEdit_Click" />
+                        <a href="javascript:void(0);" runat="server" id="aDelete" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">Delete</a>
+                        <a href="javascript:void(0);" class="btn btn-secondary" onclick="showLog('Companys', '<%= lblId.Text %>')">Log</a>
                     </div>
                 </div>
             </div>
-            <div class="col-12 col-sm-12 col-lg-8">
+            <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <div class="row">
-                            <div class="col-6">
-                                <h3 class="card-title">List Detail</h3>
-                            </div>
-                            <div class="col-6 d-flex justify-content-end">
-                                <asp:Button runat="server" ID="btnAddDetail" CssClass="btn btn-primary" Text="Add New" OnClick="btnAddDetail_Click" />
-                            </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="card-title mb-0">List Detail</h4>
+                            <asp:Button runat="server" ID="btnAddDetail" CssClass="btn btn-primary" Text="Add New" OnClick="btnAddDetail_Click" />
                         </div>
                     </div>
                     <div class="card-body">
@@ -144,6 +139,22 @@
                 </div>
             </div>
         </section>
+    </div>
+    <div class="modal modal-blur fade" id="modalDelete" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-danger">
+                    <h5 class="modal-title white">Delete Company</h5>
+                </div>
+                <div class="modal-body text-center py-4">
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnDelete" CssClass="btn btn-danger" Text="Confirm" OnClick="btnDelete_Click" />
+                </div>
+            </div>
+        </div>
     </div>
     <div class="modal fade text-left" id="modalProcessDetail" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
@@ -263,7 +274,7 @@
                 }
             });
         }
-        ["modalProcessDetail", "modalLog"].forEach(function (id) {
+        ["modalDelete", "modalProcessDetail", "modalLog"].forEach(function (id) {
             document.getElementById(id).addEventListener("hide.bs.modal", function () {
                 document.activeElement.blur();
                 document.body.focus();

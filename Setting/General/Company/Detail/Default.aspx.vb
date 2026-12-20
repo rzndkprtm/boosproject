@@ -25,23 +25,40 @@ Partial Class Setting_General_Company_Detail_Default
         If Not IsPostBack Then
             MessageError(False, String.Empty)
             BindData(lblId.Text)
+            BindDetail(lblId.Text)
         End If
     End Sub
 
-    Protected Sub btnAddDetail_Click(sender As Object, e As EventArgs)
-        MessageError_ProcessDetail(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showProcessDetail(); };"
+    Protected Sub btnEdit_Click(sender As Object, e As EventArgs)
+        url = String.Format("~/setting/general/company/edit?companyid={0}&returnpage=detail", lblId.Text)
+        Response.Redirect(url, False)
+    End Sub
+
+    Protected Sub btnDelete_Click(sender As Object, e As EventArgs)
+        MessageError(False, String.Empty)
         Try
-            lblAction.Text = "Add"
-            titleProcessDetail.InnerText = "Add Detail"
-            ClientScript.RegisterStartupScript(Me.GetType(), "showProcessDetail", thisScript, True)
+            'Using thisConn As New SqlConnection(myConn)
+            '    Using thisCmd As New SqlCommand("UPDATE Companys SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+            '        thisCmd.Parameters.AddWithValue("@Id", lblId.Text)
+            '        thisConn.Open()
+            '        thisCmd.ExecuteNonQuery()
+            '    End Using
+            'End Using
+
+            'dataLog = {"Companys", lblId.Text, Session("LoginId").ToString(), "Company Deleted"}
+            'settingClass.Logs(dataLog)
+
+            Response.Redirect("~/setting/general/company", False)
         Catch ex As Exception
-            MessageError_ProcessDetail(True, ex.ToString())
+            MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
-                MessageError_ProcessDetail(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
             End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showProcessDetail", thisScript, True)
         End Try
+    End Sub
+
+    Protected Sub btnAddDetail_Click(sender As Object, e As EventArgs)
+
     End Sub
 
     Protected Sub gvList_PageIndexChanging(sender As Object, e As GridViewPageEventArgs)
@@ -161,6 +178,18 @@ Partial Class Setting_General_Company_Detail_Default
             lblDescription.Text = thisData("Description").ToString()
             lblStatus.Text = thisData("Status").ToString()
 
+            btnEdit.Visible = LoginAccess("Edit")
+            aDelete.Visible = LoginAccess("Delete")
+        Catch ex As Exception
+            MessageError(True, ex.ToString)
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
+        End Try
+    End Sub
+
+    Protected Sub BindDetail(companyId As String)
+        Try
             gvList.DataSource = settingClass.GetDataTable("SELECT * FROM CompanyDetails WHERE CompanyId='" & companyId & "'")
             gvList.DataBind()
             gvList.Columns(1).Visible = LoginAccess("Visible ID Detail")
