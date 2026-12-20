@@ -1,7 +1,7 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
 
-Partial Class Setting_General_Company_Detail
+Partial Class Setting_General_Company_Detail_Default
     Inherits Page
 
     Dim settingClass As New SettingClass
