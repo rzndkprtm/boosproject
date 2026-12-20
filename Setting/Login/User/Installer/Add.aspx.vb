@@ -90,7 +90,7 @@ Partial Class Setting_Login_User_Installer_Add
     Protected Sub BindCustomer()
         lbCustomer.Items.Clear()
         Try
-            lbCustomer.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Customers WHERE Status='Active' AND CompanyDetailId='3' ORDER BY Name ASC")
+            lbCustomer.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Customers WHERE Status='Active' AND Type='Builder' ORDER BY Name ASC")
             lbCustomer.DataTextField = "Name"
             lbCustomer.DataValueField = "Id"
             lbCustomer.DataBind()

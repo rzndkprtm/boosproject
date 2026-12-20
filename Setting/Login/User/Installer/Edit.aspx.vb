@@ -88,11 +88,15 @@ Partial Class Setting_Login_User_Installer_Edit
             BindCustomer()
 
             ddlLogin.SelectedValue = thisData("Id").ToString()
-            If Not thisData("CustomerId").ToString() = "" Then
+            If Not String.IsNullOrWhiteSpace(thisData("CustomerId").ToString()) Then
                 Dim customerArray() As String = thisData("CustomerId").ToString().Split(",")
-                For Each i In customerArray
-                    If Not (i.Equals(String.Empty)) Then
-                        lbCustomer.Items.FindByValue(i).Selected = True
+                For Each i As String In customerArray
+                    If Not String.IsNullOrWhiteSpace(i) Then
+                        Dim item As ListItem = lbCustomer.Items.FindByValue(i.Trim())
+
+                        If item IsNot Nothing Then
+                            item.Selected = True
+                        End If
                     End If
                 Next
             End If
@@ -126,7 +130,7 @@ Partial Class Setting_Login_User_Installer_Edit
     Protected Sub BindCustomer()
         lbCustomer.Items.Clear()
         Try
-            lbCustomer.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Customers WHERE Status='Active' AND CompanyDetailId='3' ORDER BY Name ASC")
+            lbCustomer.DataSource = settingClass.GetDataTable("SELECT Id, Name FROM Customers WHERE Status='Active' AND Type='Builder' ORDER BY Name ASC")
             lbCustomer.DataTextField = "Name"
             lbCustomer.DataValueField = "Id"
             lbCustomer.DataBind()
