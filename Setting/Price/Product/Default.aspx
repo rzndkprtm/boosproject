@@ -65,8 +65,8 @@
                                                     <%# Container.DataItemIndex + 1 %>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:BoundField DataField="Id" HeaderText="ID" ItemStyle-Width="80px" />
-                                            <asp:BoundField DataField="Name" HeaderText="Name" ItemStyle-Width="500px" />
+                                            <asp:BoundField DataField="Id" HeaderText="ID" />
+                                            <asp:BoundField DataField="Name" HeaderText="Name" />
                                             <asp:BoundField DataField="PriceGroupName" HeaderText="Price Group" />
                                             <asp:BoundField DataField="Status" HeaderText="Status" ItemStyle-Width="90px" />
                                             <asp:TemplateField ItemStyle-HorizontalAlign="Center" ItemStyle-Width="110px">
