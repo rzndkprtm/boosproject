@@ -126,6 +126,9 @@ Partial Class Setting_Price_Discount_Edit
                 If type = "Blinds" Then
                     thisQuery = "SELECT Blinds.Id, '(' + Designs.Name + ') - ' + Blinds.Name AS DataName FROM Blinds LEFT JOIN Designs ON Blinds.DesignId=Designs.Id WHERE Blinds.Status='Active'"
                 End If
+                If type = "Products" Then
+                    thisQuery = "SELECT Id, Name AS DataName FROM Products WHERE Status='In Stock' OR Status='Limited Stock' OR Status='Out of Stock'"
+                End If
 
                 If Not String.IsNullOrEmpty(thisQuery) Then
                     ddlProduct.DataSource = settingClass.GetDataTable(thisQuery)
