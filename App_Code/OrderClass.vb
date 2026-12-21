@@ -3321,7 +3321,7 @@ Public Class OrderClass
                         Dim discount As Decimal = CDec(defaultDiscountRow("Discount"))
                         If method = "Percent" Then discount = Math.Round(CDec(defaultDiscountRow("Discount")) / 100, 2)
 
-                        If (type = "Designs" AndAlso dataId = designId) OrElse (type = "Blinds" AndAlso dataId = blindId) Then
+                        If (type = "Designs" AndAlso dataId = designId) OrElse (type = "Blinds" AndAlso dataId = blindId) OrElse (type = "Products" AndAlso dataId = productId) Then
                             Dim discountValue_Sell As Decimal = discount
                             Dim discountValue_Buy As Decimal = discount
                             Dim discountValue_Factory As Decimal = discount
