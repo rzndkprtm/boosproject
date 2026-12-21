@@ -5552,7 +5552,7 @@ Partial Class Order_Method
         If controltype = "Motorised" AndAlso String.IsNullOrEmpty(data.remote) Then Return "REMOTE TYPE IS REQUIRED !"
         If String.IsNullOrEmpty(data.fabrictype) Then Return "FABRIC TYPE IS REQUIRED !"
         If String.IsNullOrEmpty(data.fabriccolour) Then Return "FABRIC COLOUR IS REQUIRED !"
-        If String.IsNullOrEmpty(data.roll) Then Return "ROLL DIRECTION IS REQUIRED !"
+        If String.IsNullOrEmpty(data.roll) AndAlso Not blindname = "Skin Only" Then Return "ROLL DIRECTION IS REQUIRED !"
         If blindname = "Single Blind" OrElse blindname = "Wire Guide" OrElse blindname = "Cassette" OrElse blindname = "Dual Blinds" OrElse blindname = "Link 2 Blinds Dependent" OrElse blindname = "Link 3 Blinds Dependent" OrElse blindname = "Link 3 Blinds Independent with Dependent" OrElse blindname = "DB Link 2 Blinds Dependent" OrElse blindname = "DB Link 3 Blinds Dependent" OrElse blindname = "DB Link 3 Blinds Independent with Dependent" Then
             If String.IsNullOrEmpty(data.controlposition) Then
                 If blindname = "Link 3 Blinds Independent with Dependent" OrElse blindname = "DB Link 3 Blinds Independent with Dependent" Then Return "INDEPENDENT POSITION IS REQUIRED !"
@@ -5575,7 +5575,7 @@ Partial Class Order_Method
                 End If
             End If
         End If
-        If Not blindname = "Cassette" Then
+        If Not blindname = "Cassette" AndAlso Not blindname = "Skin Only" Then
             If String.IsNullOrEmpty(data.bottomtype) Then Return "BOTTOM RAIL TYPE IS REQUIRED !"
             If blindname = "Wire Guide" Then
                 If bottomname <> "Flat" AndAlso bottomname <> "Flat Mohair" Then
@@ -5587,6 +5587,15 @@ Partial Class Order_Method
                 Return "BOTTOM RAIL COLOUR IS REQUIRED !"
             End If
             If bottomname = "Flat" AndAlso String.IsNullOrEmpty(data.bottomoption) Then Return "BOTTOM OPTION FOR BOTTOM FLAT IS REQUIRED !"
+        End If
+        If blindname = "Skin Only" Then
+            If Not String.IsNullOrEmpty(data.bottomtype) Then
+                If String.IsNullOrEmpty(data.bottomcolour) Then
+                    If bottomname = "Trim" Then Return "BOTTOM TRIM STYLE IS REQUIRED !"
+                    Return "BOTTOM RAIL COLOUR IS REQUIRED !"
+                End If
+                If bottomname = "Flat" AndAlso String.IsNullOrEmpty(data.bottomoption) Then Return "BOTTOM OPTION FOR BOTTOM FLAT IS REQUIRED !"
+            End If
         End If
         If String.IsNullOrEmpty(data.width) Then Return "WIDTH IS REQUIRED !"
         If Not Integer.TryParse(data.width, width) OrElse width <= 0 Then Return "PLEASE CHECK YOUR WIDTH !"
@@ -6083,6 +6092,163 @@ Partial Class Order_Method
 
         ' REGULAR CRUD
         If blindname = "Single Blind" Then
+            data.fabrictypeb = String.Empty : data.fabriccolourb = String.Empty
+            data.rollb = String.Empty : data.controlpositionb = String.Empty
+            data.bottomtypeb = String.Empty : data.bottomcolourb = String.Empty
+            data.bottomoptionb = String.Empty
+            widthb = 0 : dropb = 0
+
+            data.fabrictypec = String.Empty : data.fabriccolourc = String.Empty
+            data.rollc = String.Empty : data.controlpositionc = String.Empty
+            data.bottomtypec = String.Empty : data.bottomcolourc = String.Empty
+            data.bottomoptionc = String.Empty
+            widthc = 0 : dropc = 0
+
+            data.fabrictyped = String.Empty : data.fabriccolourd = String.Empty
+            data.rolld = String.Empty : data.controlpositiond = String.Empty
+            data.bottomtyped = String.Empty : data.bottomcolourd = String.Empty
+            data.bottomoptiond = String.Empty
+            widthd = 0 : dropd = 0
+
+            data.fabrictypee = String.Empty : data.fabriccoloure = String.Empty
+            data.rolle = String.Empty : data.controlpositione = String.Empty
+            data.bottomtypee = String.Empty : data.bottomcoloure = String.Empty
+            data.bottomoptione = String.Empty
+            widthe = 0 : drope = 0
+
+            data.fabrictypef = String.Empty : data.fabriccolourf = String.Empty
+            data.rollf = String.Empty : data.controlpositionf = String.Empty
+            data.bottomtypef = String.Empty : data.bottomcolourf = String.Empty
+            data.bottomoptionf = String.Empty
+            widthf = 0 : dropf = 0
+
+            data.printingb = String.Empty
+            data.printingc = String.Empty
+            data.printingd = String.Empty
+            data.printinge = String.Empty
+            data.printingf = String.Empty
+            data.printingg = String.Empty
+            data.printingh = String.Empty
+
+            If width > 1510 OrElse drop > 1510 Then
+                orderClass.DeleteFilePrinting(data.orderid, data.printing)
+                data.printing = String.Empty
+            End If
+
+            data.adjusting = String.Empty
+            If Not tubename.Contains("Sunboss") Then
+                data.bracketsize = String.Empty
+            End If
+            If Not tubename.Contains("Gear Reduction") Then
+                data.bracketextension = String.Empty
+            End If
+            If Not tubename.Contains("Acmeda") Then
+                data.springassist = String.Empty
+            End If
+
+            If controltype = "Motorised" Then
+                data.chaincolour = data.remote
+                data.chainstopper = String.Empty
+                data.controllength = String.Empty
+                controllength = 0
+                data.springassist = String.Empty
+            End If
+
+            If controlname = "Chain" Then
+                If data.controllength = "Standard" Then
+                    Dim stdControlLength As Integer = Math.Ceiling(drop * 2 / 3)
+                    If chainlength = "Flexible" Then
+                        controllength = stdControlLength
+                        If tubename.Contains("Gear Reduction") Then
+                            controllength = Math.Ceiling((drop * 3 / 4) + 80)
+
+                            If chaintype = "Continuous" AndAlso data.chainstopper = "With Stopper" Then
+                                controllength = Math.Ceiling(drop * 0.9)
+                            End If
+                        End If
+                    End If
+
+                    If chainlength = "Static" Then
+                        controllength = 500
+                        If stdControlLength > 500 Then controllength = 750
+                        If stdControlLength > 750 Then controllength = 1000
+                        If stdControlLength > 1000 Then controllength = 1200
+                        If stdControlLength > 1200 Then controllength = 1500
+                    End If
+                End If
+            End If
+
+            If controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy LS40 3/30" OrElse controlname = "LSN40" OrElse controlname = "Battery Remote" OrElse controlname = "240V (Hardwired) Remote" OrElse controlname = "Chain" Then
+                data.charger = String.Empty
+            End If
+
+            If Not controlname.Contains("Alpha") Then
+                data.extensioncable = String.Empty
+                data.supply = String.Empty
+            End If
+
+            If data.companyid = "2" Then
+                data.drycontact = String.Empty
+                data.sidechannel = String.Empty
+            End If
+            If controlname.Contains("Alpha") OrElse controlname = "Somfy LS40 3/30" OrElse controlname = "Chain" Then
+                data.drycontact = String.Empty
+            End If
+
+            If Not (bottomname = "Flat" OrElse bottomname = "Flat Mohair") Then
+                data.bottomoption = String.Empty
+            End If
+            If bottomname = "Flat Mohair" Then data.bottomoption = "Fabric on Front"
+
+            linearmetre = width / 1000
+            squaremetre = width * drop / 1000000
+
+            Dim tubeIstilah As String = String.Empty
+            If data.companyid = "2" Then
+                tubeIstilah = String.Empty
+
+                If tubename = "Standard" Then tubeIstilah = "Standard"
+                If tubename.Contains("Gear Reduction") Then tubeIstilah = "Gear Reduction"
+                If tubename.Contains("Sunboss") Then tubeIstilah = "Sunboss"
+                If tubename.Contains("Acmeda") Then tubeIstilah = "Acmeda"
+
+                groupfabric = orderClass.GetFabricGroup(data.fabrictype)
+            End If
+
+            If data.companyid = "3" Then
+                If data.companydetailid = "5" OrElse data.companydetailid = "6" Then
+                    tubeIstilah = String.Empty
+                    If tubename = "Gear Reduction 38mm" Then tubeIstilah = "Light"
+                    If tubename = "Gear Reduction 45mm" Then tubeIstilah = "Standard"
+                    If tubename = "Gear Reduction 49mm" Then tubeIstilah = "Heavy Duty"
+
+                    If data.customerid = "902" OrElse data.customerid = "953" Then tubeIstilah = "Light"
+                    groupfabric = orderClass.GetFabricGroupLocal("Roller", data.fabrictype)
+                End If
+                If data.companydetailid = "8" Then
+                    tubeIstilah = String.Empty
+
+                    If tubename = "Standard" Then tubeIstilah = "Standard"
+                    If tubename.Contains("Gear Reduction") Then tubeIstilah = "Gear Reduction"
+                    If tubename.Contains("Sunboss") Then tubeIstilah = "Sunboss"
+                    If tubename.Contains("Acmeda") Then tubeIstilah = "Acmeda"
+
+                    groupfabric = orderClass.GetFabricGroup(data.fabrictype)
+                End If
+            End If
+
+            Dim priceName As String = String.Format("{0} - {1} - {2}", designname, tubeIstilah, groupfabric)
+            priceproductgroup = orderClass.GetPriceProductGroupId(priceName, data.designid, pricegroupid)
+        End If
+
+        ' SKIN ONLY CRUD
+        If blindname = "Skin Only" Then
+            If String.IsNullOrEmpty(data.bottomtype) Then
+                data.bottomcolour = String.Empty
+                data.bottomoption = String.Empty
+            End If
+            data.controlposition = String.Empty : data.roll = String.Empty
+
             data.fabrictypeb = String.Empty : data.fabriccolourb = String.Empty
             data.rollb = String.Empty : data.controlpositionb = String.Empty
             data.bottomtypeb = String.Empty : data.bottomcolourb = String.Empty
