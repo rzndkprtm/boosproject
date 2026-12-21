@@ -71,7 +71,7 @@
                                                     <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
                                                     <ul class="dropdown-menu">
                                                         <li>
-                                                            <a class="dropdown-item" id="aDetail" href='<%# Page.ResolveUrl("~/setting/database/view/edit?viewname=" & Eval("ViewName").ToString()) %>'>Detail / Edit</a>
+                                                            <a class="dropdown-item" id="aDetail" href='<%# Page.ResolveUrl("~/setting/database/view/edit?viewname=" & Eval("ViewName").ToString()) %>'>Edit</a>
                                                         </li>
                                                         <li>
                                                             <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalDelete" onclick='<%# String.Format("return showDelete(`{0}`);", Eval("ViewName").ToString()) %>'>Delete</a>

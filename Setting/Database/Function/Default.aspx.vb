@@ -78,6 +78,9 @@ Partial Class Setting_Database_Function_Default
 
             gvList.DataSource = settingClass.GetDataTable(thisString)
             gvList.DataBind()
+            gvList.Columns(4).Visible = LoginAccess("Action")
+
+            btnAdd.Visible = LoginAccess("Add")
         Catch ex As Exception
             MessageError(True, ex.ToString())
         End Try
