@@ -79,7 +79,7 @@ Partial Class Setting_Log
             gvList.DataSource = settingClass.GetDataTableSP("sp_Logs_List", params)
             gvList.DataBind()
 
-            gvList.Columns(5).Visible = LoginAccess("Delete") ' ID
+            gvList.Columns(6).Visible = LoginAccess("Delete") ' ID
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
