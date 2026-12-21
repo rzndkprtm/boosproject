@@ -6293,64 +6293,18 @@ Partial Class Order_Method
             End If
 
             data.adjusting = String.Empty
-            If Not tubename.Contains("Sunboss") Then
-                data.bracketsize = String.Empty
-            End If
-            If Not tubename.Contains("Gear Reduction") Then
-                data.bracketextension = String.Empty
-            End If
-            If Not tubename.Contains("Acmeda") Then
-                data.springassist = String.Empty
-            End If
-
-            If controltype = "Motorised" Then
-                data.chaincolour = data.remote
-                data.chainstopper = String.Empty
-                data.controllength = String.Empty
-                controllength = 0
-                data.springassist = String.Empty
-            End If
-
-            If controlname = "Chain" Then
-                If data.controllength = "Standard" Then
-                    Dim stdControlLength As Integer = Math.Ceiling(drop * 2 / 3)
-                    If chainlength = "Flexible" Then
-                        controllength = stdControlLength
-                        If tubename.Contains("Gear Reduction") Then
-                            controllength = Math.Ceiling((drop * 3 / 4) + 80)
-
-                            If chaintype = "Continuous" AndAlso data.chainstopper = "With Stopper" Then
-                                controllength = Math.Ceiling(drop * 0.9)
-                            End If
-                        End If
-                    End If
-
-                    If chainlength = "Static" Then
-                        controllength = 500
-                        If stdControlLength > 500 Then controllength = 750
-                        If stdControlLength > 750 Then controllength = 1000
-                        If stdControlLength > 1000 Then controllength = 1200
-                        If stdControlLength > 1200 Then controllength = 1500
-                    End If
-                End If
-            End If
-
-            If controlname = "Somfy Altus 40 RTS 3/30" OrElse controlname = "Somfy LS40 3/30" OrElse controlname = "LSN40" OrElse controlname = "Battery Remote" OrElse controlname = "240V (Hardwired) Remote" OrElse controlname = "Chain" Then
-                data.charger = String.Empty
-            End If
-
-            If Not controlname.Contains("Alpha") Then
-                data.extensioncable = String.Empty
-                data.supply = String.Empty
-            End If
-
-            If data.companyid = "2" Then
-                data.drycontact = String.Empty
-                data.sidechannel = String.Empty
-            End If
-            If controlname.Contains("Alpha") OrElse controlname = "Somfy LS40 3/30" OrElse controlname = "Chain" Then
-                data.drycontact = String.Empty
-            End If
+            data.bracketsize = String.Empty
+            data.bracketextension = String.Empty
+            data.chaincolour = data.remote
+            data.chainstopper = String.Empty
+            data.controllength = String.Empty
+            controllength = 0
+            data.springassist = String.Empty
+            data.charger = String.Empty
+            data.extensioncable = String.Empty
+            data.supply = String.Empty
+            data.drycontact = String.Empty
+            data.sidechannel = String.Empty
 
             If Not (bottomname = "Flat" OrElse bottomname = "Flat Mohair") Then
                 data.bottomoption = String.Empty
@@ -6364,6 +6318,7 @@ Partial Class Order_Method
             If data.companyid = "2" Then
                 tubeIstilah = String.Empty
 
+                If tubename = "N/A" Then tubeIstilah = "Standard"
                 If tubename = "Standard" Then tubeIstilah = "Standard"
                 If tubename.Contains("Gear Reduction") Then tubeIstilah = "Gear Reduction"
                 If tubename.Contains("Sunboss") Then tubeIstilah = "Sunboss"
