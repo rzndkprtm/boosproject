@@ -1,5 +1,4 @@
-﻿
-Partial Class FileManager
-    Inherits System.Web.UI.Page
+﻿Partial Class FileManager
+    Inherits Page
 
 End Class

@@ -9,6 +9,11 @@ Partial Class Order_File
     Private Shared ReadOnly RootFolder As String = "~/File/Order/"
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+        Dim action As String = Convert.ToString(Request.QueryString("action"))
+        If String.Equals(action, "download", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(action, "view", StringComparison.OrdinalIgnoreCase) Then
+            Return
+        End If
+
         Dim pageAccess As Boolean = LoginAccess("Load")
         If pageAccess = False Then
             Response.Redirect("~/", False)

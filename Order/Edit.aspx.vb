@@ -278,6 +278,7 @@ Partial Class Order_Edit
                 New SqlParameter("@LevelName", Session("LevelName").ToString()),
                 New SqlParameter("@CompanyId", If(Session("CompanyId") Is Nothing, CType(DBNull.Value, Object), Session("CompanyId"))),
                 New SqlParameter("@CustomerId", If(Session("CustomerId") Is Nothing, CType(DBNull.Value, Object), Session("CustomerId"))),
+                New SqlParameter("@CustomerLevel", If(Session("CustomerLevel") Is Nothing, CType(DBNull.Value, Object), Session("CustomerLevel"))),
                 New SqlParameter("@LoginId", Session("LoginId"))
             }
 

@@ -202,6 +202,10 @@ Partial Class Order_Add
                 End If
             End If
 
+            If Session("RoleName") = "Customer" AndAlso Session("CustomerLevel") = "Primary" Then
+                divCustomer.Visible = True
+            End If
+
             If companyAliasName = "JPMD" OrElse companyAliasName = "SP" Then
                 divOrderDelivery.Visible = True
                 If orderDelivery = "Special" Then
@@ -228,6 +232,7 @@ Partial Class Order_Add
                 New SqlParameter("@LevelName", Session("LevelName").ToString()),
                 New SqlParameter("@CompanyId", If(Session("CompanyId") Is Nothing, CType(DBNull.Value, Object), Session("CompanyId"))),
                 New SqlParameter("@CustomerId", If(Session("CustomerId") Is Nothing, CType(DBNull.Value, Object), Session("CustomerId"))),
+                New SqlParameter("@CustomerLevel", If(Session("CustomerLevel") Is Nothing, CType(DBNull.Value, Object), Session("CustomerLevel"))),
                 New SqlParameter("@LoginId", Session("LoginId"))
             }
 
