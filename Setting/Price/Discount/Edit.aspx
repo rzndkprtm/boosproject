@@ -144,13 +144,11 @@
                 if (el.choices) {
                     el.choices.destroy();
                 }
-
-                var isMultiple = el.multiple;
                 el.choices = new Choices(el, {
                     searchEnabled: true,
                     itemSelectText: '',
                     shouldSort: false,
-                    removeItemButton: isMultiple
+                    searchResultLimit: 50
                 });
             });
         }
