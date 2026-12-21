@@ -41,6 +41,7 @@
                                                     <asp:ListItem Value="" Text=""></asp:ListItem>
                                                     <asp:ListItem Value="Designs" Text="Design Type"></asp:ListItem>
                                                     <asp:ListItem Value="Blinds" Text="Blind Type"></asp:ListItem>
+                                                    <asp:ListItem Value="Products" Text="Product"></asp:ListItem>
                                                 </asp:DropDownList>
                                             </div>
                                             <div class="col-12 col-sm-12 col-lg-8 mb-2 form-group">
