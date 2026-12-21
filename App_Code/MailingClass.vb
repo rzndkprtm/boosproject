@@ -1857,7 +1857,7 @@ Public Class MailingClass
             Dim pdfOrder As Byte() = previewClass.BindContent(headerId)
             Dim pdfInvoice As Byte() = invoiceClass.BindContent(type, headerId, itemdId)
 
-            Dim orderData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.Operator AS Operator, OrderHeaders.InvoiceNumber AS InvoiceNumber, Companys.Name AS CompanyName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            Dim orderData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.Operator AS Operator, Customers.[Level] AS CustomerLevel, OrderHeaders.InvoiceNumber AS InvoiceNumber, Companys.Name AS CompanyName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE OrderHeaders.Id='" & headerId & "'")
             If orderData Is Nothing Then Exit Sub
 
             Dim customerId As String = orderData("CustomerId").ToString()
@@ -1867,7 +1867,12 @@ Public Class MailingClass
             Dim orderStatus As String = orderData("Status").ToString()
             Dim invoiceNumber As String = orderData("InvoiceNumber").ToString()
 
+            Dim customerLevel As String = orderData("CustomerLevel").ToString()
+
             Dim customerName As String = orderData("CustomerName").ToString()
+            If customerLevel = "Linked" Then
+
+            End If
 
             Dim companyId As String = orderData("CompanyId").ToString()
             Dim companyName As String = orderData("CompanyName").ToString()

@@ -1621,14 +1621,24 @@ Public Class InvoiceClass
         Try
             If String.IsNullOrEmpty(headerId) Then Return String.Empty
 
-            Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId = Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId, Customers.[Level] AS CustomerLevel FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId = Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
 
             Dim orderId As String = headerData("OrderId").ToString()
             Dim orderNumber As String = headerData("OrderNumber").ToString()
             Dim orderName As String = headerData("OrderName").ToString()
             Dim customerId As String = headerData("CustomerId").ToString()
-            Dim customerName As String = headerData("CustomerName").ToString()
             Dim invoiceNumber As String = headerData("InvoiceNumber").ToString()
+            Dim customerLevel As String = headerData("CustomerLevel").ToString()
+
+            Dim customerName As String = headerData("CustomerName").ToString()
+            If customerLevel = "Linked" Then
+                Dim primaryId As String = GetItemData("SELECT PrimaryId FROM Customers WHERE Id='" & customerId & "'")
+
+                Dim linkedData As DataRow = GetDataRow("SELECT Id, Name FROM Customers WHERE Id='" & primaryId & "'")
+
+                customerId = linkedData("Id").ToString()
+                customerName = linkedData("Name").ToString()
+            End If
 
             Dim invoicedDate As String = String.Empty
             If Not String.IsNullOrEmpty(headerData("InvoiceDate").ToString()) Then
