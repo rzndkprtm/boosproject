@@ -5575,7 +5575,7 @@ Partial Class Order_Method
                 End If
             End If
         End If
-        If Not blindname = "Cassette" AndAlso Not blindname = "Skin Only" Then
+        If Not blindname = "Cassette" Then
             If String.IsNullOrEmpty(data.bottomtype) Then Return "BOTTOM RAIL TYPE IS REQUIRED !"
             If blindname = "Wire Guide" Then
                 If bottomname <> "Flat" AndAlso bottomname <> "Flat Mohair" Then
