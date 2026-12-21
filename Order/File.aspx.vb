@@ -15,8 +15,9 @@ Partial Class Order_File
         End If
 
         Dim pageAccess As Boolean = LoginAccess("Load")
-        If pageAccess = False Then
+        If Not pageAccess Then
             Response.Redirect("~/", False)
+            HttpContext.Current.ApplicationInstance.CompleteRequest()
             Exit Sub
         End If
     End Sub
