@@ -189,7 +189,7 @@ Partial Class Setting_Specification_Bottom_Detail_Default
                 lblCompanyDetail.Text = companyDetail.Remove(companyDetail.Length - 2).ToString()
             End If
 
-            aDeleteBottom.Visible = LoginAccess("Change Status")
+            aDelete.Visible = LoginAccess("Delete")
             btnEdit.Visible = LoginAccess("Edit")
         Catch ex As Exception
             MessageError(True, ex.ToString)

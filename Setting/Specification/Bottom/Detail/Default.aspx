@@ -109,7 +109,7 @@
                     <div class="card-footer bg-light border-top px-4 py-3">
                         <div class="d-flex justify-content-end align-items-center flex-wrap gap-2">
                             <asp:Button runat="server" ID="btnEdit" CssClass="btn btn-info" Text="Edit" OnClick="btnEdit_Click" />
-                            <a href="javascript:void(0);" runat="server" id="aDeleteBottom" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">Delete</a>
+                            <a href="javascript:void(0);" runat="server" id="aDelete" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalDelete">Delete</a>
                             <a href="javascript:void(0);" class="btn btn-secondary" onclick="showLog('Bottoms', '<%= lblId.Text %>')">Log</a>
                         </div>
                     </div>

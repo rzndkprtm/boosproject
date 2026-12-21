@@ -141,8 +141,8 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="Id" HeaderText="ID" />
-                                            <asp:BoundField DataField="DesignName" HeaderText="Design Name" />
                                             <asp:BoundField DataField="Name" HeaderText="Name" />
+                                            <asp:BoundField DataField="DesignName" HeaderText="Design Type" />
                                             <asp:TemplateField HeaderText="Company Detail">
                                                 <ItemTemplate>
                                                     <%# BindCompanyDetail(Eval("Id").ToString()) %>
