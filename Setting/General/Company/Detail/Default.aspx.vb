@@ -79,6 +79,10 @@ Partial Class Setting_General_Company_Detail_Default
         BindDataDetail(lblId.Text)
     End Sub
 
+    Protected Sub btnDeleteDetail_Click(sender As Object, e As EventArgs)
+
+    End Sub
+
     Protected Sub BindData(companyId As String)
         Try
             Dim thisData As DataRow = settingClass.GetDataRow("SELECT * FROM Companys WHERE Id='" & companyId & "'")

@@ -123,6 +123,9 @@
                                                 <li runat="server" visible='<%# LoginAccess("Edit Detail") %>'>
                                                     <a class="dropdown-item" id="aEdit" href='<%# Page.ResolveUrl("~/setting/general/company/detail/edit?subcompanyid=" & Eval("Id")) %>'>Edit</a>
                                                 </li>
+                                                <li runat="server" visible='<%# LoginAccess("Delete Detail") %>'>
+                                                    <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDeleteDetail" onclick='<%# String.Format("return dataDeleteDetail(`{0}`);", Eval("Id").ToString()) %>'>Delete</a>
+                                                </li>
                                                 <li>
                                                     <a href="javascript:void(0);" class="dropdown-item" onclick="showLog('CompanyDetails', '<%# Eval("Id") %>')">Log</a>
                                                 </li>
@@ -162,6 +165,23 @@
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
                     <asp:Button runat="server" ID="btnDelete" CssClass="btn btn-danger" Text="Confirm" OnClick="btnDelete_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade text-center" id="modalDeleteDetail" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-danger">
+                    <h5 class="modal-title white">Delete Sub Company</h5>
+                </div>
+                <div class="modal-body">
+                    <asp:TextBox runat="server" ID="txtDeleteDetailId" style="display:none;"></asp:TextBox>
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnDeleteDetail" CssClass="btn btn-danger" Text="Confirm" OnClick="btnDeleteDetail_Click" />
                 </div>
             </div>
         </div>
@@ -206,6 +226,9 @@
                 });
             }
         });
+        function dataDeleteDetail(subCompanyId) {
+            document.getElementById("<%=txtDeleteDetailId.ClientID %>").value = subCompanyId;
+        }
         function showLog(type, dataId) {
             $("#logError").addClass("d-none").html("");
             $("#tblLogs tbody").html("");
@@ -239,7 +262,7 @@
                 }
             });
         }
-        ["modalDelete", "modalLog"].forEach(function (id) {
+        ["modalDelete", "modalDeleteDetail", "modalLog"].forEach(function (id) {
             document.getElementById(id).addEventListener("hide.bs.modal", function () {
                 document.activeElement.blur();
                 document.body.focus();
