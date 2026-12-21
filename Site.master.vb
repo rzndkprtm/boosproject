@@ -297,10 +297,9 @@ Partial Public Class SiteMaster
                 liReport.Visible = True
                 liSetting.Visible = True
                 liCustomer.Visible = True
-                liPrice.Visible = True
-                If Session("LevelName") = "Leader" Then
-                    liSales.Visible = True
-                End If
+                'If Session("LevelName") = "Leader" Then
+                '    liSales.Visible = True
+                'End If
             End If
             If Session("RoleName") = "Account" Then
                 liGuide.Visible = True
