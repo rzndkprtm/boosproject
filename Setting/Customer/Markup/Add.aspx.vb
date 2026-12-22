@@ -9,6 +9,19 @@ Partial Class Setting_Customer_Markup_Add
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
     Dim url As String = String.Empty
 
+    Private Property ProductData As DataTable
+        Get
+            If Session("MarkupProductData") Is Nothing Then
+                Return New DataTable()
+            End If
+
+            Return DirectCast(Session("MarkupProductData"), DataTable)
+        End Get
+        Set(value As DataTable)
+            Session("MarkupProductData") = value
+        End Set
+    End Property
+
     Private Property MarkupTable As DataTable
         Get
             If Session("MarkupTable") Is Nothing Then
@@ -98,29 +111,7 @@ Partial Class Setting_Customer_Markup_Add
                 Exit Sub
             End If
 
-            Dim totalMarkup As Integer = settingClass.GetItemData_Integer("SELECT COUNT(*) AS Total FROM CustomerMarkups WHERE CustomerId='" & customerId & "'")
-            If totalMarkup = 0 Then
-                Dim dtProduct As DataTable = GetProductData(customerId, markupType)
-
-                If dtProduct IsNot Nothing AndAlso dtProduct.Rows.Count > 0 Then
-                    For Each productRow As DataRow In dtProduct.Rows
-                        Dim newRow As DataRow = MarkupTable.NewRow()
-                        newRow("Product") = productRow("Id").ToString()
-                        newRow("Method") = ""
-                        newRow("Markup1") = ""
-                        newRow("Markup2") = ""
-                        newRow("Markup3") = ""
-                        newRow("Markup4") = ""
-                        newRow("Markup5") = ""
-
-                        MarkupTable.Rows.Add(newRow)
-                    Next
-                Else
-                    MarkupTable.Rows.Add("", "", "", "", "", "", "")
-                End If
-            Else
-                MarkupTable.Rows.Add("", "", "", "", "", "", "")
-            End If
+            MarkupTable.Rows.Add("", "", "", "", "", "", "")
 
             BindGrid()
         Catch ex As Exception
@@ -169,29 +160,7 @@ Partial Class Setting_Customer_Markup_Add
                 Exit Sub
             End If
 
-            Dim totalMarkup As Integer = settingClass.GetItemData_Integer("SELECT COUNT(*) AS Total FROM CustomerMarkups WHERE CustomerId='" & customerId & "'")
-            If totalMarkup = 0 Then
-                Dim dtProduct As DataTable = GetProductData(customerId, markupType)
-
-                If dtProduct IsNot Nothing AndAlso dtProduct.Rows.Count > 0 Then
-                    For Each productRow As DataRow In dtProduct.Rows
-                        Dim newRow As DataRow = MarkupTable.NewRow()
-                        newRow("Product") = productRow("Id").ToString()
-                        newRow("Method") = "Percent"
-                        newRow("Markup1") = ""
-                        newRow("Markup2") = ""
-                        newRow("Markup3") = ""
-                        newRow("Markup4") = ""
-                        newRow("Markup5") = ""
-
-                        MarkupTable.Rows.Add(newRow)
-                    Next
-                Else
-                    MarkupTable.Rows.Add("", "", "", "", "", "", "")
-                End If
-            Else
-                MarkupTable.Rows.Add("", "", "", "", "", "", "")
-            End If
+            MarkupTable.Rows.Add("", "", "", "", "", "", "")
 
             BindGrid()
         Catch ex As Exception
@@ -265,7 +234,13 @@ Partial Class Setting_Customer_Markup_Add
                 End If
 
                 If ddlType.SelectedValue <> "" Then
-                    BindProduct(ddlCustomer.SelectedValue, ddlType.SelectedValue, ddlProduct)
+                    ddlProduct.Items.Clear()
+                    ddlProduct.DataSource = ProductData
+                    ddlProduct.DataTextField = "Name"
+                    ddlProduct.DataValueField = "Id"
+                    ddlProduct.DataBind()
+
+                    ddlProduct.Items.Insert(0, New ListItem("", ""))
 
                     Dim productId As String = drv("Product").ToString()
                     If Not String.IsNullOrEmpty(productId) Then
@@ -547,11 +522,15 @@ Partial Class Setting_Customer_Markup_Add
 
     Protected Sub BindGrid()
         Try
+            If ddlType.SelectedValue = "PriceProductGroups" Then
+                ProductData = GetProductData(ddlCustomer.SelectedValue, ddlType.SelectedValue)
+            End If
+
             rptMarkup.DataSource = MarkupTable
             rptMarkup.DataBind()
         Catch ex As Exception
             MessageError(True, ex.ToString())
-            If Not Session("RoleName").ToString() = "Developer" Then
+            If Not Session("RoleName") = "Developer" Then
                 MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
             End If
         End Try
