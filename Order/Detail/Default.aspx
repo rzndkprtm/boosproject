@@ -107,6 +107,9 @@
                         <a href="javascript:void(0);" runat="server" id="aSendQuote" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendQuote">Send</a>
                     </li>
                 </ul>
+
+                <asp:Button runat="server" ID="btnInvoiceOrder" CssClass="btn btn-primary me-1" Text="Invoice" OnClick="btnInvoiceOrder_Click" />
+
                 <button class="btn btn-primary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnInvoice">invoice</button>
                 <ul class="dropdown-menu">
                     <li>

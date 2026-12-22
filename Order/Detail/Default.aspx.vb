@@ -1199,6 +1199,11 @@ Partial Class Order_Detail_Default
         End Try
     End Sub
 
+    Protected Sub btnInvoiceOrder_Click(sender As Object, e As EventArgs)
+        url = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
+        Response.Redirect(url, False)
+    End Sub
+
     Protected Sub btnSendInvoice_Click(sender As Object, e As EventArgs)
         MessageError_SendInvoice(False, String.Empty)
         Dim thisScript As String = "window.onload = function() { showSendInvoice(); };"
@@ -2525,6 +2530,8 @@ Partial Class Order_Detail_Default
             aQuoteCustomer.Visible = False
             aSendQuote.Visible = False
 
+            btnInvoiceOrder.Visible = False
+
             btnInvoice.Visible = False
             aSendInvoice.Visible = False
             aSendInvoicePrimary.Visible = False
@@ -2667,6 +2674,8 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
                     aNewOrder.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnInvoice.Visible = True
                     aSendInvoice.Visible = True
                     If lblCustomerLevel.Text = "Linked" Then
@@ -2707,6 +2716,8 @@ Partial Class Order_Detail_Default
                     aReceivePayment.Visible = True
                     aUnsubmitOrder.Visible = True
                     aCancelOrder.Visible = True
+
+                    btnInvoiceOrder.Visible = True
 
                     btnInvoice.Visible = True
                     aSendInvoice.Visible = True
@@ -2749,6 +2760,8 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
                     aReceivePayment.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnInvoice.Visible = True
                     aSendInvoice.Visible = True
                     If lblCustomerLevel.Text = "Linked" Then
@@ -2790,6 +2803,8 @@ Partial Class Order_Detail_Default
                     aHoldOrder.Visible = True
                     aCancelOrder.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnInvoice.Visible = True
                     liDividerInvoice.Visible = True
                     aUpdateInvoiceData.Visible = True
@@ -2826,6 +2841,8 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
                     aHoldOrder.Visible = True
                     aProductionOrder.Visible = True
+
+                    btnInvoiceOrder.Visible = True
 
                     btnInvoice.Visible = True
                     If lblOrderPaid.Text = "" Then
@@ -2872,6 +2889,8 @@ Partial Class Order_Detail_Default
                     aShipmentOrder.Visible = True
                     aShipmentSchedule.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnInvoice.Visible = True
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
@@ -2917,6 +2936,8 @@ Partial Class Order_Detail_Default
                     aProductionOrder.Visible = True
                     aCancelOrder.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnInvoice.Visible = True
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
@@ -2958,6 +2979,8 @@ Partial Class Order_Detail_Default
                     divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Shipped Out" Then
+                    btnInvoiceOrder.Visible = True
+
                     btnInvoice.Visible = True
                     If lblOrderPaid.Text = "" Then
                         aSendInvoice.Visible = True
@@ -2993,6 +3016,8 @@ Partial Class Order_Detail_Default
                     End If
                 End If
                 If lblOrderStatus.Text = "Completed" Then
+                    btnInvoiceOrder.Visible = True
+
                     btnInvoice.Visible = True
 
                     btnJob.Visible = True
