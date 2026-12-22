@@ -57,7 +57,7 @@
                     <div class="card-header">
                         <div class="d-flex align-items-center">
                             <div>
-                                <h4 class="card-title">Custom Invoice Form</h4>
+                                <h4 class="card-title">Invoice Form</h4>
                                 <small class="text-muted">Enter the invoice number and select the items to include.</small>
                             </div>
                         </div>
@@ -69,7 +69,7 @@
                                     <label class="form-label" for="<%= txtInvoiceNumber.ClientID %>">Invoice Number</label>
                                     <div class="input-group">
                                         <asp:TextBox runat="server" ID="txtInvoiceNumber" CssClass="form-control" placeholder="Enter invoice number..." autocomplete="off"></asp:TextBox>
-                                        <a class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalInfo"> ? </a>
+                                        <a class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalInfo">?</a>
                                     </div>
                                     <small class="text-muted d-block mt-1">
                                         Enter the invoice number to be used for this document.
@@ -171,6 +171,7 @@
     </div>
     <div runat="server" visible="false">
         <asp:Label runat="server" ID="lblHeaderId"></asp:Label>
+        <asp:Label runat="server" ID="lblType"></asp:Label>
         <asp:Label runat="server" ID="lblCustomerId"></asp:Label>
         <asp:Label runat="server" ID="lblCompanyId"></asp:Label>
         <asp:Label runat="server" ID="lblCustomerName"></asp:Label>

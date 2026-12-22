@@ -1847,7 +1847,7 @@ Public Class MailingClass
         End Try
     End Sub
 
-    Public Sub SendInvoice(headerId As String, actionBy As String, toCust As String, ccCust As String, ccStaff As String, type As String, itemdId As String)
+    Public Sub SendInvoice(headerId As String, customerId As String, actionBy As String, toCust As String, ccCust As String, ccStaff As String, type As String, itemdId As String)
         Try
             If String.IsNullOrEmpty(headerId) Then Exit Sub
 
@@ -1855,27 +1855,29 @@ Public Class MailingClass
             Dim invoiceClass As New InvoiceClass
 
             Dim pdfOrder As Byte() = previewClass.BindContent(headerId)
-            Dim pdfInvoice As Byte() = invoiceClass.BindContent(type, headerId, itemdId)
+            Dim pdfInvoice As Byte() = invoiceClass.BindContent(type, headerId, customerId, itemdId)
 
-            Dim orderData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.Operator AS Operator, Customers.[Level] AS CustomerLevel, OrderHeaders.InvoiceNumber AS InvoiceNumber, Companys.Name AS CompanyName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            Dim orderData As DataRow = GetDataRow("SELECT OrderId, OrderNumber, OrderName, Status, InvoiceNumber FROM OrderHeaders WHERE Id='" & headerId & "'")
             If orderData Is Nothing Then Exit Sub
 
-            Dim customerId As String = orderData("CustomerId").ToString()
             Dim orderId As String = orderData("OrderId").ToString()
             Dim orderNumber As String = orderData("OrderNumber").ToString()
             Dim orderName As String = orderData("OrderName").ToString()
             Dim orderStatus As String = orderData("Status").ToString()
             Dim invoiceNumber As String = orderData("InvoiceNumber").ToString()
 
-            Dim customerLevel As String = orderData("CustomerLevel").ToString()
+            Dim customerData As DataRow = GetDataRow("SELECT Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Companys.Name AS CompanyName FROM Customers LEFT JOIN Companys ON Customers.CompanyId=Companys.Id WHERE Customers.Id='" & customerId & "'")
+            If customerData Is Nothing Then Exit Sub
 
-            Dim customerName As String = orderData("CustomerName").ToString()
-            If customerLevel = "Linked" Then
+            Dim customerName As String = customerData("CustomerName").ToString()
+            Dim companyId As String = customerData("CompanyId").ToString()
+            Dim companyName As String = customerData("CompanyName").ToString()
 
-            End If
+            Dim actionData As DataRow = GetDataRow("SELECT FullName, Email FROM Logins WHERE Id='" & actionBy & "'")
+            If actionData Is Nothing Then Exit Sub
 
-            Dim companyId As String = orderData("CompanyId").ToString()
-            Dim companyName As String = orderData("CompanyName").ToString()
+            Dim actionName As String = actionData("FullName").ToString()
+            Dim actionEmail As String = actionData("Email").ToString()
 
             Dim mailData As DataRow = GetDataRow("SELECT * FROM Mailings WHERE CompanyId='" & companyId & "' AND Name='Send Invoice' AND Status='Active'")
             If mailData Is Nothing Then Exit Sub
@@ -1883,22 +1885,16 @@ Public Class MailingClass
             Dim mailServer As String = mailData("Server").ToString()
             Dim mailHost As String = mailData("Host").ToString()
             Dim mailPort As Integer = mailData("Port")
-
             Dim mailAccount As String = mailData("Account").ToString()
             Dim mailPassword As String = mailData("Password").ToString()
             Dim mailAlias As String = mailData("Alias").ToString()
             Dim mailSubject As String = mailData("Subject").ToString()
-
             Dim mailTo As String = mailData("To").ToString()
             Dim mailCc As String = mailData("Cc").ToString()
             Dim mailBcc As String = mailData("Bcc").ToString()
-
             Dim mailNetworkCredentials As Boolean = mailData("NetworkCredentials")
             Dim mailDefaultCredentials As Boolean = mailData("DefaultCredentials")
             Dim mailEnableSSL As Boolean = mailData("EnableSSL")
-
-            Dim actionName As String = GetItemData("SELECT FullName FROM Logins WHERE Id='" & actionBy & "'")
-            Dim actionEmail As String = GetItemData("SELECT Email FROM Logins WHERE Id='" & actionBy & "'")
 
             Dim mailBody As String = String.Empty
 

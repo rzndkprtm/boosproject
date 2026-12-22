@@ -51,7 +51,7 @@ Partial Class Order_Detail_Packing
             Dim itemIds As String = String.Join(",", selectedIds)
 
             Dim invoiceClass As New InvoiceClass
-            Dim pdfBytes As Byte() = invoiceClass.BindContent("Custom", lblHeaderId.Text, itemIds)
+            Dim pdfBytes As Byte() = invoiceClass.BindContent("Custom", lblHeaderId.Text, "", itemIds)
             If lblCompanyId.Text = "3" Then
                 pdfBytes = invoiceClass.BindContent_Local("Custom", lblHeaderId.Text, itemIds)
             End If
@@ -174,7 +174,7 @@ Partial Class Order_Detail_Packing
             End Using
 
             Dim mailingClass As New MailingClass
-            mailingClass.SendInvoice(lblHeaderId.Text, Session("LoginId").ToString(), txtSendInvoiceTo.Text, ccCustomer, ccStaff, "Custom", itemIds)
+            mailingClass.SendInvoice(lblHeaderId.Text, "", Session("LoginId").ToString(), txtSendInvoiceTo.Text, ccCustomer, ccStaff, "Custom", itemIds)
 
             dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Send Invoice"}
             orderClass.Logs(dataLog)

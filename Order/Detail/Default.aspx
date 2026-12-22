@@ -49,9 +49,15 @@
             <div class="col-lg-12 d-flex flex-wrap justify-content-end gap-1">
                 <button class="btn btn-primary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">Generate PDF</button>
                 <ul class="dropdown-menu">
-                    <li><asp:Button runat="server" ID="btnPreview" CssClass="dropdown-item" Text="Preview" /></li>
-                    <li> <asp:Button runat="server" ID="btnDownload" CssClass="dropdown-item" Text="Download" OnClick="btnDownload_Click" /></li>
-                    <li><asp:Button runat="server" ID="btnSuratJalan" CssClass="dropdown-item" Text="Surat Jalan" /></li>
+                    <li>
+                        <asp:Button runat="server" ID="btnPreview" CssClass="dropdown-item" Text="Preview" />
+                    </li>
+                    <li>
+                        <asp:Button runat="server" ID="btnDownload" CssClass="dropdown-item" Text="Download" OnClick="btnDownload_Click" />
+                    </li>
+                    <li>
+                        <asp:Button runat="server" ID="btnSuratJalan" CssClass="dropdown-item" Text="Surat Jalan" />
+                    </li>
                 </ul>
                 <asp:Button runat="server" ID="btnEditOrder" CssClass="btn btn-secondary me-1" Text="Edit" OnClick="btnEditOrder_Click" />
                 <a href="javascript:void(0);" runat="server" id="aDeleteOrder" class="btn btn-danger me-1" data-bs-toggle="modal" data-bs-target="#modalDeleteOrder">Delete</a>
@@ -60,53 +66,127 @@
                 <a href="javascript:void(0);" runat="server" id="aDuplicateOrder" class="btn btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalDuplicateOrder">Duplicate</a>
                 <button class="btn btn-info dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnUpdateStatus">Status</button>
                 <ul class="dropdown-menu">
-                    <li><a href="javascript:void(0);" runat="server" id="aUnsubmitOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalUnsubmitOrder">Unsubmit</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aReceivePayment" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalReceivePayment">Receive Payment</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aNewOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalNewOrder">New</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aProductionOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalProductionOrder">Production</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aHoldOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalHoldOrder">Hold</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aShipmentOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalShipmentOrder">Shipment</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aCompleteOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalCompleteOrder">Complete</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aCancelOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalCancelOrder">Cancel</a></li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aUnsubmitOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalUnsubmitOrder">Unsubmit</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aReceivePayment" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalReceivePayment">Receive Payment</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aNewOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalNewOrder">New</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aProductionOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalProductionOrder">Production</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aHoldOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalHoldOrder">Hold</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aShipmentOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalShipmentOrder">Shipment</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aCompleteOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalCompleteOrder">Complete</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aCancelOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalCancelOrder">Cancel</a>
+                    </li>
                 </ul>
                 <a href="javascript:void(0);" runat="server" id="aReworkOrder" class="btn btn-danger me-1" data-bs-toggle="modal" data-bs-target="#modalReworkOrder">Rework</a>
                 <button class="btn btn-info dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnQuoteAction">Quote</button>
                 <ul class="dropdown-menu">
-                    <li><a href="javascript:void(0);" runat="server" id="aQuoteCustomer" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDetailQuote">Details</a></li>
-                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadQuote">Download</a></li>
-                    <li><asp:Button runat="server" ID="btnPreviewQuote" CssClass="dropdown-item" Text="Preview" /></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aSendQuote" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendQuote">Send</a></li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aQuoteCustomer" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDetailQuote">Details</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadQuote">Download</a>
+                    </li>
+                    <li>
+                        <asp:Button runat="server" ID="btnPreviewQuote" CssClass="dropdown-item" Text="Preview" />
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aSendQuote" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendQuote">Send</a>
+                    </li>
                 </ul>
                 <button class="btn btn-primary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnInvoice">invoice</button>
                 <ul class="dropdown-menu">
-                    <li><a href="javascript:void(0);" runat="server" id="aSendInvoice" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendInvoice">Send Invoice</a></li>
-                    <li><asp:Button runat="server" ID="btnPreviewInvoice" CssClass="dropdown-item" Text="Preview Invoice" /></li>
-                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoice">Download Invoice (PDF)</a></li>
-                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoiceCSV">Download Invoice (CSV)</a></li>
-                    <li runat="server" id="liDividerInvoice"><hr class="dropdown-divider"></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aUpdateInvoiceNumber" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalInvoiceNumber">Update Invoice Number</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aUpdateInvoiceData" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalInvoiceData">Update Invoice Data</a></li>
-                    <li runat="server" id="liDividerInvoiceCustom"><hr class="dropdown-divider"></li>
-                    <li><asp:Button runat="server" ID="btnInvoiceCustom" CssClass="dropdown-item" Text="Custom Invoice" OnClick="btnInvoiceCustom_Click" /></li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aSendInvoice" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendInvoice">Send Invoice</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aSendInvoicePrimary" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalSendInvoicePrimary">Send Invoice (Primary Data)</a>
+                    </li>
+                    <li>
+                        <asp:Button runat="server" ID="btnPreviewInvoice" CssClass="dropdown-item" Text="Preview Invoice" />
+                    </li>
+                    <li>
+                        <asp:Button runat="server" ID="btnPreviewInvoicePrimary" CssClass="dropdown-item" Text="Preview Invoice (Primary)" />
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoice">Download Invoice (PDF)</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aDownloadInvoicePrimary" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoicePrimary">Download Invoice (PDF) (Primary)</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoiceCSV">Download Invoice (CSV)</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aDownloadInvoiceCSVPrimary" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoiceCSVPrimary">Download Invoice (CSV) (Primary)</a>
+                    </li>
+                    <li runat="server" id="liDividerInvoice">
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aUpdateInvoiceNumber" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalInvoiceNumber">Update Invoice Number</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aUpdateInvoiceData" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalInvoiceData">Update Invoice Data</a>
+                    </li>
+                    <li runat="server" id="liDividerInvoiceCustom">
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li>
+                        <asp:Button runat="server" ID="btnInvoiceCustom" CssClass="dropdown-item" Text="Custom Invoice" OnClick="btnInvoiceCustom_Click" />
+                    </li>
                 </ul>
                 <button class="btn btn-secondary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnInvoiceTrader">invoice</button>
                 <ul class="dropdown-menu">
-                    <li><asp:Button runat="server" ID="btnPreviewInvoiceTrader" CssClass="dropdown-item" Text="Preview Invoice" /></li>
-                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoiceTrader">Download Invoice (PDF)</a></li>
-                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalInvoiceDataTrader">Update Invoice Data</a></li>
+                    <li>
+                        <asp:Button runat="server" ID="btnPreviewInvoiceTrader" CssClass="dropdown-item" Text="Preview Invoice" />
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoiceTrader">Download Invoice (PDF)</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalInvoiceDataTrader">Update Invoice Data</a>
+                    </li>
                 </ul>
                 <button class="btn btn-secondary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnPackingList">Packing List</button>
                 <ul class="dropdown-menu">
-                    <li><a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadPL">Download (PDF)</a></li>
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadPL">Download (PDF)</a>
+                    </li>
                 </ul>
                 <button class="btn btn-primary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnJob">Job</button>
                 <ul class="dropdown-menu">
-                    <li><a href="javascript:void(0);" runat="server" id="aConvertOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalConvertOrder">Convert</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aReConvertJob" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalReConvertOrder">Re-Convert</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aDataJob" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDataJob">Data Job</a></li>
-                    <li><a href="javascript:void(0);" runat="server" id="aUpdateJob" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalUpdateJobData">Update Job Data</a></li>
-                    <li><asp:Button runat="server" ID="btnPreviewJob" CssClass="dropdown-item" Text="Preview" /></li>
-                    <li><asp:Button runat="server" ID="btnDownloadJob" CssClass="dropdown-item" Text="Download" OnClick="btnDownloadJob_Click" /></li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aConvertOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalConvertOrder">Convert</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aReConvertJob" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalReConvertOrder">Re-Convert</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aDataJob" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDataJob">Data Job</a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" runat="server" id="aUpdateJob" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalUpdateJobData">Update Job Data</a>
+                    </li>
+                    <li>
+                        <asp:Button runat="server" ID="btnPreviewJob" CssClass="dropdown-item" Text="Preview" />
+                    </li>
+                    <li>
+                        <asp:Button runat="server" ID="btnDownloadJob" CssClass="dropdown-item" Text="Download" OnClick="btnDownloadJob_Click" />
+                    </li>
                 </ul>
                 <a href="javascript:void(0);" runat="server" id="aBuilderData" class="btn btn-primary me-1" data-bs-toggle="modal" data-bs-target="#modalBuilderDetail">Builder Data</a>
                 <a href="javascript:void(0);" runat="server" id="aFile" class="btn btn-dark me-1" data-bs-toggle="modal" data-bs-target="#modalFileOrder">Files</a>
@@ -1093,6 +1173,49 @@
             </div>
         </div>
     </div>
+    <div class="modal fade text-left" id="modalSendInvoicePrimary" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Send Invoice (Primary)</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-2">
+                        <div class="col-12 form-group">
+                            <label class="form-label">To</label>
+                            <asp:TextBox runat="server" ID="txtSendInvoiceToPrimary" CssClass="form-control" placeholder="Customer Email ..." autocomplete="off"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-12 form-group">
+                            <label class="form-label">CC Customer</label>
+                            <asp:TextBox runat="server" ID="txtSendInvoiceCCCustomerPrimary" TextMode="MultiLine" CssClass="form-control" Height="135px" placeholder="CC Customer ..." autocomplete="off" style="resize:none;"></asp:TextBox>
+                            <p><small class="text-muted">* Please enter the required email address in a new line.</small></p>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-12 form-group">
+                            <label class="form-label">CC Staff</label>
+                            <asp:TextBox runat="server" ID="txtSendInvoiceCCStaffPrimary" TextMode="MultiLine" CssClass="form-control"  Height="135px" placeholder="CC ..." autocomplete="off" style="resize:none;"></asp:TextBox>
+                            <p><small class="text-muted">* Please enter the required email address in a new line.</small></p>
+                        </div>
+                    </div>
+                    <div class="row mb-2" runat="server" id="divErrorSendInvoicePrimary">
+                        <div class="col-12">
+                            <div class="alert alert-danger">
+                                <span runat="server" id="msgErrorSendInvoicePrimary"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnSendInvoicePrimary" CssClass="btn btn-primary" Text="Submit" OnClick="btnSendInvoicePrimary_Click" OnClientClick="return showWaiting();" />
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal fade text-center" id="modalDownloadInvoice" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
@@ -1109,6 +1232,22 @@
             </div>
         </div>
     </div>
+    <div class="modal fade text-center" id="modalDownloadInvoicePrimary" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title white">Download Invoice (Primary)</h5>
+                </div>
+                <div class="modal-body text-center py-4">
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnDownloadInvoicePrimary" CssClass="btn btn-primary" Text="Confirm" OnClick="btnDownloadInvoicePrimary_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal fade text-center" id="modalDownloadInvoiceCSV" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
@@ -1121,6 +1260,22 @@
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
                     <asp:Button runat="server" ID="btnDownloadInvoiceCSV" CssClass="btn btn-primary" Text="Confirm" OnClick="btnDownloadInvoiceCSV_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade text-center" id="modalDownloadInvoiceCSVPrimary" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title white">Download Invoice (CSV)</h5>
+                </div>
+                <div class="modal-body text-center py-4">
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnDownloadInvoiceCSVPrimary" CssClass="btn btn-primary" Text="Confirm" OnClick="btnDownloadInvoiceCSVPrimary_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
                 </div>
             </div>
         </div>
@@ -2061,6 +2216,8 @@
         <asp:Label runat="server" ID="lblHeaderId"></asp:Label>
         <asp:Label runat="server" ID="lblOrderJobId"></asp:Label>
         <asp:Label runat="server" ID="lblCustomerId"></asp:Label>
+        <asp:Label runat="server" ID="lblCustomerLevel"></asp:Label>
+        <asp:Label runat="server" ID="lblCustomerPrimaryId"></asp:Label>
         <asp:Label runat="server" ID="lblCompanyId"></asp:Label>
         <asp:Label runat="server" ID="lblCompanyDetailId"></asp:Label>
         <asp:Label runat="server" ID="lblItemId"></asp:Label>
@@ -2092,7 +2249,7 @@
             "modalUnsubmitOrder", "modalReceivePayment", "modalNewOrder", "modalProductionOrder", "modalHoldOrder", "modalShipmentOrder", "modalCompleteOrder", "modalCancelOrder",
             "modalReworkOrder",
             "modalDetailQuote", "modalDownloadQuote", "modalSendQuote",
-            "modalSendInvoice", "modalDownloadInvoice", "modalDownloadInvoiceCSV", "modalInvoiceNumber", "modalInvoiceData",
+            "modalSendInvoice", "modalSendInvoicePrimary", "modalDownloadInvoice", "modalDownloadInvoicePrimary", "modalDownloadInvoiceCSV", "modalDownloadInvoiceCSVPrimary", "modalInvoiceNumber", "modalInvoiceData",
             "modalDownloadInvoiceTrader", "modalInvoiceDataTrader",
             "modalDownloadPL",
             "modalConvertOrder", "modalReConvertOrder", "modalDataJob", "modalUpdateJobData",
@@ -2314,6 +2471,9 @@
         }
         function showSendInvoice() {
             $("#modalSendInvoice").modal("show");
+        }
+        function showSendInvoicePrimary() {
+            $("#modalSendInvoicePrimary").modal("show");
         }
         function showInvoiceNumber() {
             $("#modalInvoiceNumber").modal("show");

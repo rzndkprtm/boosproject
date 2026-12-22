@@ -20,10 +20,16 @@ Partial Class Order_Detail_Invoice
             Exit Sub
         End If
 
+        If String.IsNullOrEmpty(Request.QueryString("type")) Then
+            Response.Redirect("~/order", False)
+            Exit Sub
+        End If
+
         lblHeaderId.Text = Request.QueryString("orderid").ToString()
+        lblType.Text = Request.QueryString("type").ToString()
         If Not IsPostBack Then
             MessageError(False, String.Empty)
-            BindData(lblHeaderId.Text)
+            'BindData(lblHeaderId.Text)
         End If
     End Sub
 
@@ -51,7 +57,7 @@ Partial Class Order_Detail_Invoice
             Dim itemIds As String = String.Join(",", selectedIds)
 
             Dim invoiceClass As New InvoiceClass
-            Dim pdfBytes As Byte() = invoiceClass.BindContent("Custom", lblHeaderId.Text, itemIds)
+            Dim pdfBytes As Byte() = invoiceClass.BindContent("Custom", lblHeaderId.Text, "", itemIds)
             If lblCompanyId.Text = "3" Then
                 pdfBytes = invoiceClass.BindContent_Local("Custom", lblHeaderId.Text, itemIds)
             End If
@@ -174,7 +180,7 @@ Partial Class Order_Detail_Invoice
             End Using
 
             Dim mailingClass As New MailingClass
-            mailingClass.SendInvoice(lblHeaderId.Text, Session("LoginId").ToString(), txtSendInvoiceTo.Text, ccCustomer, ccStaff, "Custom", itemIds)
+            mailingClass.SendInvoice(lblHeaderId.Text, "", Session("LoginId").ToString(), txtSendInvoiceTo.Text, ccCustomer, ccStaff, "Custom", itemIds)
 
             dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Send Invoice"}
             orderClass.Logs(dataLog)
@@ -188,7 +194,7 @@ Partial Class Order_Detail_Invoice
         End Try
     End Sub
 
-    Protected Sub BindData(headerId As String)
+    Protected Sub BindData(headerId As String, type As String)
         Try
             Dim headerData As DataRow = orderClass.GetDataRow("SELECT OrderHeaders.Status AS OrderStatus, OrderHeaders.CustomerId, OrderHeaders.InvoiceNumber, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, CASE WHEN OrderHeaders.Payment=1 THEN 'Paid' ELSE '' END AS OrderPaid FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
             If headerData Is Nothing Then
@@ -209,12 +215,7 @@ Partial Class Order_Detail_Invoice
             lblInvoiceNumber.Text = headerData("InvoiceNumber").ToString()
             lblOrderStatus.Text = headerData("OrderStatus").ToString()
 
-            Dim detailParams As New List(Of SqlParameter) From {
-                New SqlParameter("@HeaderId", Convert.ToInt32(headerId))
-            }
-            gvList.DataSource = orderClass.GetDataTableSP("sp_OrderDetails_List_ByHeaderId", detailParams)
-            gvList.DataBind()
-            gvList.Columns(2).Visible = LoginAccess("Visible ID")
+
 
             txtSendInvoiceTo.Text = orderClass.GetCustomerPrimaryEmail(lblCustomerId.Text)
 
@@ -261,6 +262,14 @@ Partial Class Order_Detail_Invoice
                 listEmail = listEmail.Distinct().ToList()
                 txtSendInvoiceCCStaff.Text = String.Join(vbCrLf, listEmail)
             End If
+
+
+            Dim detailParams As New List(Of SqlParameter) From {
+                New SqlParameter("@HeaderId", Convert.ToInt32(headerId))
+            }
+            gvList.DataSource = orderClass.GetDataTableSP("sp_OrderDetails_List_ByHeaderId", detailParams)
+            gvList.DataBind()
+            gvList.Columns(2).Visible = LoginAccess("Visible ID")
         Catch ex As Exception
             MessageError(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then

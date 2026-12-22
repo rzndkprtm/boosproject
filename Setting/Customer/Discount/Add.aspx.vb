@@ -9,6 +9,19 @@ Partial Class Setting_Customer_Discount_Add
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
     Dim url As String = String.Empty
 
+    Private Property ProductData As DataTable
+        Get
+            If Session("DiscountProductData") Is Nothing Then
+                Return New DataTable()
+            End If
+
+            Return DirectCast(Session("DiscountProductData"), DataTable)
+        End Get
+        Set(value As DataTable)
+            Session("DiscountProductData") = value
+        End Set
+    End Property
+
     Private Property DiscountTable As DataTable
         Get
             If Session("DiscountTable") Is Nothing Then
@@ -169,30 +182,7 @@ Partial Class Setting_Customer_Discount_Add
                 Exit Sub
             End If
 
-            Dim totalDiscount As Integer = settingClass.GetItemData_Integer("SELECT COUNT(*) AS Total FROM CustomerDiscounts WHERE CustomerId='" & customerId & "'")
-
-            If totalDiscount = 0 Then
-                Dim dtProduct As DataTable = GetProductData(customerId, discType)
-
-                If dtProduct IsNot Nothing AndAlso dtProduct.Rows.Count > 0 Then
-                    For Each productRow As DataRow In dtProduct.Rows
-                        Dim newRow As DataRow = DiscountTable.NewRow()
-                        newRow("Product") = productRow("Id").ToString()
-                        newRow("Method") = "Percent"
-                        newRow("Discount1") = ""
-                        newRow("Discount2") = ""
-                        newRow("Discount3") = ""
-                        newRow("Discount4") = ""
-                        newRow("Discount5") = ""
-
-                        DiscountTable.Rows.Add(newRow)
-                    Next
-                Else
-                    DiscountTable.Rows.Add("", "", "", "", "", "", "")
-                End If
-            Else
-                DiscountTable.Rows.Add("", "", "", "", "", "", "")
-            End If
+            DiscountTable.Rows.Add("", "", "", "", "", "", "")
 
             BindGrid()
         Catch ex As Exception
@@ -268,7 +258,13 @@ Partial Class Setting_Customer_Discount_Add
                 End If
 
                 If ddlType.SelectedValue <> "" Then
-                    BindProduct(ddlCustomer.SelectedValue, ddlType.SelectedValue, ddlProduct)
+                    ddlProduct.Items.Clear()
+                    ddlProduct.DataSource = ProductData
+                    ddlProduct.DataTextField = "Name"
+                    ddlProduct.DataValueField = "Id"
+                    ddlProduct.DataBind()
+
+                    ddlProduct.Items.Insert(0, New ListItem("", ""))
 
                     Dim productId As String = drv("Product").ToString()
                     If Not String.IsNullOrEmpty(productId) Then
@@ -549,6 +545,10 @@ Partial Class Setting_Customer_Discount_Add
 
     Protected Sub BindGrid()
         Try
+            If ddlType.SelectedValue = "PriceProductGroups" Then
+                ProductData = GetProductData(ddlCustomer.SelectedValue, ddlType.SelectedValue)
+            End If
+
             rptDiscount.DataSource = DiscountTable
             rptDiscount.DataBind()
         Catch ex As Exception

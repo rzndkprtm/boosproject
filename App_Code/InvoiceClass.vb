@@ -304,14 +304,11 @@ Public Class InvoiceClass
         End Try
     End Function
 
-    Public Function BindContent(type As String, headerId As String, itemIds As String) As Byte()
+    Public Function BindContent(type As String, headerId As String, customerId As String, itemIds As String) As Byte()
         Using ms As New MemoryStream()
-            Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            Dim headerData As DataRow = GetDataRow("SELECT OrderId, OrderNumber, OrderName, InvoiceNumber, InvoiceDate, DueDate FROM OrderHeaders WHERE Id='" & headerId & "'")
 
             Dim orderId As String = headerData("OrderId").ToString()
-            Dim customerId As String = headerData("CustomerId").ToString()
-            Dim companyId As String = headerData("CompanyId").ToString()
-            Dim customerName As String = headerData("CustomerName").ToString()
             Dim orderNumber As String = headerData("OrderNumber").ToString()
             Dim orderName As String = headerData("OrderName").ToString()
             Dim invoiceNumber As String = headerData("InvoiceNumber").ToString()
@@ -329,6 +326,11 @@ Public Class InvoiceClass
                     dueDate = dueDt.ToString("dd MMM yyyy")
                 End If
             End If
+
+            Dim customerData As DataRow = GetDataRow("SELECT Name, CompanyId FROM Customers WHERE Id='" & customerId & "'")
+
+            Dim customerName As String = customerData("Name").ToString()
+            Dim companyId As String = customerData("CompanyId").ToString()
 
             Dim customerAddress As DataRow = GetDataRow("SELECT CONCAT(Customers.Name, CASE WHEN NULLIF(LTRIM(RTRIM(CustomerAddress.Address)), '') IS NOT NULL OR NULLIF(LTRIM(RTRIM(CustomerAddress.Suburb)), '') IS NOT NULL OR NULLIF(LTRIM(RTRIM(CustomerAddress.State)), '') IS NOT NULL OR NULLIF(LTRIM(RTRIM(CustomerAddress.PostCode)), '') IS NOT NULL THEN CONCAT(CHAR(13), CHAR(10), CHAR(13), CHAR(10), ISNULL(CustomerAddress.Address, ''), CHAR(13), CHAR(10), ISNULL(CustomerAddress.Suburb, ''), ', ', ISNULL(CustomerAddress.State, ''), ', ', ISNULL(CustomerAddress.PostCode, ''), CHAR(13), CHAR(10), 'Australia') ELSE '' END) AS InvoiceTo FROM Customers LEFT JOIN CustomerAddress ON CustomerAddress.CustomerId=Customers.Id AND CustomerAddress.Type='Billing' AND CustomerAddress.[Primary]=1 WHERE Customers.Id='" & customerId & "'")
             Dim invoiceTo As String = String.Empty
@@ -1617,28 +1619,16 @@ Public Class InvoiceClass
         End Using
     End Function
 
-    Public Function BindXero(headerId As String) As String
+    Public Function BindXero(headerId As String, customerId As String) As String
         Try
             If String.IsNullOrEmpty(headerId) Then Return String.Empty
 
-            Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId, Customers.[Level] AS CustomerLevel FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId = Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            Dim headerData As DataRow = GetDataRow("SELECT OrderId, OrderNumber, OrderName, InvoiceNumber, InvoiceDate, DueDate FROM OrderHeaders WHERE Id='" & headerId & "'")
 
             Dim orderId As String = headerData("OrderId").ToString()
             Dim orderNumber As String = headerData("OrderNumber").ToString()
             Dim orderName As String = headerData("OrderName").ToString()
-            Dim customerId As String = headerData("CustomerId").ToString()
             Dim invoiceNumber As String = headerData("InvoiceNumber").ToString()
-            Dim customerLevel As String = headerData("CustomerLevel").ToString()
-
-            Dim customerName As String = headerData("CustomerName").ToString()
-            If customerLevel = "Linked" Then
-                Dim primaryId As String = GetItemData("SELECT PrimaryId FROM Customers WHERE Id='" & customerId & "'")
-
-                Dim linkedData As DataRow = GetDataRow("SELECT Id, Name FROM Customers WHERE Id='" & primaryId & "'")
-
-                customerId = linkedData("Id").ToString()
-                customerName = linkedData("Name").ToString()
-            End If
 
             Dim invoicedDate As String = String.Empty
             If Not String.IsNullOrEmpty(headerData("InvoiceDate").ToString()) Then
@@ -1650,20 +1640,22 @@ Public Class InvoiceClass
                 dueDate = Convert.ToDateTime(headerData("DueDate")).ToString("dd/MM/yyyy")
             End If
 
-            Dim customerEmail As String = GetItemData("SELECT Email FROM CustomerContacts WHERE CustomerId='" & customerId & "' AND [Primary]=1")
+            Dim customerData As DataRow = GetDataRow("SELECT C.Name, CC.Email, CA.Address, CA.Suburb, CA.State, CA.PostCode FROM Customers C LEFT JOIN CustomerContacts CC ON CC.CustomerId=C.Id AND CC.[Primary]=1 LEFT JOIN CustomerAddress CA ON CA.CustomerId=C.Id AND CA.Type='Billing' AND CA.[Primary]=1 WHERE C.Id='" & customerId & "'")
 
+            Dim customerName As String = String.Empty
+            Dim customerEmail As String = String.Empty
             Dim address As String = String.Empty
             Dim suburb As String = String.Empty
             Dim state As String = String.Empty
             Dim postCode As String = String.Empty
 
-            Dim customerAddress As DataRow = GetDataRow("SELECT * FROM CustomerAddress WHERE CustomerId='" & customerId & "' AND Type='Billing' AND [Primary]=1")
-
-            If customerAddress IsNot Nothing Then
-                address = customerAddress("Address").ToString()
-                suburb = customerAddress("Suburb").ToString()
-                state = customerAddress("State").ToString()
-                postCode = customerAddress("PostCode").ToString()
+            If customerData IsNot Nothing Then
+                customerName = customerData("Name").ToString()
+                customerEmail = customerData("Email").ToString()
+                address = customerData("Address").ToString()
+                suburb = customerData("Suburb").ToString()
+                state = customerData("State").ToString()
+                postCode = customerData("PostCode").ToString()
             End If
 
             Dim sb As New StringBuilder()

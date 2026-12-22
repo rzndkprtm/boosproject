@@ -10,18 +10,20 @@ Partial Class Order_Detail_View
             Dim headerId As String = Request("boosid")
             If String.IsNullOrEmpty(headerId) OrElse String.IsNullOrEmpty(action) Then Exit Sub
 
+            Dim customerId As String = Request("customerid")
+
             If action = "jobsheet" Then JobSheet(headerId)
             If action = "joborder" Then JobOrder(headerId)
-            If action = "invoice" Then Invoice(headerId)
+            If action = "invoice" Then Invoice(headerId, customerId)
             If action = "invoicetrader" Then InvoiceTrader(headerId)
-            If action = "custominvoice" Then
-                Dim itemId As String = String.Empty
-                If Not String.IsNullOrEmpty(Request("itemid").ToString()) Then
-                    itemId = Request("itemid").ToString()
-                End If
+            'If action = "custominvoice" Then
+            '    Dim itemId As String = String.Empty
+            '    If Not String.IsNullOrEmpty(Request("itemid").ToString()) Then
+            '        itemId = Request("itemid").ToString()
+            '    End If
 
-                CustomInvoice(headerId, itemId)
-            End If
+            '    CustomInvoice(headerId, itemId)
+            'End If
             If action = "quote" Then Quote(headerId)
             If action = "quotebuilder" Then QuoteBuilder(headerId)
             If action = "quotes" Then QuoteCustomer(headerId)
@@ -49,7 +51,7 @@ Partial Class Order_Detail_View
         End Try
     End Sub
 
-    Protected Sub Invoice(headerId As String)
+    Protected Sub Invoice(headerId As String, customerId As String)
         Try
             Dim invoiceClass As New InvoiceClass
 
@@ -66,7 +68,7 @@ Partial Class Order_Detail_View
 
             Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", invoiceNumber.Replace(",", ""), customerName.ToUpper().Replace(",", ""))
 
-            Dim pdfBytes As Byte() = invoiceClass.BindContent("All", headerId, String.Empty)
+            Dim pdfBytes As Byte() = invoiceClass.BindContent("All", headerId, customerId, String.Empty)
             If companyId = "3" Then
                 pdfBytes = invoiceClass.BindContent_Local("All", headerId, String.Empty)
             End If
@@ -110,7 +112,7 @@ Partial Class Order_Detail_View
         End Try
     End Sub
 
-    Protected Sub CustomInvoice(headerId As String, itemId As String)
+    Protected Sub CustomInvoice(headerId As String, customerId As String, itemId As String)
         Try
             Dim invoiceClass As New InvoiceClass
 
@@ -126,7 +128,7 @@ Partial Class Order_Detail_View
             End If
             Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", invoiceNumber.Replace(",", ""), customerName.Replace(",", ""))
 
-            Dim pdfBytes As Byte() = invoiceClass.BindContent("Custom", headerId, itemId)
+            Dim pdfBytes As Byte() = invoiceClass.BindContent("Custom", headerId, customerId, itemId)
             If companyId = "3" Then
                 pdfBytes = invoiceClass.BindContent_Local("Custom", headerId, itemId)
             End If

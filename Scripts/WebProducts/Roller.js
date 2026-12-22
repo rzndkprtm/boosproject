@@ -2218,8 +2218,7 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
             if (itemAction === "edit" || itemAction === "view" || itemAction === "copy") {
                 triggerFlatBottom();
             }
-
-            if (tubeName === "Sunboss 43mm" || tubeName === "Sunboss 50mm" || tubeName === "Sunboss 63mm") {
+            if (tubeName !== "N/A" && (tubeName === "Sunboss 43mm" || tubeName === "Sunboss 50mm" || tubeName === "Sunboss 63mm")) {
                 divShow.push("divbracketsize");
                 if (blindName === "Link 2 Blinds Dependent" || blindName === "Link 2 Blinds Independent" || blindName === "Link 3 Blinds Dependent" || blindName === "Link 3 Blinds Independent with Dependent") {
                     divShow.push("divadjusting");
