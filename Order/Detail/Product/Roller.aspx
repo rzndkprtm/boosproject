@@ -1249,7 +1249,7 @@
                                                     </select>
                                                 </div>
                                             </div>
-                                            <div class="row" id="divbracketsize">
+                                            <div class="row mt-3" id="divbracketsize">
                                                 <div class="col-12 col-sm-12 col-lg-3">
                                                     <label>Bracket Size</label>
                                                 </div>
@@ -1509,5 +1509,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/WebProducts/Roller.js?v=1.0.1"></script>
+    <script src="/Scripts/WebProducts/Roller.js?v=1.0.2"></script>
 </asp:Content>

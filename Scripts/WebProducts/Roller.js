@@ -1942,6 +1942,10 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
                     }
                 }
 
+                if (["Sunboss 43mm", "Sunboss 50mm", "Sunboss 63mm"].includes(tubeName)) {
+                    divShow.push("divbracketsize");
+                }
+
                 if (controlName === "Chain") {
                     divShow.push("divchainstopper", "divcontrollength");
                 }
@@ -1996,6 +2000,10 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
                     divShow.push("divbracketextension");
                 }
 
+                if (["Sunboss 43mm", "Sunboss 50mm", "Sunboss 63mm"].includes(tubeName)) {
+                    divShow.push("divadjusting");
+                }
+
                 if (controlName === "Chain") {
                     divShow.push("divchainstopper", "divcontrollength");
                 }
@@ -2018,6 +2026,10 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
 
                 if (["Gear Reduction 38mm", "Gear Reduction 45mm", "Gear Reduction 49mm"].includes(tubeName)) {
                     divShow.push("divbracketextension");
+                }
+
+                if (["Sunboss 43mm", "Sunboss 50mm", "Sunboss 63mm"].includes(tubeName)) {
+                    divShow.push("divadjusting");
                 }
 
                 if (controlName === "Chain") {
@@ -2046,6 +2058,10 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
                     divShow.push("divbracketextension");
                 }
 
+                if (["Sunboss 43mm", "Sunboss 50mm", "Sunboss 63mm"].includes(tubeName)) {
+                    divShow.push("divadjusting");
+                }
+
                 if (controlName === "Chain") {
                     divShow.push("divchainstopper", "divcontrollength");
                 }
@@ -2072,6 +2088,10 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
 
                 if (["Gear Reduction 38mm", "Gear Reduction 45mm", "Gear Reduction 49mm"].includes(tubeName)) {
                     divShow.push("divbracketextension");
+                }
+
+                if (["Sunboss 43mm", "Sunboss 50mm", "Sunboss 63mm"].includes(tubeName)) {
+                    divShow.push("divadjusting");
                 }
 
                 if (controlName === "Chain") {
@@ -2217,13 +2237,7 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
 
             if (itemAction === "edit" || itemAction === "view" || itemAction === "copy") {
                 triggerFlatBottom();
-            }
-            if (tubeName !== "N/A" && (tubeName === "Sunboss 43mm" || tubeName === "Sunboss 50mm" || tubeName === "Sunboss 63mm")) {
-                divShow.push("divbracketsize");
-                if (blindName === "Link 2 Blinds Dependent" || blindName === "Link 2 Blinds Independent" || blindName === "Link 3 Blinds Dependent" || blindName === "Link 3 Blinds Independent with Dependent") {
-                    divShow.push("divadjusting");
-                }
-            }
+            }            
 
             if (controlName === "Chain" && (tubeName === "Acmeda 43mm" || tubeName === "Acmeda 49mm")) {
                 divShow.push("divspringassist");

@@ -5852,7 +5852,7 @@ Partial Class Order_Method
         End If
         ' END SIXTH BLIND
 
-        If tubename.Contains("Sunboss") Then
+        If blindname = "Single Blind" AndAlso tubename.Contains("Sunboss") Then
             If String.IsNullOrEmpty(data.bracketsize) Then Return "SUNBOSS BRACKET SIZE IS REQUIRED !"
         End If
         If Not String.IsNullOrEmpty(data.notes) Then
@@ -6379,6 +6379,7 @@ Partial Class Order_Method
             data.bottomoptionf = String.Empty
             widthf = 0 : dropf = 0
 
+            data.bracketsize = String.Empty
             data.toptrack = String.Empty
             data.sidechannel = String.Empty
             data.adjusting = String.Empty
@@ -6587,6 +6588,7 @@ Partial Class Order_Method
             data.bottomoptionf = String.Empty
             widthf = 0 : dropf = 0
 
+            data.bracketsize = String.Empty
             data.toptrack = String.Empty
 
             data.printingc = String.Empty
@@ -6609,7 +6611,6 @@ Partial Class Order_Method
                 data.bracketextension = String.Empty
             End If
             If Not tubename.Contains("Sunboss") Then
-                data.bracketsize = String.Empty
                 data.adjusting = String.Empty
             End If
             If Not tubename.Contains("Acmeda") Then
@@ -6759,6 +6760,7 @@ Partial Class Order_Method
             data.bottomoptionf = String.Empty
             widthf = 0 : dropf = 0
 
+            data.bracketsize = String.Empty
             data.toptrack = String.Empty
 
             data.printingc = String.Empty
@@ -6781,7 +6783,6 @@ Partial Class Order_Method
                 data.bracketextension = String.Empty
             End If
             If Not tubename.Contains("Sunboss") Then
-                data.bracketsize = String.Empty
                 data.adjusting = String.Empty
             End If
             If Not tubename.Contains("Acmeda") Then
@@ -6972,6 +6973,7 @@ Partial Class Order_Method
             data.bottomoptionf = String.Empty
             widthf = 0 : dropf = 0
 
+            data.bracketsize = String.Empty
             data.toptrack = String.Empty
 
             data.printingd = String.Empty
@@ -6997,7 +6999,6 @@ Partial Class Order_Method
                 data.bracketextension = String.Empty
             End If
             If Not tubename.Contains("Sunboss") Then
-                data.bracketsize = String.Empty
                 data.adjusting = String.Empty
             End If
             If Not tubename.Contains("Acmeda") Then
@@ -7164,6 +7165,7 @@ Partial Class Order_Method
             data.bottomoptionf = String.Empty
             widthf = 0 : dropf = 0
 
+            data.bracketsize = String.Empty
             data.toptrack = String.Empty
 
             data.printingd = String.Empty
@@ -7189,7 +7191,6 @@ Partial Class Order_Method
                 data.bracketextension = String.Empty
             End If
             If Not tubename.Contains("Sunboss") Then
-                data.bracketsize = String.Empty
                 data.adjusting = String.Empty
             End If
             If Not tubename.Contains("Acmeda") Then
