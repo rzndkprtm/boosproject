@@ -117,6 +117,53 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            <div id="divchain">
+                                                <div class="row">
+                                                    <div class="col-12 col-sm-12 col-lg-3">
+                                                        <label>Chain Stopper</label>
+                                                    </div>
+                                                    <div class="col-12 col-sm-12 col-lg-3 form-group">
+                                                        <select id="chaintype" class="form-select">
+                                                            <option value=""></option>
+                                                            <option value="Continuous">Continuous</option>
+                                                            <option value="Non Continuous">Non Continuous</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-12 col-sm-12 col-lg-3">
+                                                        <label>Chain Stopper</label>
+                                                    </div>
+                                                    <div class="col-12 col-sm-12 col-lg-3 form-group">
+                                                        <select id="chainstopper" class="form-select">
+                                                            <option value=""></option>
+                                                            <option value="No Stopper">No Stopper</option>
+                                                            <option value="With Stopper">With Stopper</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-12 col-sm-12 col-lg-3">
+                                                        <label>Chain Length</label>
+                                                    </div>
+                                                    <div class="col-12 col-sm-12 col-lg-4 form-group" id="divcontrollengthvalue">
+                                                        <div class="input-group">
+                                                            <input type="number" id="controllengthvalue" class="form-control" autocomplete="off" placeholder="Chain Length ...." />
+                                                            <span class="input-group-text">mm</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12 col-sm-12 col-lg-3 form-group" id="divcontrollengthvalue2">
+                                                        <select id="controllengthvalue2" class="form-select">
+                                                            <option value=""></option>
+                                                            <option value="500">500mm</option>
+                                                            <option value="750">750mm</option>
+                                                            <option value="1000">1000mm</option>
+                                                            <option value="1200">1200mm</option>
+                                                            <option value="1500">1500mm</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
                                             <div class="row mt-3" id="divparttube">
                                                 <div class="col-12 col-sm-12 col-lg-3">
                                                     <label>Tube Type</label>

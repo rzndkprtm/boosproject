@@ -357,6 +357,14 @@ Partial Class Order_Method
                 result.Add(New With {.Value = "With Stopper", .Text = "With Stopper"})
             End If
         End If
+        If type = "ChainStopper_Part" Then
+            result.Add(New With {.Value = "With Stopper", .Text = "With Stopper"})
+            result.Add(New With {.Value = "No Stopper", .Text = "No Stopper"})
+            If chaincolour = "Non Continuous" Then
+                result.Clear()
+                result.Add(New With {.Value = "With Stopper", .Text = "With Stopper"})
+            End If
+        End If
 
         If type = "CurtainTrackType" Then
             result.Clear()

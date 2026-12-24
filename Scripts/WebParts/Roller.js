@@ -353,6 +353,29 @@ function getBottomName(bottomType) {
         });
     });
 }
+function getChainLength(chainColour) {
+    const type = "ChainLength";
+
+    if (!chainColour) {
+        return Promise.resolve(null);
+    }
+
+    return new Promise((resolve, reject) => {
+        $.ajax({
+            type: "POST",
+            url: "/Order/Method.aspx/StringData",
+            data: JSON.stringify({ type: type, dataId: chainColour }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                resolve(response.d);
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
 function getFormAction(itemAction) {
     const pageAction = document.getElementById("pageaction");
     const submitButton = document.getElementById("submit");
@@ -601,6 +624,114 @@ function bindFabricColour(fabricType) {
         });
     });
 }
+function bindFabricType(designType) {
+    return new Promise((resolve, reject) => {
+        const fabrictype = document.getElementById("fabrictype");
+        fabrictype.innerHTML = "";
+
+        if (!designType) {
+            const selectedValue = fabrictype.value || "";
+            Promise.resolve(
+                bindFabricColour(selectedValue)
+            ).then(resolve).catch(reject);
+            return;
+        }
+
+        const listData = { type: "FabricTypeByDesign", designtype: designType, companydetailid: companyDetailId, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+
+        $.ajax({
+            type: "POST",
+            url: "/Order/Method.aspx/ListData",
+            data: JSON.stringify({ data: listData }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (Array.isArray(response.d)) {
+                    fabrictype.innerHTML = "";
+
+                    if (response.d.length > 1) {
+                        const defaultOption = document.createElement("option");
+                        defaultOption.text = "";
+                        defaultOption.value = "";
+                        fabrictype.add(defaultOption);
+                    }
+
+                    response.d.forEach(function (item) {
+                        const option = document.createElement("option");
+                        option.value = item.Value;
+                        option.text = item.Text;
+                        fabrictype.add(option);
+                    });
+
+                    if (response.d.length === 1) {
+                        fabrictype.selectedIndex = 0;
+                    }
+
+                    const selectedValue = fabrictype.value || "";
+                    Promise.resolve(
+                        bindFabricColour(selectedValue)
+                    ).then(resolve).catch(reject);
+                } else {
+                    const selectedValue = fabrictype.value || "";
+                    Promise.resolve(
+                        bindFabricColour(selectedValue)
+                    ).then(resolve).catch(reject);
+                }
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
+function bindChainStopper(chainColour) {
+    return new Promise((resolve, reject) => {
+        const chainstopper = document.getElementById("chainstopper");
+        chainstopper.innerHTML = "";
+
+        if (!chainColour) {
+            resolve();
+            return;
+        }
+
+        const listData = { type: "ChainStopper", chaincolour: chainColour, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+
+        $.ajax({
+            type: "POST",
+            url: "/Order/Method.aspx/ListData",
+            data: JSON.stringify({ data: listData }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (Array.isArray(response.d)) {
+                    chainstopper.innerHTML = "";
+
+                    if (response.d.length > 1) {
+                        const defaultOption = document.createElement("option");
+                        defaultOption.text = "";
+                        defaultOption.value = "";
+                        chainstopper.add(defaultOption);
+                    }
+
+                    response.d.forEach(function (item) {
+                        const option = document.createElement("option");
+                        option.value = item.Value;
+                        option.text = item.Text;
+                        chainstopper.add(option);
+                    });
+
+                    if (response.d.length === 1) {
+                        chainstopper.selectedIndex = 0;
+                    }
+                }
+                resolve();
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
 function bindBottomType(designType) {
     return new Promise((resolve, reject) => {
         const bottomtype = document.getElementById("bottomtype");
@@ -718,7 +849,7 @@ function visiblePageDetail(blindType, colourType) {
         const detail = document.getElementById("divdetail");
         const markup = document.getElementById("divmarkup");
 
-        const divsToHide = ["divfabric", "divparttube", "divbottomrail", "divbottomposition", "divwidth", "divdrop"].map(id => document.getElementById(id));
+        const divsToHide = ["divfabric", "divparttube", "divbottomrail", "divbottomposition", "divwidth", "divdrop", "divchain", "divcontrollengthvalue", "divcontrollengthvalue2"].map(id => document.getElementById(id));
 
         const toggleDisplay = (el, show) => {
             if (el) el.style.display = show ? "" : "none";
@@ -754,6 +885,8 @@ function visiblePageDetail(blindType, colourType) {
                 if (productName === "Skin Only + Bottom Rail") {
                     divShow.push("divbottomrail");
                 }
+            } else if (blindName === "Chain") {
+                divShow.push("divchain");
             }
 
             divShow.forEach(id => toggleDisplay(document.getElementById(id), true));
@@ -763,6 +896,57 @@ function visiblePageDetail(blindType, colourType) {
             }
 
             resolve();
+        }).catch(error => {
+            resolve();
+        });
+    });
+}
+function visibleChainLength(chainColour, controlLength, number) {
+    return new Promise((resolve) => {
+        let thisDiv = null;
+        let thisDiv2 = null;
+
+        if (number === 1) {
+            thisDiv = document.getElementById("divcontrollengthvalue");
+            thisDiv2 = document.getElementById("divcontrollengthvalue2");
+        } else if (number === 2) {
+            thisDiv = document.getElementById("divcontrollengthvalueb");
+            thisDiv2 = document.getElementById("divcontrollengthvalueb2");
+        } else if (number === 3) {
+            thisDiv = document.getElementById("divcontrollengthvaluec");
+            thisDiv2 = document.getElementById("divcontrollengthvaluec2");
+        } else if (number === 4) {
+            thisDiv = document.getElementById("divcontrollengthvalued");
+            thisDiv2 = document.getElementById("divcontrollengthvalued2");
+        } else if (number === 5) {
+            thisDiv = document.getElementById("divcontrollengthvaluee");
+            thisDiv2 = document.getElementById("divcontrollengthvaluee2");
+        } else if (number === 6) {
+            thisDiv = document.getElementById("divcontrollengthvaluef");
+            thisDiv2 = document.getElementById("divcontrollengthvaluef2");
+        }
+
+        if (!thisDiv || !thisDiv2) {
+            return resolve();
+        }
+
+        thisDiv.style.display = "none";
+        thisDiv2.style.display = "none";
+
+        getChainLength(chainColour).then(chainLength => {
+            if (chainLength === "Static") {
+                thisDiv.style.display = "none";
+                thisDiv2.style.display = "";
+            } else if (chainLength === "Flexible") {
+                thisDiv.style.display = "";
+                thisDiv2.style.display = "none";
+            } else {
+                thisDiv.style.display = "";
+                thisDiv2.style.display = "";
+            }
+
+            resolve();
+
         }).catch(error => {
             resolve();
         });
@@ -969,6 +1153,15 @@ $("#colourtype").on("change", function () {
 });
 $("#fabrictype").on("change", function () {
     bindFabricColour($(this).val());
+});
+$("#chaincolour").on("change", function () {
+    const chainColour = $(this).val();
+    if (!chainColour) {
+        $("#controllength").val("");
+    }
+    const controllength = $("#controllength").val();
+    bindChainStopper(chainColour);
+    visibleCustomChainLength(chainColour, controllength, 1);
 });
 $("#bottomtype").on("change", function () {
     bindBottomColour($(this).val());
