@@ -1106,25 +1106,23 @@ $("#blindtype").on("change", function () {
 });
 $("#colourtype").on("change", function () {
     const blindtype = document.getElementById("blindtype").value;
+    const chaintype = document.getElementById("colourtype").value;
+
     visiblePageDetail(blindtype, $(this).val());
+    visibleChainLength($(this).val(), chaintype);
 });
 $("#fabrictype").on("change", function () {
     bindFabricColour($(this).val());
-});
-$("#chaincolour").on("change", function () {
-    const chainColour = $(this).val();
-    if (!chainColour) {
-        $("#controllength").val("");
-    }
-    const controllength = $("#controllength").val();
-    bindChainStopper(chainColour);
-    visibleCustomChainLength(chainColour, controllength, 1);
 });
 $("#bottomtype").on("change", function () {
     bindBottomColour($(this).val());
 
     teksBottomColour($(this).val());
     visibleFlatBottom($(this).val());
+});
+$("#chaintype").on("change", function () {
+    const colourtype = document.getElementById("colourtype").value;
+    visibleChainLength(colourtype, $(this).val());
 });
 $("#submit").on("click", submitProcess);
 $("#cancel").on("click", () => window.location.href = `/order/detail?orderid=${headerId}`);

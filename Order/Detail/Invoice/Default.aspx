@@ -296,7 +296,7 @@
                     <div class="row mb-2">
                         <div class="col-12 form-group">
                             <label class="form-label">Invoice Number</label>
-                            <asp:TextBox runat="server" ID="txtUpdateInvoiceNumber" CssClass="form-control" placeholder="Invoice Number ..." autocomplete="off"></asp:TextBox>
+                            <asp:TextBox runat="server" ID="txtUpdateInvoiceNumber" CssClass="form-control" ReadOnly="true"></asp:TextBox>
                         </div>
                     </div>
                     <div class="row mb-2">

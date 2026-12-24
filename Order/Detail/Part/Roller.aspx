@@ -118,9 +118,9 @@
                                                 </div>
                                             </div>
                                             <div id="divchain">
-                                                <div class="row">
+                                                <div class="row mt-3">
                                                     <div class="col-12 col-sm-12 col-lg-3">
-                                                        <label>Chain Stopper</label>
+                                                        <label>Chain Type</label>
                                                     </div>
                                                     <div class="col-12 col-sm-12 col-lg-3 form-group">
                                                         <select id="chaintype" class="form-select">

@@ -210,35 +210,47 @@ Partial Class Order_Detail_Invoice_Default
         MessageError_UpdateInvoice(False, String.Empty)
         Dim thisScript As String = "window.onload = function() { showUdpateInvoice(); };"
         Try
-            Using thisConn As New SqlConnection(myConn)
-                thisConn.Open()
+            If ddlUpdatePayment.SelectedValue = "1" Then
+                If txtUpdatePaymentDate.Text = "" Then
+                    MessageError_UpdateInvoice(True, "PAYMENT DATE IS REQUIRED !")
+                    ClientScript.RegisterStartupScript(Me.GetType(), "showUdpateInvoice", thisScript, True)
+                    Exit Sub
+                End If
+            End If
+            If msgErrorUpdateInvoice.InnerText = "" Then
+                If ddlUpdatePayment.SelectedValue = "1" Then
+                    txtUpdateDueDate.Text = ""
+                End If
+                Using thisConn As New SqlConnection(myConn)
+                    thisConn.Open()
 
-                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET InvoiceNumber=@InvoiceNumber, Collector=@Collector, InvoiceDate=@InvoiceDate, PaymentDate=@PaymentDate, DueDate=@DueDate, Payment=@Payment WHERE Id=@Id;", thisConn)
-                    thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                    thisCmd.Parameters.AddWithValue("@InvoiceNumber", txtUpdateInvoiceNumber.Text.Trim())
-                    thisCmd.Parameters.AddWithValue("@Collector", If(String.IsNullOrEmpty(ddlUpdateCollector.SelectedValue), CType(DBNull.Value, Object), ddlUpdateCollector.SelectedValue))
-                    thisCmd.Parameters.AddWithValue("@InvoiceDate", If(String.IsNullOrEmpty(txtUpdateInvoiceDate.Text), CType(DBNull.Value, Object), txtUpdateInvoiceDate.Text))
-                    thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtUpdatePaymentDate.Text), CType(DBNull.Value, Object), txtUpdatePaymentDate.Text))
-                    thisCmd.Parameters.AddWithValue("@DueDate", If(String.IsNullOrEmpty(txtUpdateDueDate.Text), CType(DBNull.Value, Object), txtUpdateDueDate.Text))
-                    thisCmd.Parameters.AddWithValue("@Payment", ddlUpdatePayment.SelectedValue)
-                    thisCmd.ExecuteNonQuery()
-                End Using
-
-                If lblOrderStatus.Text = "Shipped Out" Then
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OS SET OS.InvoiceNumber = OH.InvoiceNumber, OS.InvoiceDate = OH.InvoiceDate, OS.DueDate = OH.DueDate, OS.Collector = OH.Collector, OS.Payment = OH.Payment, OS.PaymentDate = OH.PaymentDate, OS.Amount = CASE WHEN OH.Payment = 1 THEN OS.Price ELSE OS.Amount END FROM OrderSales OS INNER JOIN OrderHeaders OH ON OH.Id = OS.HeaderId WHERE OS.HeaderId = @Id;", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET InvoiceNumber=@InvoiceNumber, Collector=@Collector, InvoiceDate=@InvoiceDate, PaymentDate=@PaymentDate, DueDate=@DueDate, Payment=@Payment WHERE Id=@Id;", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
+                        thisCmd.Parameters.AddWithValue("@InvoiceNumber", txtUpdateInvoiceNumber.Text.Trim())
+                        thisCmd.Parameters.AddWithValue("@Collector", If(String.IsNullOrEmpty(ddlUpdateCollector.SelectedValue), CType(DBNull.Value, Object), ddlUpdateCollector.SelectedValue))
+                        thisCmd.Parameters.AddWithValue("@InvoiceDate", If(String.IsNullOrEmpty(txtUpdateInvoiceDate.Text), CType(DBNull.Value, Object), txtUpdateInvoiceDate.Text))
+                        thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtUpdatePaymentDate.Text), CType(DBNull.Value, Object), txtUpdatePaymentDate.Text))
+                        thisCmd.Parameters.AddWithValue("@DueDate", If(String.IsNullOrEmpty(txtUpdateDueDate.Text), CType(DBNull.Value, Object), txtUpdateDueDate.Text))
+                        thisCmd.Parameters.AddWithValue("@Payment", ddlUpdatePayment.SelectedValue)
                         thisCmd.ExecuteNonQuery()
                     End Using
-                End If
 
-                thisConn.Close()
-            End Using
+                    If lblOrderStatus.Text = "Shipped Out" Then
+                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OS SET OS.InvoiceNumber = OH.InvoiceNumber, OS.InvoiceDate = OH.InvoiceDate, OS.DueDate = OH.DueDate, OS.Collector = OH.Collector, OS.Payment = OH.Payment, OS.PaymentDate = OH.PaymentDate, OS.Amount = CASE WHEN OH.Payment = 1 THEN OS.Price ELSE OS.Amount END FROM OrderSales OS INNER JOIN OrderHeaders OH ON OH.Id = OS.HeaderId WHERE OS.HeaderId = @Id;", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+                    End If
 
-            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Data"}
-            orderClass.Logs(dataLog)
+                    thisConn.Close()
+                End Using
 
-            Dim url As String = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
-            Response.Redirect(url, False)
+                dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Data"}
+                orderClass.Logs(dataLog)
+
+                Dim url As String = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
+                Response.Redirect(url, False)
+            End If
         Catch ex As Exception
             MessageError_UpdateInvoice(True, ex.ToString())
             If Not Session("RoleName") = "Developer" Then
@@ -316,7 +328,15 @@ Partial Class Order_Detail_Invoice_Default
             lblCustomerPrimaryId.Text = headerData("CustomerPrimaryId").ToString()
 
             divPriceType.Visible = False
+            ddlUpdateCollector.Enabled = False
             If Session("RoleName") = "Developer" Then
+                divPriceType.Visible = True
+                ddlUpdateCollector.Enabled = True
+            End If
+            If Session("RoleName") = "IT" Then
+                divPriceType.Visible = True
+            End If
+            If Session("RoleName") = "Factory Office" Then
                 divPriceType.Visible = True
             End If
 
