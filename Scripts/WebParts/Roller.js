@@ -751,6 +751,9 @@ function visiblePageDetail(blindType, colourType) {
                 if (productName === "Skin Only + Tube + Bottom Rail") {
                     divShow.push("divparttube", "divbottomrail");
                 }
+                if (productName === "Skin Only + Bottom Rail") {
+                    divShow.push("divbottomrail");
+                }
             }
 
             divShow.forEach(id => toggleDisplay(document.getElementById(id), true));

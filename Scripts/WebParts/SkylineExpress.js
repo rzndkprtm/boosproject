@@ -105,9 +105,11 @@ function getOrderHeader(headerId) {
                 orderId = d.OrderId || "-";
                 customerId = d.CustomerId || "-";
                 orderStatus = d.OrderStatus || "-";
+
                 document.getElementById("orderid").innerText = d.OrderId || "-";
                 document.getElementById("ordernumber").innerText = d.OrderNumber || "-";
                 document.getElementById("ordername").innerText = d.OrderName || "-";
+
                 resolve(d);
             },
             error: reject
@@ -330,29 +332,17 @@ function getFormAction(itemAction) {
     const pageAction = document.getElementById("pageaction");
     const submitButton = document.getElementById("submit");
 
-    const pageActionMap = {
-        create: "Add Item",
-        edit: "Edit Item",
-        view: "View Item",
-        copy: "Copy Item"
-    };
+    const pageActionMap = {  create: "Add Item", edit: "Edit Item", view: "View Item", copy: "Copy Item" };
 
     if (pageAction) {
         pageAction.innerText = pageActionMap[itemAction] || "";
     }
-
     if (submitButton) {
         submitButton.innerText = getSubmitButtonText(itemAction);
     }
 }
 function getSubmitButtonText(itemAction) {
-    const actionMap = {
-        create: "Save Item",
-        edit: "Update Item",
-        view: "Update Item",
-        copy: "Save Item (Copy)"
-    };
-
+    const actionMap = { create: "Save Item", edit: "Update Item", view: "Update Item", copy: "Save Item (Copy)" };
     return actionMap[itemAction] || "Submit";
 }
 

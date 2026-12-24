@@ -13062,6 +13062,26 @@ Partial Class Order_Method
             If Not Integer.TryParse(data.markup, markup) OrElse markup < 0 Then Return "PLEASE CHECK YOUR MARK UP !"
         End If
 
+        If blindname = "Bottom Rail" Then
+            drop = 0
+        End If
+        If blindname = "Skin Only" Then
+            If productname = "Skin Only" Then
+                data.parttube = String.Empty
+                data.bottomtype = String.Empty
+                data.bottomcolour = String.Empty
+                data.bottomoption = String.Empty
+            End If
+            If productname = "Skin Only + Tube" Then
+                data.bottomtype = String.Empty
+                data.bottomcolour = String.Empty
+                data.bottomoption = String.Empty
+            End If
+            If productname = "Skin Only + Bottom Rail" Then
+                data.parttube = String.Empty
+            End If
+        End If
+
         Dim groupname As String = String.Format("{0} - {1}", designname, productname)
         Dim priceproductgroup As String = orderClass.GetPriceProductGroupId(groupname, data.designid, pricegroupid)
 
@@ -14679,6 +14699,23 @@ Partial Class Order_Method
             {"ItemData", itemData}
         }
 
+        If designName = "Venetian Part" Then
+            Dim blindReq As New JSONList With {.type = "BlindTypeRoller", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim valanceTypeReq As New JSONList With {.type = "ValanceType_Part", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("Mountings") = ListData(mountingReq)
+            result("ValanceTypes") = ListData(valanceTypeReq)
+        End If
+
         If designName = "Roller Part" Then
             Dim fabricId As String = detailData("FabricId").ToString()
             Dim bottomId As String = detailData("BottomId").ToString()
@@ -14707,24 +14744,35 @@ Partial Class Order_Method
             result("BottomColours") = ListData(bottomColourReq)
         End If
 
-        'If designName = "Venetian Part" Then
-        '    Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+        If designName = "Skyline Part Express" Then
+            Dim blindReq As New JSONList With {.type = "BlindTypeRoller", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
 
-        '    Dim valanceTypeReq As New JSONList With {.type = "ValanceType_Part", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
 
-        '    result("Mountings") = ListData(mountingReq)
-        '    result("ValanceTypes") = ListData(valanceTypeReq)
-        'End If
-        'If designName = "Skyline Part Express" Then
-        '    Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("PartColours") = ListData(partColour)
+        End If
 
-        '    result("PartColours") = ListData(partColour)
-        'End If
-        'If designName = "Skyline Part Ocean" Then
-        '    Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+        If designName = "Skyline Part Ocean" Then
+            Dim blindReq As New JSONList With {.type = "BlindTypeRoller", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
 
-        '    result("PartColours") = ListData(partColour)
-        'End If
+            Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
+            result("PartColours") = ListData(partColour)
+        End If
 
         Return result
     End Function
