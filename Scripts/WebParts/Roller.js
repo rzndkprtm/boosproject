@@ -353,29 +353,6 @@ function getBottomName(bottomType) {
         });
     });
 }
-function getChainLength(chainColour) {
-    const type = "ChainLength";
-
-    if (!chainColour) {
-        return Promise.resolve(null);
-    }
-
-    return new Promise((resolve, reject) => {
-        $.ajax({
-            type: "POST",
-            url: "/Order/Method.aspx/StringData",
-            data: JSON.stringify({ type: type, dataId: chainColour }),
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (response) {
-                resolve(response.d);
-            },
-            error: function (error) {
-                reject(error);
-            }
-        });
-    });
-}
 function getFormAction(itemAction) {
     const pageAction = document.getElementById("pageaction");
     const submitButton = document.getElementById("submit");
@@ -901,30 +878,10 @@ function visiblePageDetail(blindType, colourType) {
         });
     });
 }
-function visibleChainLength(chainColour, controlLength, number) {
+function visibleChainLength(colourType, chainType) {
     return new Promise((resolve) => {
-        let thisDiv = null;
-        let thisDiv2 = null;
-
-        if (number === 1) {
-            thisDiv = document.getElementById("divcontrollengthvalue");
-            thisDiv2 = document.getElementById("divcontrollengthvalue2");
-        } else if (number === 2) {
-            thisDiv = document.getElementById("divcontrollengthvalueb");
-            thisDiv2 = document.getElementById("divcontrollengthvalueb2");
-        } else if (number === 3) {
-            thisDiv = document.getElementById("divcontrollengthvaluec");
-            thisDiv2 = document.getElementById("divcontrollengthvaluec2");
-        } else if (number === 4) {
-            thisDiv = document.getElementById("divcontrollengthvalued");
-            thisDiv2 = document.getElementById("divcontrollengthvalued2");
-        } else if (number === 5) {
-            thisDiv = document.getElementById("divcontrollengthvaluee");
-            thisDiv2 = document.getElementById("divcontrollengthvaluee2");
-        } else if (number === 6) {
-            thisDiv = document.getElementById("divcontrollengthvaluef");
-            thisDiv2 = document.getElementById("divcontrollengthvaluef2");
-        }
+        let thisDiv = document.getElementById("divcontrollengthvalue");
+        let thisDiv2 = document.getElementById("divcontrollengthvalue2");
 
         if (!thisDiv || !thisDiv2) {
             return resolve();
@@ -933,20 +890,20 @@ function visibleChainLength(chainColour, controlLength, number) {
         thisDiv.style.display = "none";
         thisDiv2.style.display = "none";
 
-        getChainLength(chainColour).then(chainLength => {
-            if (chainLength === "Static") {
-                thisDiv.style.display = "none";
-                thisDiv2.style.display = "";
-            } else if (chainLength === "Flexible") {
-                thisDiv.style.display = "";
-                thisDiv2.style.display = "none";
+        getProductName(colourType).then(chainName => {
+            if (["Plastic Black", "Plastic Grey", "Plastic Ivory", "Plastic White"].includes(chainName)) {
+                if (chainType === "Continuous") {
+                    thisDiv.style.display = "none";
+                    thisDiv2.style.display = "";
+                } else {
+                    thisDiv.style.display = "";
+                    thisDiv2.style.display = "none";
+                }                
             } else {
                 thisDiv.style.display = "";
-                thisDiv2.style.display = "";
+                thisDiv2.style.display = "none";
             }
-
             resolve();
-
         }).catch(error => {
             resolve();
         });
