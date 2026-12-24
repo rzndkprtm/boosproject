@@ -10,12 +10,24 @@ Partial Class Order_Detail_View
             Dim headerId As String = Request("boosid")
             If String.IsNullOrEmpty(headerId) OrElse String.IsNullOrEmpty(action) Then Exit Sub
 
-            Dim customerId As String = Request("customerid")
-
             If action = "jobsheet" Then JobSheet(headerId)
             If action = "joborder" Then JobOrder(headerId)
-            If action = "invoice" Then Invoice(headerId, customerId)
-            If action = "invoicetrader" Then InvoiceTrader(headerId)
+            If action = "quote" Then Quote(headerId)
+            If action = "quotebuilder" Then QuoteBuilder(headerId)
+            If action = "quotes" Then QuoteCustomer(headerId)
+            If action = "suratjalan" Then SuratJalan(headerId)
+
+            If action = "invoice" Then
+                Dim customerId As String = Request("customerid").ToString()
+                Dim itemIds As String = Request("itemid").ToString()
+                Invoice(headerId, customerId, itemIds)
+            End If
+            If action = "invoicetrader" Then
+                Dim itemIds As String = Request("itemid").ToString()
+                InvoiceTrader(headerId, itemIds)
+            End If
+
+            'If action = "invoicetrader" Then InvoiceTrader(headerId)
             'If action = "custominvoice" Then
             '    Dim itemId As String = String.Empty
             '    If Not String.IsNullOrEmpty(Request("itemid").ToString()) Then
@@ -24,10 +36,7 @@ Partial Class Order_Detail_View
 
             '    CustomInvoice(headerId, itemId)
             'End If
-            If action = "quote" Then Quote(headerId)
-            If action = "quotebuilder" Then QuoteBuilder(headerId)
-            If action = "quotes" Then QuoteCustomer(headerId)
-            If action = "suratjalan" Then SuratJalan(headerId)
+
         End If
     End Sub
 
@@ -51,68 +60,9 @@ Partial Class Order_Detail_View
         End Try
     End Sub
 
-    Protected Sub Invoice(headerId As String, customerId As String)
-        Try
-            Dim invoiceClass As New InvoiceClass
 
-            Dim invoiceNumber As String = String.Empty
-            Dim customerName As String = String.Empty
-            Dim companyId As String = String.Empty
 
-            Dim orderData As DataRow = invoiceClass.GetDataRow("SELECT Customers.CompanyId AS CompanyId, OrderHeaders.InvoiceNumber AS InvoiceNumber, Customers.Name AS CustomerName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
-            If Not orderData Is Nothing Then
-                invoiceNumber = orderData("InvoiceNumber").ToString().ToUpper()
-                customerName = orderData("CustomerName").ToString().ToUpper()
-                companyId = orderData("CompanyId").ToString()
-            End If
-
-            Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", invoiceNumber.Replace(",", ""), customerName.ToUpper().Replace(",", ""))
-
-            Dim pdfBytes As Byte() = invoiceClass.BindContent("All", headerId, customerId, String.Empty)
-            If companyId = "3" Then
-                pdfBytes = invoiceClass.BindContent_Local("All", headerId, String.Empty)
-            End If
-
-            Response.Clear()
-            Response.ContentType = "application/pdf"
-            Response.AddHeader("Content-Disposition", "inline; filename=" & fileName & "")
-            Response.BinaryWrite(pdfBytes)
-            Response.Flush()
-            Response.End()
-        Catch ex As Exception
-        End Try
-    End Sub
-
-    Protected Sub InvoiceTrader(headerId As String)
-        Try
-            Dim invoiceClass As New InvoiceClass
-
-            Dim invoiceNumber As String = String.Empty
-            Dim customerName As String = String.Empty
-            Dim companyId As String = String.Empty
-
-            Dim orderData As DataRow = invoiceClass.GetDataRow("SELECT Customers.CompanyId AS CompanyId, OrderHeaders.InvoiceNumber AS InvoiceNumber, Customers.Name AS CustomerName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
-            If Not orderData Is Nothing Then
-                invoiceNumber = orderData("InvoiceNumber").ToString().ToUpper()
-                customerName = orderData("CustomerName").ToString().ToUpper()
-                companyId = orderData("CompanyId").ToString()
-            End If
-
-            Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", invoiceNumber.Replace(",", ""), customerName.ToUpper().Replace(",", ""))
-
-            Dim pdfBytes As Byte() = invoiceClass.BindContent_Trader(headerId)
-
-            Response.Clear()
-            Response.ContentType = "application/pdf"
-            Response.AddHeader("Content-Disposition", "inline; filename=" & fileName & "")
-            Response.BinaryWrite(pdfBytes)
-            Response.Flush()
-            Response.End()
-        Catch ex As Exception
-        End Try
-    End Sub
-
-    Protected Sub CustomInvoice(headerId As String, customerId As String, itemId As String)
+    Protected Sub Invoice(headerId As String, customerId As String, itemIds As String)
         Try
             Dim invoiceClass As New InvoiceClass
 
@@ -128,10 +78,39 @@ Partial Class Order_Detail_View
             End If
             Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", invoiceNumber.Replace(",", ""), customerName.Replace(",", ""))
 
-            Dim pdfBytes As Byte() = invoiceClass.BindContent("Custom", headerId, customerId, itemId)
+            Dim pdfBytes As Byte() = invoiceClass.BindContent(headerId, customerId, itemIds)
             If companyId = "3" Then
-                pdfBytes = invoiceClass.BindContent_Local("Custom", headerId, itemId)
+                pdfBytes = invoiceClass.BindContent_Local(headerId, customerId, itemIds)
             End If
+
+            Response.Clear()
+            Response.ContentType = "application/pdf"
+            Response.AddHeader("Content-Disposition", "inline; filename=" & fileName & "")
+            Response.BinaryWrite(pdfBytes)
+            Response.Flush()
+            Response.End()
+        Catch ex As Exception
+        End Try
+    End Sub
+
+    Protected Sub InvoiceTrader(headerId As String, itemIds As String)
+        Try
+            Dim invoiceClass As New InvoiceClass
+
+            Dim invoiceNumber As String = String.Empty
+            Dim customerName As String = String.Empty
+            Dim companyId As String = String.Empty
+
+            Dim orderData As DataRow = invoiceClass.GetDataRow("SELECT Customers.CompanyId AS CompanyId, OrderHeaders.InvoiceNumber AS InvoiceNumber, Customers.Name AS CustomerName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            If Not orderData Is Nothing Then
+                invoiceNumber = orderData("InvoiceNumber").ToString().ToUpper()
+                customerName = orderData("CustomerName").ToString().ToUpper()
+                companyId = orderData("CompanyId").ToString()
+            End If
+
+            Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", invoiceNumber.Replace(",", ""), customerName.ToUpper().Replace(",", ""))
+
+            Dim pdfBytes As Byte() = invoiceClass.BindContent_Trader(headerId, itemIds)
 
             Response.Clear()
             Response.ContentType = "application/pdf"

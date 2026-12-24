@@ -165,8 +165,13 @@ Public Class SuratClass
     End Function
 
     Public Function BindContent(headerId As String) As Byte()
-        Using ms As New MemoryStream()
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
             Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            If headerData Is Nothing Then
+                Return Nothing
+            End If
 
             Dim orderId As String = headerData("OrderId").ToString()
             Dim orderNumber As String = headerData("OrderNumber").ToString()
@@ -200,7 +205,7 @@ Public Class SuratClass
             Dim nomorSJ As String = String.Format("No: SJ/{0}/{1}/{2}/{3}", orderId, randomCode, monthRoman, yearOnly)
             Dim tanggalSJ As String = String.Format("Tanggal: {0}", todayString)
 
-            Dim doc As New Document(PageSize.A4, 36, 36, 90, 180)
+            doc = New Document(PageSize.A4, 36, 36, 90, 180)
             Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
             writer.PageEvent = New SuratEvents()
@@ -582,7 +587,7 @@ Public Class SuratClass
             Else
                 table.AddCell(CreateCellDetail(1))
                 table.AddCell(CreateCellDetail(String.Empty))
-                table.AddCell(CreateCellDetail("DATA TIDAK DITEMUKAN !"))
+                table.AddCell(CreateCellDetail("DATA NOT FOUND !"))
             End If
 
             doc.Add(table)
@@ -623,7 +628,17 @@ Public Class SuratClass
             doc.Close()
 
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 End Class
 

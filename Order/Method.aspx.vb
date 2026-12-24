@@ -5552,7 +5552,7 @@ Partial Class Order_Method
         If controltype = "Motorised" AndAlso String.IsNullOrEmpty(data.remote) Then Return "REMOTE TYPE IS REQUIRED !"
         If String.IsNullOrEmpty(data.fabrictype) Then Return "FABRIC TYPE IS REQUIRED !"
         If String.IsNullOrEmpty(data.fabriccolour) Then Return "FABRIC COLOUR IS REQUIRED !"
-        If String.IsNullOrEmpty(data.roll) AndAlso Not blindname = "Skin Only" Then Return "ROLL DIRECTION IS REQUIRED !"
+        If String.IsNullOrEmpty(data.roll) Then Return "ROLL DIRECTION IS REQUIRED !"
         If blindname = "Single Blind" OrElse blindname = "Wire Guide" OrElse blindname = "Cassette" OrElse blindname = "Dual Blinds" OrElse blindname = "Link 2 Blinds Dependent" OrElse blindname = "Link 3 Blinds Dependent" OrElse blindname = "Link 3 Blinds Independent with Dependent" OrElse blindname = "DB Link 2 Blinds Dependent" OrElse blindname = "DB Link 3 Blinds Dependent" OrElse blindname = "DB Link 3 Blinds Independent with Dependent" Then
             If String.IsNullOrEmpty(data.controlposition) Then
                 If blindname = "Link 3 Blinds Independent with Dependent" OrElse blindname = "DB Link 3 Blinds Independent with Dependent" Then Return "INDEPENDENT POSITION IS REQUIRED !"
@@ -5575,7 +5575,7 @@ Partial Class Order_Method
                 End If
             End If
         End If
-        If Not blindname = "Cassette" AndAlso Not blindname = "Skin Only" Then
+        If Not blindname = "Cassette" Then
             If String.IsNullOrEmpty(data.bottomtype) Then Return "BOTTOM RAIL TYPE IS REQUIRED !"
             If blindname = "Wire Guide" Then
                 If bottomname <> "Flat" AndAlso bottomname <> "Flat Mohair" Then
@@ -5587,15 +5587,6 @@ Partial Class Order_Method
                 Return "BOTTOM RAIL COLOUR IS REQUIRED !"
             End If
             If bottomname = "Flat" AndAlso String.IsNullOrEmpty(data.bottomoption) Then Return "BOTTOM OPTION FOR BOTTOM FLAT IS REQUIRED !"
-        End If
-        If blindname = "Skin Only" Then
-            If Not String.IsNullOrEmpty(data.bottomtype) Then
-                If String.IsNullOrEmpty(data.bottomcolour) Then
-                    If bottomname = "Trim" Then Return "BOTTOM TRIM STYLE IS REQUIRED !"
-                    Return "BOTTOM RAIL COLOUR IS REQUIRED !"
-                End If
-                If bottomname = "Flat" AndAlso String.IsNullOrEmpty(data.bottomoption) Then Return "BOTTOM OPTION FOR BOTTOM FLAT IS REQUIRED !"
-            End If
         End If
         If String.IsNullOrEmpty(data.width) Then Return "WIDTH IS REQUIRED !"
         If Not Integer.TryParse(data.width, width) OrElse width <= 0 Then Return "PLEASE CHECK YOUR WIDTH !"
@@ -6207,118 +6198,6 @@ Partial Class Order_Method
             If data.companyid = "2" Then
                 tubeIstilah = String.Empty
 
-                If tubename = "Standard" Then tubeIstilah = "Standard"
-                If tubename.Contains("Gear Reduction") Then tubeIstilah = "Gear Reduction"
-                If tubename.Contains("Sunboss") Then tubeIstilah = "Sunboss"
-                If tubename.Contains("Acmeda") Then tubeIstilah = "Acmeda"
-
-                groupfabric = orderClass.GetFabricGroup(data.fabrictype)
-            End If
-
-            If data.companyid = "3" Then
-                If data.companydetailid = "5" OrElse data.companydetailid = "6" Then
-                    tubeIstilah = String.Empty
-                    If tubename = "Gear Reduction 38mm" Then tubeIstilah = "Light"
-                    If tubename = "Gear Reduction 45mm" Then tubeIstilah = "Standard"
-                    If tubename = "Gear Reduction 49mm" Then tubeIstilah = "Heavy Duty"
-
-                    If data.customerid = "902" OrElse data.customerid = "953" Then tubeIstilah = "Light"
-                    groupfabric = orderClass.GetFabricGroupLocal("Roller", data.fabrictype)
-                End If
-                If data.companydetailid = "8" Then
-                    tubeIstilah = String.Empty
-
-                    If tubename = "Standard" Then tubeIstilah = "Standard"
-                    If tubename.Contains("Gear Reduction") Then tubeIstilah = "Gear Reduction"
-                    If tubename.Contains("Sunboss") Then tubeIstilah = "Sunboss"
-                    If tubename.Contains("Acmeda") Then tubeIstilah = "Acmeda"
-
-                    groupfabric = orderClass.GetFabricGroup(data.fabrictype)
-                End If
-            End If
-
-            Dim priceName As String = String.Format("{0} - {1} - {2}", designname, tubeIstilah, groupfabric)
-            priceproductgroup = orderClass.GetPriceProductGroupId(priceName, data.designid, pricegroupid)
-        End If
-
-        ' SKIN ONLY CRUD
-        If blindname = "Skin Only" Then
-            If String.IsNullOrEmpty(data.bottomtype) Then
-                data.bottomcolour = String.Empty
-                data.bottomoption = String.Empty
-            End If
-            data.controlposition = String.Empty : data.roll = String.Empty
-
-            data.fabrictypeb = String.Empty : data.fabriccolourb = String.Empty
-            data.rollb = String.Empty : data.controlpositionb = String.Empty
-            data.bottomtypeb = String.Empty : data.bottomcolourb = String.Empty
-            data.bottomoptionb = String.Empty
-            widthb = 0 : dropb = 0
-
-            data.fabrictypec = String.Empty : data.fabriccolourc = String.Empty
-            data.rollc = String.Empty : data.controlpositionc = String.Empty
-            data.bottomtypec = String.Empty : data.bottomcolourc = String.Empty
-            data.bottomoptionc = String.Empty
-            widthc = 0 : dropc = 0
-
-            data.fabrictyped = String.Empty : data.fabriccolourd = String.Empty
-            data.rolld = String.Empty : data.controlpositiond = String.Empty
-            data.bottomtyped = String.Empty : data.bottomcolourd = String.Empty
-            data.bottomoptiond = String.Empty
-            widthd = 0 : dropd = 0
-
-            data.fabrictypee = String.Empty : data.fabriccoloure = String.Empty
-            data.rolle = String.Empty : data.controlpositione = String.Empty
-            data.bottomtypee = String.Empty : data.bottomcoloure = String.Empty
-            data.bottomoptione = String.Empty
-            widthe = 0 : drope = 0
-
-            data.fabrictypef = String.Empty : data.fabriccolourf = String.Empty
-            data.rollf = String.Empty : data.controlpositionf = String.Empty
-            data.bottomtypef = String.Empty : data.bottomcolourf = String.Empty
-            data.bottomoptionf = String.Empty
-            widthf = 0 : dropf = 0
-
-            data.printingb = String.Empty
-            data.printingc = String.Empty
-            data.printingd = String.Empty
-            data.printinge = String.Empty
-            data.printingf = String.Empty
-            data.printingg = String.Empty
-            data.printingh = String.Empty
-
-            If width > 1510 OrElse drop > 1510 Then
-                orderClass.DeleteFilePrinting(data.orderid, data.printing)
-                data.printing = String.Empty
-            End If
-
-            data.adjusting = String.Empty
-            data.bracketsize = String.Empty
-            data.bracketextension = String.Empty
-            data.chaincolour = data.remote
-            data.chainstopper = String.Empty
-            data.controllength = String.Empty
-            controllength = 0
-            data.springassist = String.Empty
-            data.charger = String.Empty
-            data.extensioncable = String.Empty
-            data.supply = String.Empty
-            data.drycontact = String.Empty
-            data.sidechannel = String.Empty
-
-            If Not (bottomname = "Flat" OrElse bottomname = "Flat Mohair") Then
-                data.bottomoption = String.Empty
-            End If
-            If bottomname = "Flat Mohair" Then data.bottomoption = "Fabric on Front"
-
-            linearmetre = width / 1000
-            squaremetre = width * drop / 1000000
-
-            Dim tubeIstilah As String = String.Empty
-            If data.companyid = "2" Then
-                tubeIstilah = String.Empty
-
-                If tubename = "N/A" Then tubeIstilah = "Standard"
                 If tubename = "Standard" Then tubeIstilah = "Standard"
                 If tubename.Contains("Gear Reduction") Then tubeIstilah = "Gear Reduction"
                 If tubename.Contains("Sunboss") Then tubeIstilah = "Sunboss"
@@ -13130,6 +13009,7 @@ Partial Class Order_Method
         If Not String.IsNullOrEmpty(data.headerid) Then orderstatus = orderClass.GetOrderStatus(data.headerid)
 
         Dim qty As Integer
+        Dim drop As Integer
         Dim width As Integer
         Dim markup As Integer
 
@@ -13140,13 +13020,37 @@ Partial Class Order_Method
 
         If data.rolename = "Customer" AndAlso Not orderstatus = "Unsubmitted" Then Return "THIS ORDER HAS ALREADY BEEN SUBMITTED. YOU ARE UNABLE TO PROCEED WITH THIS ACTION !"
 
+        Dim bottomname As String = String.Empty
+        If Not String.IsNullOrEmpty(data.bottomtype) Then bottomname = orderClass.GetBottomName(data.bottomtype)
+
         If String.IsNullOrEmpty(data.blindtype) Then Return "PART TYPE IS REQUIRED !"
         If String.IsNullOrEmpty(data.colourtype) Then Return "PRODUCT IS REQUIRED !"
         If String.IsNullOrEmpty(data.qty) Then Return "QTY IS REQUIRED !"
         If Not Integer.TryParse(data.qty, qty) OrElse qty <= 0 Then Return "PLEASE CHECK YOUR QTY !"
-        If blindName = "Bottom Rail" Then
+        If blindname = "Skin Only" Then
+            If String.IsNullOrEmpty(data.fabrictype) Then Return "FABRIC TYPE IS REQUIRED !"
+            If String.IsNullOrEmpty(data.fabriccolour) Then Return "FABRIC COLOUR IS REQUIRED !"
+            If productname = "Skin Only + Tube" OrElse productname = "Skin Only + Tube + Bottom Rail" Then
+                If String.IsNullOrEmpty(data.parttube) Then Return "TUBE TYPE IS REQUIRED !"
+            End If
+            If productname = "Skin Only + Tube + Bottom Rail" OrElse productname = "Skin Only + Bottom Rail" Then
+                If String.IsNullOrEmpty(data.bottomtype) Then Return "BOTTOM TYPE IS REQUIRED !"
+                If String.IsNullOrEmpty(data.bottomcolour) Then
+                    If bottomname = "Trim" Then Return "TRIM STYLE IS REQUIRED !"
+                    Return "BOTTOM COLOUR IS REQUIRED !"
+                End If
+                If bottomname = "Flat" Then
+                    If String.IsNullOrEmpty(data.bottomoption) Then Return "BOTTOM OPTION FOR FLAT IS REQUIRED !"
+                End If
+            End If
+        End If
+        If blindname = "Bottom Rail" OrElse blindname = "Skin Only" Then
             If String.IsNullOrEmpty(data.width) Then Return "WIDTH IS REQUIRED !"
             If Not Integer.TryParse(data.width, width) OrElse width <= 0 Then Return "PLEASE CHECK YOUR WIDTH !"
+        End If
+        If blindname = "Skin Only" Then
+            If String.IsNullOrEmpty(data.drop) Then Return "DROP IS REQUIRED !"
+            If Not Integer.TryParse(data.drop, drop) OrElse drop <= 0 Then Return "PLEASE CHECK YOUR DROP !"
         End If
         If Not String.IsNullOrEmpty(data.notes) Then
             If data.notes.IndexOfAny({","c, "&"c, "`"c, "'"c}) >= 0 OrElse data.notes.Contains("&=") OrElse data.notes.Contains("&+") Then
@@ -13170,9 +13074,15 @@ Partial Class Order_Method
                         thisCmd.Parameters.AddWithValue("@Id", itemid)
                         thisCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
                         thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                        thisCmd.Parameters.AddWithValue("@FabricId", If(String.IsNullOrEmpty(data.fabrictype), CType(DBNull.Value, Object), data.fabrictype))
+                        thisCmd.Parameters.AddWithValue("@FabricColourId", If(String.IsNullOrEmpty(data.fabriccolour), CType(DBNull.Value, Object), data.fabriccolour))
+                        thisCmd.Parameters.AddWithValue("@BottomId", If(String.IsNullOrEmpty(data.bottomtype), CType(DBNull.Value, Object), data.bottomtype))
+                        thisCmd.Parameters.AddWithValue("@BottomColourId", If(String.IsNullOrEmpty(data.bottomcolour), CType(DBNull.Value, Object), data.bottomcolour))
                         thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                        thisCmd.Parameters.AddWithValue("@PartTube", data.parttube)
+                        thisCmd.Parameters.AddWithValue("@FlatOption", data.bottomoption)
                         thisCmd.Parameters.AddWithValue("@Width", width)
-                        thisCmd.Parameters.AddWithValue("@Drop", 0)
+                        thisCmd.Parameters.AddWithValue("@Drop", drop)
                         thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
                         thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
                         thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
@@ -13201,9 +13111,15 @@ Partial Class Order_Method
                     thisCmd.CommandType = CommandType.StoredProcedure
                     thisCmd.Parameters.AddWithValue("@Id", itemid)
                     thisCmd.Parameters.AddWithValue("@ProductId", data.colourtype)
+                    thisCmd.Parameters.AddWithValue("@FabricId", If(String.IsNullOrEmpty(data.fabrictype), CType(DBNull.Value, Object), data.fabrictype))
+                    thisCmd.Parameters.AddWithValue("@FabricColourId", If(String.IsNullOrEmpty(data.fabriccolour), CType(DBNull.Value, Object), data.fabriccolour))
+                    thisCmd.Parameters.AddWithValue("@BottomId", If(String.IsNullOrEmpty(data.bottomtype), CType(DBNull.Value, Object), data.bottomtype))
+                    thisCmd.Parameters.AddWithValue("@BottomColourId", If(String.IsNullOrEmpty(data.bottomcolour), CType(DBNull.Value, Object), data.bottomcolour))
                     thisCmd.Parameters.AddWithValue("@PriceProductGroupId", If(String.IsNullOrEmpty(priceproductgroup), CType(DBNull.Value, Object), priceproductgroup))
+                    thisCmd.Parameters.AddWithValue("@PartTube", data.parttube)
+                    thisCmd.Parameters.AddWithValue("@FlatOption", data.bottomoption)
                     thisCmd.Parameters.AddWithValue("@Width", width)
-                    thisCmd.Parameters.AddWithValue("@Drop", 0)
+                    thisCmd.Parameters.AddWithValue("@Drop", drop)
                     thisCmd.Parameters.AddWithValue("@LinearMetre", linearmetre)
                     thisCmd.Parameters.AddWithValue("@SquareMetre", squaremetre)
                     thisCmd.Parameters.AddWithValue("@TotalItems", totalitems)
@@ -14754,38 +14670,61 @@ Partial Class Order_Method
         Dim controlId As String = detailData("ControlType").ToString()
         Dim designName As String = detailData("DesignName").ToString()
 
-        Dim itemDetail As New Dictionary(Of String, Object)
+        Dim itemData As New Dictionary(Of String, Object)
         For Each col As DataColumn In detailData.Table.Columns
-            itemDetail(col.ColumnName) = detailData(col.ColumnName)
+            itemData(col.ColumnName) = detailData(col.ColumnName)
         Next
 
-        Dim blindReq As New JSONList With {.type = "BlindType", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-        Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
-
         Dim result As New Dictionary(Of String, Object) From {
-            {"ItemData", itemDetail},
-            {"BlindTypes", ListData(blindReq)},
-            {"ColourTypes", ListData(colourReq)}
+            {"ItemData", itemData}
         }
 
-        If designName = "Venetian Part" Then
+        If designName = "Roller Part" Then
+            Dim fabricId As String = detailData("FabricId").ToString()
+            Dim bottomId As String = detailData("BottomId").ToString()
+
+            Dim blindReq As New JSONList With {.type = "BlindTypeRoller", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim controlReq As New JSONList With {.type = "ControlTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim tubeReq As New JSONList With {.type = "TubeTypeRoller", .blindtype = blindId, .companydetailid = companyDetailId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim colourReq As New JSONList With {.type = "ProductName", .blindtype = blindId, .companydetailid = companyDetailId, .tubetype = tubeId, .controltype = controlId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
             Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
 
-            Dim valanceTypeReq As New JSONList With {.type = "ValanceType_Part", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricReq As New JSONList With {.type = "FabricTypeByDesign", .designtype = designId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+            Dim fabricColourReq As New JSONList With {.type = "FabricColour", .fabrictype = fabricId, .companydetailid = companyDetailId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
 
+            Dim bottomReq As New JSONList With {.type = "BottomType", .designtype = designId, .companydetailid = companyDetailId, .tubetype = tubeId, .action = action}
+            Dim bottomColourReq As New JSONList With {.type = "BottomColour", .bottomtype = bottomId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+            result("BlindTypes") = ListData(blindReq)
+            result("ControlTypes") = ListData(controlReq)
+            result("TubeTypes") = ListData(tubeReq)
+            result("ColourTypes") = ListData(colourReq)
             result("Mountings") = ListData(mountingReq)
-            result("ValanceTypes") = ListData(valanceTypeReq)
+            result("Fabrics") = ListData(fabricReq)
+            result("FabricColours") = ListData(fabricColourReq)
+            result("Bottoms") = ListData(bottomReq)
+            result("BottomColours") = ListData(bottomColourReq)
         End If
-        If designName = "Skyline Part Express" Then
-            Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
 
-            result("PartColours") = ListData(partColour)
-        End If
-        If designName = "Skyline Part Ocean" Then
-            Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+        'If designName = "Venetian Part" Then
+        '    Dim mountingReq As New JSONList With {.type = "Mounting", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
 
-            result("PartColours") = ListData(partColour)
-        End If
+        '    Dim valanceTypeReq As New JSONList With {.type = "ValanceType_Part", .blindtype = blindId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+        '    result("Mountings") = ListData(mountingReq)
+        '    result("ValanceTypes") = ListData(valanceTypeReq)
+        'End If
+        'If designName = "Skyline Part Express" Then
+        '    Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+        '    result("PartColours") = ListData(partColour)
+        'End If
+        'If designName = "Skyline Part Ocean" Then
+        '    Dim partColour As New JSONList With {.type = "PartColour_Skyline", .designtype = designId, .blindtype = blindId, .colourtype = productId, .orderstatus = orderStatus, .rolename = roleAccess, .action = action}
+
+        '    result("PartColours") = ListData(partColour)
+        'End If
 
         Return result
     End Function
@@ -15170,8 +15109,9 @@ Public Class ProccessData
     Public Property topplasticqty As String
     Public Property notes As String
     Public Property markup As String
-    Public Property sellprice As Decimal
-    Public Property buyprice As Decimal
+
+    ' PART
+    Public Property parttube As String
 End Class
 
 Public Class JSONList

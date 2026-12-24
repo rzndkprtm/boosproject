@@ -1,7 +1,12 @@
-﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Invoice.aspx.vb" Inherits="Order_Detail_Invoice" MasterPageFile="~/Site.master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Order Invoice" %>
+﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Factory.aspx.vb" Inherits="Order_Detail_Invoice_Factory" MasterPageFile="~/Site.master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Order Invoice Factory" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <style>
+        .order-info-card { background: #fff; border: 1px solid #e9ecef; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+        .order-info-title { font-size: 1rem; font-weight: 600; color: #344054; margin-bottom: 1rem; }
+        .order-info-item { padding: 0.25rem 0; }
+        .order-info-label { display: block; font-size: 0.78rem; font-weight: 600; color: #98a2b3; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.35rem; }
+        .order-info-value { display: block; font-size: 0.95rem; font-weight: 600; color: #344054; word-break: break-word; }
         .invoice-card { border: 1px solid #e9ecef; border-radius: 10px; overflow: hidden; }
         .invoice-card .card-header { background-color: #fff; border-bottom: 1px solid #e9ecef; padding: 1.25rem 1.5rem; }
         .invoice-card .card-title { margin-bottom: 0; font-size: 1.1rem; font-weight: 600; }
@@ -13,12 +18,16 @@
         .invoice-table td { padding: 0.8rem 1rem; vertical-align: middle; }
         .invoice-table tbody tr:hover { background-color: #f8faff; }
         .invoice-table input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; vertical-align: middle; }
-        .invoice-card .card-footer { background-color: #fff; border-top: 1px solid #e9ecef; padding: 1rem 1.5rem; }
-        .invoice-actions { display: flex; justify-content: flex-start; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-        .invoice-actions .btn { min-width: 150px; font-weight: 500; padding: 0.65rem 1rem; border-radius: 6px; }
         .invoice-empty { text-align: center; color: #98a2b3; padding: 1.5rem !important; }
-        @media (max-width: 576px) { .invoice-card .card-header, .invoice-card .card-body, .invoice-card .card-footer { padding: 1rem; } .invoice-actions { flex-direction: column; align-items: stretch; } .invoice-actions .btn { width: 100%; } }
         .invoice-divider { border: 0; border-top: 1px solid #e9ecef; margin: 1.75rem 0; opacity: 1; }
+        .price-type-section { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin-bottom: 1rem; }
+        .price-type-section label { font-size: 0.85rem; font-weight: 600; color: #344054; margin-bottom: 0; white-space: nowrap; }
+        .price-type-section select { width: 160px; }        
+        @media (max-width: 576px) {
+            .order-info-card { padding: 1rem; }
+            .invoice-card .card-header, .invoice-card .card-body { padding: 1rem; }
+        }
+        @media (max-width: 576px) { .price-type-section { justify-content: space-between; } .price-type-section select { width: 140px; } }
     </style>
     <div class="page-heading">
         <div class="page-title">
@@ -33,6 +42,7 @@
                             <li class="breadcrumb-item"><a runat="server" href="~/">Home</a></li>
                             <li class="breadcrumb-item"><a runat="server" href="~/order">Order</a></li>
                             <li class="breadcrumb-item"><a href='<%= ResolveUrl("~/order/detail?orderid=" & lblHeaderId.Text) %>'>Detail</a></li>
+                            <li class="breadcrumb-item"><a href='<%= ResolveUrl("~/order/detail/invoice?orderid=" & lblHeaderId.Text) %>'>Invoice</a></li>
                             <li class="breadcrumb-item active" aria-current="page"><%: Page.Title %></li>
                         </ol>
                     </nav>
@@ -41,14 +51,10 @@
         </div>
     </div>
     <div class="page-content">
-        <section class="row mb-3">
+        <section class="row mb-3" runat="server" id="divError">
             <div class="col-12">
-                <div class="row mb-2" runat="server" id="divError">
-                    <div class="col-12">
-                        <div class="alert alert-danger mb-0" role="alert">
-                            <span runat="server" id="msgError"></span>
-                        </div>
-                    </div>
+                <div class="alert alert-danger mb-0" role="alert">
+                    <span runat="server" id="msgError"></span>
                 </div>
             </div>
         </section>
@@ -57,7 +63,55 @@
                 <div class="d-flex justify-content-end align-items-center gap-2 mb-3 flex-wrap">
                     <a href="javascript:void(0);" runat="server" id="aDownloadInvoice" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoice">Download Invoice</a>
                     <a href="javascript:void(0);" runat="server" id="aPreviewInvoice" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#modalPreviewInvoice">Preview Invoice</a>
-                    <a href="javascript:void(0);" runat="server" id="aSendInvoice" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#modalSendInvoice">Send Invoice</a>
+                </div>
+                <div class="price-type-section" runat="server" id="divPriceType">
+                    <label for="<%= ddlPriceType.ClientID %>">
+                        <i class="bi bi-currency-dollar me-1"></i>Price Type
+                    </label>
+                    <asp:DropDownList runat="server" ID="ddlPriceType" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlPriceType_SelectedIndexChanged">
+                        <asp:ListItem Value="Sell" Text="Sell"></asp:ListItem>
+                        <asp:ListItem Value="Buy" Text="Buy"></asp:ListItem>
+                        <asp:ListItem Value="Factory" Text="Factory" Selected="True"></asp:ListItem>
+                    </asp:DropDownList>
+                </div>
+                <div class="order-info-card">
+                    <div class="order-info-title">
+                        <i class="bi bi-info-circle me-2 text-primary"></i>Order Information
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6 col-lg-2">
+                            <div class="order-info-item">
+                                <span class="order-info-label">Order ID</span>
+                                <span class="order-info-value">
+                                    <asp:Label runat="server" ID="lblOrderId"></asp:Label>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-4">
+                            <div class="order-info-item">
+                                <span class="order-info-label">Customer Name</span>
+                                <span class="order-info-value">
+                                    <asp:Label runat="server" ID="lblCustomerName"></asp:Label>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="order-info-item">
+                                <span class="order-info-label">Order Number</span>
+                                <span class="order-info-value">
+                                    <asp:Label runat="server" ID="lblOrderNumber"></asp:Label>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="order-info-item">
+                                <span class="order-info-label">Order Name</span>
+                                <span class="order-info-value">
+                                    <asp:Label runat="server" ID="lblOrderName"></asp:Label>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="card invoice-card">
                     <div class="card-header">
@@ -66,12 +120,16 @@
                                 <h4 class="card-title">Invoice Form</h4>
                                 <small class="text-muted">Enter the invoice number and select the items to include.</small>
                             </div>
+                            <div>
+                                <a href="javascript:void(0);" runat="server" id="aUpdateInvoiceData" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#modalUpdateInvoice">Update Data Invoice</a>
+                                <asp:Button runat="server" ID="btnDone" CssClass="btn btn-success" Text="Finish" OnClick="btnDone_Click" />
+                            </div>
                         </div>
                     </div>
                     <div class="card-body">
                         <div class="invoice-form-section mt-3">
                             <div class="row">
-                                <div class="col-12 col-md-6 col-lg-5">
+                                <div class="col-12 col-sm-12 col-lg-7">
                                     <label class="form-label" for="<%= txtInvoiceNumber.ClientID %>">Invoice Number</label>
                                     <div class="input-group">
                                         <asp:TextBox runat="server" ID="txtInvoiceNumber" CssClass="form-control" placeholder="Enter invoice number..." autocomplete="off" ReadOnly="false"></asp:TextBox>
@@ -114,7 +172,7 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="PRICE">
                                         <ItemTemplate>
-                                            <%# ItemCosting(Eval("Id").ToString(), "SellPrice") %>
+                                            <%# ItemCosting(Eval("Id").ToString()) %>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                 </Columns>
@@ -126,103 +184,102 @@
         </section>
     </div>
     <div class="modal fade text-left" id="modalDownloadInvoice" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">Download Invoice</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title white">Download Invoice</h5>
                 </div>
-                <div class="modal-body">
-                    <div class="row mb-2">
-                        <div class="col-12 form-group">
-                            <label class="form-label">File Type</label>
-                            <asp:DropDownList runat="server" ID="ddlDownloadFile" CssClass="form-select">
-                                <asp:ListItem Value="pdf" Text="PDF"></asp:ListItem>
-                                <asp:ListItem Value="csv" Text="CSV"></asp:ListItem>
-                            </asp:DropDownList>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 form-group">
-                            <label class="form-label">Customer</label>
-                            <asp:DropDownList runat="server" ID="ddlDownloadInvoice" CssClass="form-select">
-                                <asp:ListItem Value="Default" Text="Default"></asp:ListItem>
-                                <asp:ListItem Value="Primary" Text="Primary Customer"></asp:ListItem>
-                            </asp:DropDownList>
-                        </div>
-                    </div>
+                <div class="modal-body text-center py-4">
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
                 </div>
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnDownloadInvoice" CssClass="btn btn-primary" Text="Download" OnClick="btnDownloadInvoice_Click" />
+                    <asp:Button runat="server" ID="btnDownloadInvoice" CssClass="btn btn-primary" Text="Download" OnClick="btnDownloadInvoice_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
                 </div>
             </div>
         </div>
     </div>
     <div class="modal fade text-left" id="modalPreviewInvoice" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">Preview Invoice</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-header bg-info">
+                    <h5 class="modal-title white">Preview Invoice</h5>
                 </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12 form-group">
-                            <label class="form-label">Customer</label>
-                            <asp:DropDownList runat="server" ID="ddlPreviewInvoice" CssClass="form-select">
-                                <asp:ListItem Value="Default" Text="Default"></asp:ListItem>
-                                <asp:ListItem Value="Primary" Text="Primary Customer"></asp:ListItem>
-                            </asp:DropDownList>
-                        </div>
-                    </div>
+                <div class="modal-body text-center py-4">
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
                 </div>
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnPreviewInvoice" CssClass="btn btn-primary" Text="Preview" OnClick="btnPreviewInvoice_Click" />
+                    <asp:Button runat="server" ID="btnPreviewInvoice" CssClass="btn btn-info" Text="Preview" OnClick="btnPreviewInvoice_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
                 </div>
             </div>
         </div>
     </div>
-    <div class="modal fade text-left" id="modalSendInvoice" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
+    <div class="modal fade text-left" id="modalUpdateInvoice" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">Send Invoice</h4>
+                    <h4 class="modal-title">Update Invoice Data</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row mb-3" runat="server" id="divPrimary">
+                    <div class="row mb-2">
                         <div class="col-12 form-group">
-                            <label class="form-label">Customer</label>
-                            <asp:DropDownList runat="server" ID="ddlSendInvoiceCustomer" CssClass="form-select">
-                                <asp:ListItem Text="Default" Value=""></asp:ListItem>
-                                <asp:ListItem Text="Primary Customer" Value="Primary Customer"></asp:ListItem>
+                            <label class="form-label">Invoice Number</label>
+                            <asp:TextBox runat="server" ID="txtUpdateInvoiceNumber" CssClass="form-control" placeholder="Invoice Number ..." autocomplete="off"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-12 form-group">
+                            <label class="form-label">Collector</label>
+                            <asp:DropDownList runat="server" ID="ddlUpdateCollector" CssClass="form-select"></asp:DropDownList>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6 form-group">
+                            <label class="form-label">Invoice Date</label>
+                            <asp:TextBox runat="server" ID="txtUpdateInvoiceDate" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                        </div>
+                        <div class="col-6 form-group">
+                            <label class="form-label">Due Date</label>
+                            <asp:TextBox runat="server" ID="txtUpdateDueDate" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                        </div>                        
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6 form-group">
+                            <label class="form-label">Payment Status</label>
+                            <asp:DropDownList runat="server" ID="ddlUpdatePayment" CssClass="form-select">
+                                <asp:ListItem Value="0" Text="Unpaid"></asp:ListItem>
+                                <asp:ListItem Value="1" Text="Paid"></asp:ListItem>
                             </asp:DropDownList>
                         </div>
-                    </div>
-                    <div class="row mb-2">
-                        <div class="col-12 form-group">
-                            <label class="form-label">To</label>
-                            <asp:TextBox runat="server" ID="txtSendInvoiceTo" CssClass="form-control" placeholder="Customer Email ..." autocomplete="off"></asp:TextBox>
+                        <div class="col-6 form-group">
+                            <label class="form-label">Payment Date</label>
+                            <asp:TextBox runat="server" ID="txtUpdatePaymentDate" TextMode="Date" CssClass="form-control"></asp:TextBox>
                         </div>
                     </div>
-                    <div class="row mb-2">
-                        <div class="col-12 col-sm-12 col-lg-6 form-group">
-                            <label class="form-label">CC Customer</label>
-                            <asp:TextBox runat="server" ID="txtSendInvoiceCCCustomer" TextMode="MultiLine" CssClass="form-control" Height="135px" placeholder="CC Customer ..." autocomplete="off" style="resize:none;"></asp:TextBox>
-                            <p><small class="text-muted">* Please enter the required email address in a new line.</small></p>
-                        </div>
-                        <div class="col-12 col-sm-12 col-lg-6 form-group">
-                            <label class="form-label">CC Staff</label>
-                            <asp:TextBox runat="server" ID="txtSendInvoiceCCStaff" TextMode="MultiLine" CssClass="form-control"  Height="135px" placeholder="CC ..." autocomplete="off" style="resize:none;"></asp:TextBox>
-                            <p><small class="text-muted">* Please enter the required email address in a new line.</small></p>
+                    <div class="row" runat="server" id="divErrorUpdateInvoice">
+                        <div class="col-12">
+                            <div class="alert alert-danger">
+                                <span runat="server" id="msgErrorUpdateInvoice"></span>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnSendInvoice" CssClass="btn btn-primary" Text="Submit" OnClick="btnSendInvoice_Click" />
+                    <asp:Button runat="server" ID="btnUpdateInvoice" CssClass="btn btn-primary" Text="Submit" OnClick="btnUpdateInvoice_Click" OnClientClick="return showWaiting();" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade text-center" id="modalWaiting" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -233,40 +290,9 @@
         <asp:Label runat="server" ID="lblOrderStatus"></asp:Label>
         <asp:Label runat="server" ID="lblOrderPaid"></asp:Label>
         <asp:Label runat="server" ID="lblCustomerId"></asp:Label>
-        <asp:Label runat="server" ID="lblCustomerName"></asp:Label>
-        <asp:Label runat="server" ID="lblCustomerLevel"></asp:Label>
-        <asp:Label runat="server" ID="lblCustomerPrimaryId"></asp:Label>
         <asp:Label runat="server" ID="lblCompanyId"></asp:Label>
     </div>
     <script type="text/javascript">
-        document.getElementById('<%= ddlSendInvoiceCustomer.ClientID %>').addEventListener('change', function () {
-            var customerId = '<%= lblCustomerId.Text %>';
-            var primaryId = '<%= lblCustomerPrimaryId.Text %>';
-            var companyId = '<%= lblCompanyId.Text %>';
-
-            if (this.value === 'Primary Customer' && primaryId !== '') {
-                customerId = primaryId;
-            }
-            fetch('<%= ResolveUrl("~/order/detail/invoice.aspx") %>/BindDataEmail', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json; charset=utf-8' },
-                body: JSON.stringify({
-                    customerId: customerId,
-                    companyId: companyId
-                })
-            }).then(response => response.json()).then(result => {
-                if (result.d.success) {
-                    document.getElementById('<%= txtSendInvoiceTo.ClientID %>').value = result.d.emailTo;
-                    document.getElementById('<%= txtSendInvoiceCCCustomer.ClientID %>').value = result.d.ccCustomer;
-                    document.getElementById('<%= txtSendInvoiceCCStaff.ClientID %>').value = result.d.ccStaff;
-                } else {
-                    alert(result.d.message);
-                }
-            }).catch(error => {
-                console.error('Bind Email Error:', error);
-                alert('Unable to load customer email.');
-            });
-        });
         function ApplyInvoiceNumber() {
             var invoiceNumber = document.getElementById('<%= txtInvoiceNumber.ClientID %>').value.trim();
             var headerId = new URLSearchParams(window.location.search).get('orderid');
@@ -286,13 +312,10 @@
             btn.innerText = 'Applying...';
             status.innerHTML = '';
 
-            fetch('<%= ResolveUrl("~/order/detail/invoice.aspx") %>/UpdateInvoiceNumber', {
+            fetch('<%= ResolveUrl("~/order/detail/invoice/factory.aspx") %>/UpdateInvoiceNumber', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json; charset=utf-8'},
-                body: JSON.stringify({
-                    headerId: headerId,
-                    invoiceNumber: invoiceNumber
-                })
+                body: JSON.stringify({headerId: headerId, invoiceNumber: invoiceNumber})
             }).then(async response => {
                 var responseText = await response.text();
                 if (!response.ok) {
@@ -301,6 +324,8 @@
                 return JSON.parse(responseText);
             }).then(result => {
                 if (result.d.success) {
+                    document.getElementById('<%= txtUpdateInvoiceNumber.ClientID %>').value = invoiceNumber;
+
                     status.innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Updated successfully.</span>';
                 } else {
                     status.innerHTML = '<span class="text-danger">' + result.d.message + '</span>';
@@ -313,7 +338,21 @@
                 btn.innerText = 'Apply';
             });
         }
-        ["modalDownloadInvoice", "modalSendInvoice"].forEach(id => {
+        function showUdpateInvoice() {
+            $("#modalUpdateInvoice").modal("show");
+        }
+        function showWaiting(hideModal = null) {
+            $("#modalWaiting").modal("show");
+            setTimeout(function () {
+                $("#modalWaiting").modal("hide");
+                if (hideModal) {
+                    $(`#${hideModal}`).modal("hide");
+                }
+            }, 1000);
+
+            return true;
+        }
+        ["modalDownloadInvoice", "modalPreviewInvoice", "modalUpdateInvoice", "modalWaiting"].forEach(id => {
             document.getElementById(id).addEventListener("hide.bs.modal", () => {
                 document.activeElement.blur();
                 document.body.focus();

@@ -33,10 +33,6 @@ Partial Class Order_Detail_Default
             btnPreview.OnClientClick = "window.open('view?action=jobsheet&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
             btnSuratJalan.OnClientClick = "window.open('view?action=suratjalan&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
 
-            btnPreviewInvoice.OnClientClick = "window.open('view?action=invoice&boosid=" & lblHeaderId.Text & "&customerid=" & lblCustomerId.Text & "','_blank'); return false;"
-            btnPreviewInvoicePrimary.OnClientClick = "window.open('view?action=invoice&boosid=" & lblHeaderId.Text & "&customerid=" & lblCustomerPrimaryId.Text & "','_blank'); return false;"
-
-            btnPreviewInvoiceTrader.OnClientClick = "window.open('view?action=invoicetrader&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
             btnPreviewJob.OnClientClick = "window.open('view?action=joborder&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
 
             Dim quoteString As String = "window.open('view?action=quote&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
@@ -1201,444 +1197,16 @@ Partial Class Order_Detail_Default
 
     Protected Sub btnInvoiceOrder_Click(sender As Object, e As EventArgs)
         url = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
-        Response.Redirect(url, False)
-    End Sub
-
-    Protected Sub btnSendInvoice_Click(sender As Object, e As EventArgs)
-        MessageError_SendInvoice(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showSendInvoice(); };"
-        Try
-            If String.IsNullOrEmpty(txtSendInvoiceTo.Text) Then
-                MessageError_SendInvoice(True, "CUSTOMER EMAIL TO IS REQUIRED !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showSendInvoice", thisScript, True)
-                Exit Sub
-            End If
-
-            Dim isValidEmail As Boolean = orderClass.IsValidEmail(txtSendInvoiceTo.Text)
-            If IsValid = False Then
-                MessageError_SendInvoice(True, "PLEASE CHECK YOUR CUSTOMER EMAIL TO !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showSendInvoice", thisScript, True)
-                Exit Sub
-            End If
-
-            Dim ccCustomer As String = String.Empty
-            If Not String.IsNullOrEmpty(txtSendInvoiceCCCustomer.Text) Then
-                Dim raw As String = txtSendInvoiceCCCustomer.Text
-                Dim lines As String() = raw.Split(New String() {vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
-
-                Dim cleanedEmails As New List(Of String)
-                For Each line As String In lines
-                    Dim email As String = line.Trim()
-                    If email <> "" Then cleanedEmails.Add(email)
-                Next
-                ccCustomer = String.Join(";", cleanedEmails)
-            End If
-
-            Dim ccStaff As String = String.Empty
-            If Not String.IsNullOrEmpty(txtSendInvoiceCCStaff.Text) Then
-                Dim raw As String = txtSendInvoiceCCStaff.Text
-                Dim lines As String() = raw.Split(New String() {vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
-
-                Dim cleanedEmails As New List(Of String)
-                For Each line As String In lines
-                    Dim email As String = line.Trim()
-                    If email <> "" Then cleanedEmails.Add(email)
-                Next
-                ccStaff = String.Join(";", cleanedEmails)
-            End If
-
-            If msgErrorSendInvoice.InnerText = "" Then
-                Using thisConn As New SqlConnection(myConn)
-                    If lblOrderStatus.Text = "Waiting Proforma" OrElse lblOrderStatus.Text = "Pending Payment" Then
-                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Proforma Sent', Collector=@Collector, InvoiceDate=GETDATE(), DueDate=DATEADD(DAY, 14, GETDATE()) WHERE Id=@Id;", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                            thisCmd.Parameters.AddWithValue("@Collector", Session("LoginId").ToString())
-                            thisConn.Open()
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-                    End If
-                    If lblOrderStatus.Text = "Shipped Out" Then
-                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Collector=@Collector, InvoiceDate=GETDATE(), DueDate=DATEADD(DAY, 14, GETDATE()) WHERE Id=@Id;", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                            thisCmd.Parameters.AddWithValue("@Collector", Session("LoginId").ToString())
-                            thisConn.Open()
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-                    End If
-                End Using
-
-                Dim mailingClass As New MailingClass
-                mailingClass.SendInvoice(lblHeaderId.Text, lblCustomerId.Text, Session("LoginId").ToString(), txtSendInvoiceTo.Text, ccCustomer, ccStaff, "All", String.Empty)
-
-                dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Send Invoice"}
-                orderClass.Logs(dataLog)
-
-                url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
-                Response.Redirect(url, False)
-            End If
-        Catch ex As Exception
-            MessageError_SendInvoice(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_SendInvoice(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showSendInvoice", thisScript, True)
-        End Try
-    End Sub
-
-    Protected Sub btnSendInvoicePrimary_Click(sender As Object, e As EventArgs)
-        MessageError_SendInvoicePrimary(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showSendInvoicePrimary(); };"
-        Try
-            If String.IsNullOrEmpty(txtSendInvoiceTo.Text) Then
-                MessageError_SendInvoicePrimary(True, "CUSTOMER EMAIL TO IS REQUIRED !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showSendInvoicePrimary", thisScript, True)
-                Exit Sub
-            End If
-
-            Dim isValidEmail As Boolean = orderClass.IsValidEmail(txtSendInvoiceTo.Text)
-            If IsValid = False Then
-                MessageError_SendInvoicePrimary(True, "PLEASE CHECK YOUR CUSTOMER EMAIL TO !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showSendInvoicePrimary", thisScript, True)
-                Exit Sub
-            End If
-
-            Dim ccCustomer As String = String.Empty
-            If Not String.IsNullOrEmpty(txtSendInvoiceCCCustomer.Text) Then
-                Dim raw As String = txtSendInvoiceCCCustomer.Text
-                Dim lines As String() = raw.Split(New String() {vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
-
-                Dim cleanedEmails As New List(Of String)
-                For Each line As String In lines
-                    Dim email As String = line.Trim()
-                    If email <> "" Then cleanedEmails.Add(email)
-                Next
-                ccCustomer = String.Join(";", cleanedEmails)
-            End If
-
-            Dim ccStaff As String = String.Empty
-            If Not String.IsNullOrEmpty(txtSendInvoiceCCStaff.Text) Then
-                Dim raw As String = txtSendInvoiceCCStaff.Text
-                Dim lines As String() = raw.Split(New String() {vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
-
-                Dim cleanedEmails As New List(Of String)
-                For Each line As String In lines
-                    Dim email As String = line.Trim()
-                    If email <> "" Then cleanedEmails.Add(email)
-                Next
-                ccStaff = String.Join(";", cleanedEmails)
-            End If
-
-            If msgErrorSendInvoice.InnerText = "" Then
-                Using thisConn As New SqlConnection(myConn)
-                    If lblOrderStatus.Text = "Waiting Proforma" OrElse lblOrderStatus.Text = "Pending Payment" Then
-                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Proforma Sent', Collector=@Collector, InvoiceDate=GETDATE(), DueDate=DATEADD(DAY, 14, GETDATE()) WHERE Id=@Id;", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                            thisCmd.Parameters.AddWithValue("@Collector", Session("LoginId").ToString())
-                            thisConn.Open()
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-                    End If
-                    If lblOrderStatus.Text = "Shipped Out" Then
-                        Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Collector=@Collector, InvoiceDate=GETDATE(), DueDate=DATEADD(DAY, 14, GETDATE()) WHERE Id=@Id;", thisConn)
-                            thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                            thisCmd.Parameters.AddWithValue("@Collector", Session("LoginId").ToString())
-                            thisConn.Open()
-                            thisCmd.ExecuteNonQuery()
-                        End Using
-                    End If
-                End Using
-
-                Dim mailingClass As New MailingClass
-                mailingClass.SendInvoice(lblHeaderId.Text, lblCustomerPrimaryId.Text, Session("LoginId").ToString(), txtSendInvoiceTo.Text, ccCustomer, ccStaff, "All", String.Empty)
-
-                dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Send Invoice"}
-                orderClass.Logs(dataLog)
-
-                url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
-                Response.Redirect(url, False)
-            End If
-        Catch ex As Exception
-            MessageError_SendInvoicePrimary(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_SendInvoicePrimary(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showSendInvoicePrimary", thisScript, True)
-        End Try
-    End Sub
-
-    Protected Sub btnDownloadInvoice_Click(sender As Object, e As EventArgs)
-        MessageError(False, String.Empty)
-        Try
-            Dim invoiceClass As New InvoiceClass
-            Dim pdfBytes As Byte() = invoiceClass.BindContent("All", lblHeaderId.Text, lblCustomerId.Text, String.Empty)
-            If lblCompanyId.Text = "3" Then
-                pdfBytes = invoiceClass.BindContent_Local("All", lblHeaderId.Text, String.Empty)
-            End If
-
-            Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", lblInvoiceNumber.Text.ToUpper().Replace(",", ""), lblCustomerName.Text.ToUpper().Replace(",", ""))
-
-            Response.Clear()
-            Response.ContentType = "application/pdf"
-            Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName & "")
-            Response.BinaryWrite(pdfBytes)
-            Response.Flush()
-            Response.End()
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-                If Session("RoleName") = "Customer" Then
-                    MessageError(True, "PLEASE CONTACT YOUR CUSTOMER SERVICE !")
-                End If
-            End If
-        End Try
-    End Sub
-
-    Protected Sub btnDownloadInvoicePrimary_Click(sender As Object, e As EventArgs)
-        MessageError(False, String.Empty)
-        Try
-            Dim invoiceClass As New InvoiceClass
-            Dim pdfBytes As Byte() = invoiceClass.BindContent("All", lblHeaderId.Text, lblCustomerPrimaryId.Text, String.Empty)
-            If lblCompanyId.Text = "3" Then
-                pdfBytes = invoiceClass.BindContent_Local("All", lblHeaderId.Text, String.Empty)
-            End If
-
-            Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", lblInvoiceNumber.Text.ToUpper().Replace(",", ""), lblCustomerName.Text.ToUpper().Replace(",", ""))
-
-            Response.Clear()
-            Response.ContentType = "application/pdf"
-            Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName & "")
-            Response.BinaryWrite(pdfBytes)
-            Response.Flush()
-            Response.End()
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-                If Session("RoleName") = "Customer" Then
-                    MessageError(True, "PLEASE CONTACT YOUR CUSTOMER SERVICE !")
-                End If
-            End If
-        End Try
-    End Sub
-
-    Protected Sub btnDownloadInvoiceCSV_Click(sender As Object, e As EventArgs)
-        MessageError(False, String.Empty)
-        Try
-            If lblCompanyId.Text = "3" Then
-                MessageError(True, "SORRY, THIS FEATURE IS NOT AVAILABLE FOR THIS ORDER. !")
-                Exit Sub
-            End If
-
-            Dim invoiceClass As New InvoiceClass
-            Dim data As String = invoiceClass.BindXero(lblHeaderId.Text, lblCustomerId.Text)
-            Dim fileName As String = String.Format("{0}.csv", lblInvoiceNumber.Text.Replace(",", ""))
-
-            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Download Invoice (CSV)"}
-            orderClass.Logs(dataLog)
-
-            Response.Clear()
-            Response.Buffer = True
-
-            Response.ContentType = "text/csv"
-            Response.ContentEncoding = Encoding.UTF8
-
-            Response.AddHeader("content-disposition", "attachment;filename= " & fileName)
-
-            Dim bom As Byte() = Encoding.UTF8.GetPreamble()
-            Response.OutputStream.Write(bom, 0, bom.Length)
-
-            Dim bytes As Byte() = Encoding.UTF8.GetBytes(data)
-
-            Response.OutputStream.Write(bytes, 0, bytes.Length)
-
-            Response.Flush()
-            Response.End()
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-        End Try
-    End Sub
-
-    Protected Sub btnDownloadInvoiceCSVPrimary_Click(sender As Object, e As EventArgs)
-        MessageError(False, String.Empty)
-        Try
-            If lblCompanyId.Text = "3" Then
-                MessageError(True, "SORRY, THIS FEATURE IS NOT AVAILABLE FOR THIS ORDER. !")
-                Exit Sub
-            End If
-
-            Dim invoiceClass As New InvoiceClass
-            Dim data As String = invoiceClass.BindXero(lblHeaderId.Text, lblCustomerPrimaryId.Text)
-            Dim fileName As String = String.Format("{0}.csv", lblInvoiceNumber.Text.Replace(",", ""))
-
-            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Download Invoice (CSV)"}
-            orderClass.Logs(dataLog)
-
-            Response.Clear()
-            Response.Buffer = True
-
-            Response.ContentType = "text/csv"
-            Response.ContentEncoding = Encoding.UTF8
-
-            Response.AddHeader("content-disposition", "attachment;filename= " & fileName)
-
-            Dim bom As Byte() = Encoding.UTF8.GetPreamble()
-            Response.OutputStream.Write(bom, 0, bom.Length)
-
-            Dim bytes As Byte() = Encoding.UTF8.GetBytes(data)
-
-            Response.OutputStream.Write(bytes, 0, bytes.Length)
-
-            Response.Flush()
-            Response.End()
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-        End Try
-    End Sub
-
-    Protected Sub btnInvoiceNumber_Click(sender As Object, e As EventArgs)
-        MessageError_InvoiceNumber(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showInvoiceNumber(); };"
-        Try
-            If txtUpdateInvoiceNumber.Text.ToLower.Contains("inv") Then
-                MessageError_InvoiceNumber(True, "SILAHKAN GUNAKAN INVOICE NUMBER YANG LAIN !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showInvoiceNumber", thisScript, True)
-                Exit Sub
-            End If
-            Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET InvoiceNumber=@InvoiceNumber WHERE Id=@Id;", thisConn)
-                    thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                    thisCmd.Parameters.AddWithValue("@InvoiceNumber", txtUpdateInvoiceNumber.Text.Trim())
-                    thisConn.Open()
-                    thisCmd.ExecuteNonQuery()
-                End Using
-            End Using
-
-            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Number"}
-            orderClass.Logs(dataLog)
-
-            url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
-            Response.Redirect(url, False)
-        Catch ex As Exception
-            MessageError_InvoiceNumber(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_InvoiceNumber(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showInvoiceNumber", thisScript, True)
-        End Try
-    End Sub
-
-    Protected Sub btnInvoiceData_Click(sender As Object, e As EventArgs)
-        MessageError_InvoiceData(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showInvoiceData(); };"
-        Try
-            Using thisConn As New SqlConnection(myConn)
-                thisConn.Open()
-
-                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET InvoiceNumber=@InvoiceNumber, Collector=@Collector, InvoiceDate=@InvoiceDate, PaymentDate=@PaymentDate, DueDate=@DueDate, Payment=@Payment WHERE Id=@Id;", thisConn)
-                    thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                    thisCmd.Parameters.AddWithValue("@InvoiceNumber", txtInvoiceNumber.Text.Trim())
-                    thisCmd.Parameters.AddWithValue("@Collector", If(String.IsNullOrEmpty(ddlCollector.SelectedValue), CType(DBNull.Value, Object), ddlCollector.SelectedValue))
-                    thisCmd.Parameters.AddWithValue("@InvoiceDate", If(String.IsNullOrEmpty(txtInvoiceDate.Text), CType(DBNull.Value, Object), txtInvoiceDate.Text))
-                    thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtPaymentDate.Text), CType(DBNull.Value, Object), txtPaymentDate.Text))
-                    thisCmd.Parameters.AddWithValue("@DueDate", If(String.IsNullOrEmpty(txtDueDate.Text), CType(DBNull.Value, Object), txtDueDate.Text))
-                    thisCmd.Parameters.AddWithValue("@Payment", ddlPayment.SelectedValue)
-                    thisCmd.ExecuteNonQuery()
-                End Using
-
-                If lblOrderStatus.Text = "Shipped Out" Then
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OS SET OS.InvoiceNumber = OH.InvoiceNumber, OS.InvoiceDate = OH.InvoiceDate, OS.DueDate = OH.DueDate, OS.Collector = OH.Collector, OS.Payment = OH.Payment, OS.PaymentDate = OH.PaymentDate, OS.Amount = CASE WHEN OH.Payment = 1 THEN OS.Price ELSE OS.Amount END FROM OrderSales OS INNER JOIN OrderHeaders OH ON OH.Id = OS.HeaderId WHERE OS.HeaderId = @Id;", thisConn)
-                        thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                        thisCmd.ExecuteNonQuery()
-                    End Using
-                End If
-
-                thisConn.Close()
-            End Using
-
-            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Data"}
-            orderClass.Logs(dataLog)
-
-            url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
-            Response.Redirect(url, False)
-        Catch ex As Exception
-            MessageError_InvoiceData(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_InvoiceData(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showInvoiceData", thisScript, True)
-        End Try
-    End Sub
-
-    Protected Sub btnDownloadInvoiceTrader_Click(sender As Object, e As EventArgs)
-        MessageError(False, String.Empty)
-        Try
-            Dim invoiceClass As New InvoiceClass
-            Dim pdfBytes As Byte() = invoiceClass.BindContent_Trader(lblHeaderId.Text)
-
-            Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", lblInvoiceNumber.Text.ToUpper().Replace(",", ""), lblCustomerName.Text.ToUpper().Replace(",", ""))
-
-            Response.Clear()
-            Response.ContentType = "application/pdf"
-            Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName & "")
-            Response.BinaryWrite(pdfBytes)
-            Response.Flush()
-            Response.End()
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-        End Try
-    End Sub
-
-    Protected Sub btnInvoiceDataTrader_Click(sender As Object, e As EventArgs)
-        MessageError_InvoiceDataTrader(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showInvoiceDataTrader(); };"
-        Try
-            Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("UPDATE OrderSales SET InvoiceNumber=@InvoiceNumber, Collector=@Collector, InvoiceDate=@InvoiceDate, PaymentDate=@PaymentDate, DueDate=@DueDate, Payment=@Payment, Amount=CASE WHEN @Payment=1 THEN Price ELSE Amount END WHERE HeaderId=@Id AND Type='Buy';", thisConn)
-                    thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
-                    thisCmd.Parameters.AddWithValue("@InvoiceNumber", txtInvoiceNumberTrader.Text.Trim())
-                    thisCmd.Parameters.AddWithValue("@Collector", If(String.IsNullOrEmpty(ddlCollectorTrader.SelectedValue), CType(DBNull.Value, Object), ddlCollectorTrader.SelectedValue))
-                    thisCmd.Parameters.AddWithValue("@InvoiceDate", If(String.IsNullOrEmpty(txtInvoiceDateTrader.Text), CType(DBNull.Value, Object), txtInvoiceDateTrader.Text))
-                    thisCmd.Parameters.AddWithValue("@PaymentDate", If(String.IsNullOrEmpty(txtPaymentDateTrader.Text), CType(DBNull.Value, Object), txtPaymentDateTrader.Text))
-                    thisCmd.Parameters.AddWithValue("@DueDate", If(String.IsNullOrEmpty(txtDueDateTrader.Text), CType(DBNull.Value, Object), txtDueDateTrader.Text))
-                    thisCmd.Parameters.AddWithValue("@Payment", ddlPaymentTrader.SelectedValue)
-                    thisConn.Open()
-                    thisCmd.ExecuteNonQuery()
-                End Using
-            End Using
-
-            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Data (Trader)"}
-            orderClass.Logs(dataLog)
-
-            url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
-            Response.Redirect(url, False)
-        Catch ex As Exception
-            MessageError_InvoiceDataTrader(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_InvoiceDataTrader(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showInvoiceDataTrader", thisScript, True)
-        End Try
-    End Sub
-
-    Protected Sub btnInvoiceCustom_Click(sender As Object, e As EventArgs)
-        url = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
+        If Session("RoleName") = "Trader" Then
+            url = String.Format("~/order/detail/trader?orderid={0}", lblHeaderId.Text)
+        End If
         Response.Redirect(url, False)
     End Sub
 
     Protected Sub btnDownloadPL_Click(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
         Try
-            Dim packingClass As New PackingListClass
+            Dim packingClass As New PackingClass
             Dim pdfBytes As Byte() = packingClass.BindContent_Local(lblHeaderId.Text)
 
             Dim fileName As String = String.Format("PACKING LIST {0} {1}.pdf", lblOrderId.Text.ToUpper(), lblCustomerName.Text.ToUpper())
@@ -2389,30 +1957,19 @@ Partial Class Order_Detail_Default
             lblPaymentDate.Text = "-"
             If Not String.IsNullOrEmpty(headerData("InvoiceNumber").ToString()) Then
                 lblInvoiceNumber.Text = headerData("InvoiceNumber").ToString()
-                txtUpdateInvoiceNumber.Text = headerData("InvoiceNumber").ToString()
-                txtInvoiceNumber.Text = headerData("InvoiceNumber").ToString()
             End If
             If Not String.IsNullOrEmpty(headerData("InvoiceDate").ToString()) Then
                 lblInvoiceDate.Text = Convert.ToDateTime(headerData("InvoiceDate")).ToString("dd MMM yyyy")
-                txtInvoiceDate.Text = Convert.ToDateTime(headerData("InvoiceDate")).ToString("yyyy-MM-dd")
-            End If
-            If Not String.IsNullOrEmpty(headerData("DueDate").ToString()) Then
-                txtDueDate.Text = Convert.ToDateTime(headerData("DueDate")).ToString("yyyy-MM-dd")
             End If
             If Not String.IsNullOrEmpty(headerData("CollectorName").ToString()) Then
                 lblCollector.Text = headerData("CollectorName").ToString()
-                ddlCollector.SelectedValue = headerData("Collector").ToString()
             End If
             If Not String.IsNullOrEmpty(headerData("PaymentDate").ToString()) Then
                 lblPaymentDate.Text = Convert.ToDateTime(headerData("PaymentDate")).ToString("dd MMM yyyy")
-                txtPaymentDate.Text = Convert.ToDateTime(headerData("PaymentDate")).ToString("yyyy-MM-dd")
             End If
-            ddlPayment.SelectedValue = Convert.ToInt32(headerData("Payment"))
             lblOrderPaid.Text = headerData("OrderPaid").ToString()
 
             If Session("RoleName") = "Trader" Then
-                BindCollectorTrader()
-
                 lblInvoiceNumberBuy.Text = "-"
                 lblInvoiceDateBuy.Text = "-"
                 lblCollectorBuy.Text = "-"
@@ -2421,22 +1978,15 @@ Partial Class Order_Detail_Default
                 If Not traderData Is Nothing Then
                     If Not String.IsNullOrEmpty(traderData("InvoiceNumber").ToString()) Then
                         lblInvoiceNumberBuy.Text = traderData("InvoiceNumber").ToString()
-                        txtInvoiceNumberTrader.Text = headerData("InvoiceNumber").ToString()
                     End If
                     If Not String.IsNullOrEmpty(traderData("InvoiceDate").ToString()) Then
                         lblInvoiceDateBuy.Text = Convert.ToDateTime(traderData("InvoiceDate")).ToString("dd MMM yyyy")
-                        txtInvoiceDateTrader.Text = Convert.ToDateTime(headerData("InvoiceDate")).ToString("yyyy-MM-dd")
-                    End If
-                    If Not String.IsNullOrEmpty(traderData("DueDate").ToString()) Then
-                        txtDueDateTrader.Text = Convert.ToDateTime(headerData("DueDate")).ToString("yyyy-MM-dd")
                     End If
                     If Not String.IsNullOrEmpty(traderData("CollectorName").ToString()) Then
                         lblCollectorBuy.Text = traderData("CollectorName").ToString()
-                        ddlCollectorTrader.SelectedValue = headerData("Collector").ToString()
                     End If
                     If Not String.IsNullOrEmpty(traderData("PaymentDate").ToString()) Then
                         lblPaymentDateBuy.Text = Convert.ToDateTime(traderData("PaymentDate")).ToString("dd MMM yyyy")
-                        txtPaymentDateTrader.Text = Convert.ToDateTime(headerData("PaymentDate")).ToString("yyyy-MM-dd")
                     End If
                 End If
             End If
@@ -2499,12 +2049,7 @@ Partial Class Order_Detail_Default
                 txtInstalledDate.Text = Convert.ToDateTime(headerData("InstalledDate")).ToString("yyyy-MM-dd")
             End If
 
-            BindCollector()
             BindEmailQuote()
-            BindEmailInvoice()
-            If lblCustomerLevel.Text = "Linked" Then
-                BindEmailInvoicePrimary()
-            End If
             BindDataFile(lblOrderId.Text)
             BindMoveItem(headerId, lblCustomerId.Text)
 
@@ -2531,19 +2076,6 @@ Partial Class Order_Detail_Default
             aSendQuote.Visible = False
 
             btnInvoiceOrder.Visible = False
-
-            btnInvoice.Visible = False
-            aSendInvoice.Visible = False
-            aSendInvoicePrimary.Visible = False
-            btnPreviewInvoicePrimary.Visible = False
-            liDividerInvoice.Visible = False
-            aUpdateInvoiceNumber.Visible = False
-            aUpdateInvoiceData.Visible = False
-            liDividerInvoiceCustom.Visible = False
-            btnInvoiceCustom.Visible = False
-
-            btnInvoiceTrader.Visible = False
-
             btnPackingList.Visible = False
 
             btnJob.Visible = False
@@ -2633,9 +2165,6 @@ Partial Class Order_Detail_Default
                     If lblDownloadBoe.Text = "No" OrElse lblDownloadBoe.Text = "Done" Then
                         aMoreDownloadBOE.Visible = True
                     End If
-
-                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Quoted" Then
                     btnEditOrder.Visible = True
@@ -2661,9 +2190,6 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
-
-                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Waiting Proforma" Then
                     btnEditOrder.Visible = True
@@ -2676,19 +2202,6 @@ Partial Class Order_Detail_Default
 
                     btnInvoiceOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    If lblCustomerLevel.Text = "Linked" Then
-                        aSendInvoicePrimary.Visible = True
-                        btnPreviewInvoicePrimary.Visible = True
-                        aDownloadInvoicePrimary.Visible = True
-                        aDownloadInvoiceCSVPrimary.Visible = True
-                    End If
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
-                    liDividerInvoiceCustom.Visible = True
-                    btnInvoiceCustom.Visible = True
-
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
                         aDataJob.Visible = True
@@ -2704,9 +2217,6 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
-
-                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Proforma Sent" Then
                     btnEditOrder.Visible = True
@@ -2719,19 +2229,6 @@ Partial Class Order_Detail_Default
 
                     btnInvoiceOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    If lblCustomerLevel.Text = "Linked" Then
-                        aSendInvoicePrimary.Visible = True
-                        btnPreviewInvoicePrimary.Visible = True
-                        aDownloadInvoicePrimary.Visible = True
-                        aDownloadInvoiceCSVPrimary.Visible = True
-                    End If
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
-                    liDividerInvoiceCustom.Visible = True
-                    btnInvoiceCustom.Visible = True
-
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
                         aDataJob.Visible = True
@@ -2747,9 +2244,6 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
-
-                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Pending Payment" Then
                     btnEditOrder.Visible = True
@@ -2762,19 +2256,6 @@ Partial Class Order_Detail_Default
 
                     btnInvoiceOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    If lblCustomerLevel.Text = "Linked" Then
-                        aSendInvoicePrimary.Visible = True
-                        btnPreviewInvoicePrimary.Visible = True
-                        aDownloadInvoicePrimary.Visible = True
-                        aDownloadInvoiceCSVPrimary.Visible = True
-                    End If
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
-                    liDividerInvoiceCustom.Visible = True
-                    btnInvoiceCustom.Visible = True
-
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
                         aDataJob.Visible = True
@@ -2790,9 +2271,6 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
-
-                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Payment Received" Then
                     btnEditOrder.Visible = True
@@ -2804,10 +2282,6 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
 
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
@@ -2828,9 +2302,6 @@ Partial Class Order_Detail_Default
                     If lblDownloadBoe.Text = "No" OrElse lblDownloadBoe.Text = "Done" Then
                         aMoreDownloadBOE.Visible = True
                     End If
-
-                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "New Order" Then
                     btnEditOrder.Visible = True
@@ -2843,21 +2314,6 @@ Partial Class Order_Detail_Default
                     aProductionOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnInvoice.Visible = True
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        If lblCustomerLevel.Text = "Linked" Then
-                            aSendInvoicePrimary.Visible = True
-                            btnPreviewInvoicePrimary.Visible = True
-                            aDownloadInvoicePrimary.Visible = True
-                            aDownloadInvoiceCSVPrimary.Visible = True
-                        End If
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-                    End If
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
 
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
@@ -2874,9 +2330,6 @@ Partial Class Order_Detail_Default
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
-
-                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "In Production" Then
                     btnEditOrder.Visible = True
@@ -2890,21 +2343,6 @@ Partial Class Order_Detail_Default
                     aShipmentSchedule.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnInvoice.Visible = True
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        If lblCustomerLevel.Text = "Linked" Then
-                            aSendInvoicePrimary.Visible = True
-                            btnPreviewInvoicePrimary.Visible = True
-                            aDownloadInvoicePrimary.Visible = True
-                            aDownloadInvoiceCSVPrimary.Visible = True
-                        End If
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-                    End If
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
 
                     btnPackingList.Visible = True
                     btnJob.Visible = True
@@ -2938,20 +2376,6 @@ Partial Class Order_Detail_Default
 
                     btnInvoiceOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        If lblCustomerLevel.Text = "Linked" Then
-                            aSendInvoicePrimary.Visible = True
-                            btnPreviewInvoicePrimary.Visible = True
-                            aDownloadInvoicePrimary.Visible = True
-                            aDownloadInvoiceCSVPrimary.Visible = True
-                        End If
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-                    End If
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
                     aShipmentSchedule.Visible = True
 
                     btnPackingList.Visible = True
@@ -2974,27 +2398,9 @@ Partial Class Order_Detail_Default
                     If lblDownloadBoe.Text = "No" OrElse lblDownloadBoe.Text = "Done" Then
                         aMoreDownloadBOE.Visible = True
                     End If
-
-                    divInvoicing.Attributes.Add("onclick", "showInvoiceData()")
-                    divInvoicing.Style.Add("cursor", "pointer")
                 End If
                 If lblOrderStatus.Text = "Shipped Out" Then
                     btnInvoiceOrder.Visible = True
-
-                    btnInvoice.Visible = True
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        If lblCustomerLevel.Text = "Linked" Then
-                            aSendInvoicePrimary.Visible = True
-                            btnPreviewInvoicePrimary.Visible = True
-                            aDownloadInvoicePrimary.Visible = True
-                            aDownloadInvoiceCSVPrimary.Visible = True
-                        End If
-                        liDividerInvoice.Visible = True
-                        aUpdateInvoiceData.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-                    End If
 
                     btnUpdateStatus.Visible = True
                     aProductionOrder.Visible = True
@@ -3017,8 +2423,6 @@ Partial Class Order_Detail_Default
                 End If
                 If lblOrderStatus.Text = "Completed" Then
                     btnInvoiceOrder.Visible = True
-
-                    btnInvoice.Visible = True
 
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
@@ -3097,24 +2501,17 @@ Partial Class Order_Detail_Default
                 End If
                 If lblOrderStatus.Text = "Waiting Proforma" Then
                     btnEditOrder.Visible = True
-                    btnFinancialAction.Visible = True
-                    aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
                     aUnsubmitOrder.Visible = True
                     aCancelOrder.Visible = True
                     aNewOrder.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
                     aDiscountPrice.Visible = True
-
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
-                    liDividerInvoiceCustom.Visible = True
-                    btnInvoiceCustom.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -3122,24 +2519,17 @@ Partial Class Order_Detail_Default
                 End If
                 If lblOrderStatus.Text = "Proforma Sent" Then
                     btnEditOrder.Visible = True
-                    btnFinancialAction.Visible = True
-                    aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
                     aReceivePayment.Visible = True
                     aUnsubmitOrder.Visible = True
                     aCancelOrder.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
                     aDiscountPrice.Visible = True
-
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    liDividerInvoiceCustom.Visible = True
-                    btnInvoiceCustom.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
                 End If
                 If lblOrderStatus.Text = "Payment Received" Then
                     btnEditOrder.Visible = True
@@ -3148,9 +2538,7 @@ Partial Class Order_Detail_Default
                     aProductionOrder.Visible = True
                     aHoldOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
+                    btnInvoiceOrder.Visible = True
 
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
@@ -3170,22 +2558,17 @@ Partial Class Order_Detail_Default
                 End If
                 If lblOrderStatus.Text = "Pending Payment" Then
                     btnEditOrder.Visible = True
-                    btnFinancialAction.Visible = True
-                    aRePrice.Visible = True
 
                     btnUpdateStatus.Visible = True
                     aUnsubmitOrder.Visible = True
                     aCancelOrder.Visible = True
+                    aReceivePayment.Visible = True
+
+                    btnInvoiceOrder.Visible = True
 
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
                     aDiscountPrice.Visible = True
-
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    aReceivePayment.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
                 End If
                 If lblOrderStatus.Text = "New Order" Then
                     btnEditOrder.Visible = True
@@ -3196,9 +2579,7 @@ Partial Class Order_Detail_Default
                     aHoldOrder.Visible = True
                     aCancelOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
+                    btnInvoiceOrder.Visible = True
 
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
@@ -3220,10 +2601,6 @@ Partial Class Order_Detail_Default
                         aAddProduct.Visible = True
                         aAddPart.Visible = True
                         aAddService.Visible = True
-
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
                     End If
                 End If
                 If lblOrderStatus.Text = "In Production" Then
@@ -3235,10 +2612,7 @@ Partial Class Order_Detail_Default
                     aShipmentOrder.Visible = True
                     aShipmentSchedule.Visible = True
 
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
-
+                    btnInvoiceOrder.Visible = True
                     btnPackingList.Visible = True
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
@@ -3253,10 +2627,6 @@ Partial Class Order_Detail_Default
                     End If
 
                     If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
@@ -3275,10 +2645,7 @@ Partial Class Order_Detail_Default
 
                     aShipmentSchedule.Visible = True
 
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
-
+                    btnInvoiceOrder.Visible = True
                     btnPackingList.Visible = True
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
@@ -3297,10 +2664,6 @@ Partial Class Order_Detail_Default
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
 
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-
                         aAddProduct.Visible = True
                         aAddPart.Visible = True
                         aAddService.Visible = True
@@ -3310,8 +2673,7 @@ Partial Class Order_Detail_Default
                     btnUpdateStatus.Visible = True
                     aCompleteOrder.Visible = True
 
-                    btnInvoice.Visible = True
-
+                    btnInvoiceOrder.Visible = True
                     btnPackingList.Visible = True
                     btnJob.Visible = True
                     If convertedStatus = "Yes" Then
@@ -3327,10 +2689,6 @@ Partial Class Order_Detail_Default
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
-
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
                     End If
 
                     If isReworkOrder = False AndAlso lblOrderType.Text = "Regular" Then
@@ -3338,7 +2696,9 @@ Partial Class Order_Detail_Default
                     End If
                 End If
                 If lblOrderStatus.Text = "Completed" Then
+                    btnInvoiceOrder.Visible = True
                     btnJob.Visible = True
+
                     If convertedStatus = "Yes" Then
                         aDataJob.Visible = True
                         btnPreviewJob.Visible = True
@@ -3417,6 +2777,8 @@ Partial Class Order_Detail_Default
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
                         btnEditOrder.Visible = True
 
+                        btnInvoiceOrder.Visible = True
+
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
@@ -3425,11 +2787,6 @@ Partial Class Order_Detail_Default
                         aUnsubmitOrder.Visible = True
                         aCancelOrder.Visible = True
                         aNewOrder.Visible = True
-
-                        btnInvoice.Visible = True
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
                     End If
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -3439,6 +2796,8 @@ Partial Class Order_Detail_Default
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
                         btnEditOrder.Visible = True
 
+                        btnInvoiceOrder.Visible = True
+
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
@@ -3447,17 +2806,14 @@ Partial Class Order_Detail_Default
                         aUnsubmitOrder.Visible = True
                         aCancelOrder.Visible = True
                         aReceivePayment.Visible = True
-
-                        btnInvoice.Visible = True
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
                     End If
                 End If
                 If lblOrderStatus.Text = "Pending Payment" Then
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
                         btnEditOrder.Visible = True
 
+                        btnInvoiceOrder.Visible = True
+
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
@@ -3465,24 +2821,17 @@ Partial Class Order_Detail_Default
                         btnUpdateStatus.Visible = True
                         aUnsubmitOrder.Visible = True
                         aCancelOrder.Visible = True
-
-                        btnInvoice.Visible = True
-                        aSendInvoice.Visible = True
                         aReceivePayment.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
                     End If
                 End If
                 If lblOrderStatus.Text = "Payment Received" Then
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
                         btnEditOrder.Visible = True
 
+                        btnInvoiceOrder.Visible = True
+
                         btnUpdateStatus.Visible = True
                         aProductionOrder.Visible = True
-
-                        btnInvoice.Visible = True
-                        liDividerInvoice.Visible = True
-                        aUpdateInvoiceData.Visible = True
                     End If
 
                 End If
@@ -3496,9 +2845,7 @@ Partial Class Order_Detail_Default
                         aUnsubmitOrder.Visible = True
                         aProductionOrder.Visible = True
 
-                        btnInvoice.Visible = True
-                        liDividerInvoice.Visible = True
-                        aUpdateInvoiceData.Visible = True
+                        btnInvoiceOrder.Visible = True
 
                         btnJob.Visible = True
                         If convertedStatus = "Yes" Then
@@ -3513,10 +2860,6 @@ Partial Class Order_Detail_Default
                         End If
 
                         If lblOrderPaid.Text = "" Then
-                            aSendInvoice.Visible = True
-                            liDividerInvoiceCustom.Visible = True
-                            btnInvoiceCustom.Visible = True
-
                             btnFinancialAction.Visible = True
                             aRePrice.Visible = True
                             aDiscountPrice.Visible = True
@@ -3535,10 +2878,7 @@ Partial Class Order_Detail_Default
                         aCancelOrder.Visible = True
                         aShipmentOrder.Visible = True
 
-                        btnInvoice.Visible = True
-                        liDividerInvoice.Visible = True
-                        aUpdateInvoiceData.Visible = True
-
+                        btnInvoiceOrder.Visible = True
                         btnPackingList.Visible = True
                         btnJob.Visible = True
                         If convertedStatus = "Yes" Then
@@ -3553,10 +2893,6 @@ Partial Class Order_Detail_Default
                         End If
 
                         If lblOrderPaid.Text = "" Then
-                            aSendInvoice.Visible = True
-                            liDividerInvoiceCustom.Visible = True
-                            btnInvoiceCustom.Visible = True
-
                             btnFinancialAction.Visible = True
                             aRePrice.Visible = True
                             aDiscountPrice.Visible = True
@@ -3574,10 +2910,7 @@ Partial Class Order_Detail_Default
                         aProductionOrder.Visible = True
                         aCancelOrder.Visible = True
 
-                        btnInvoice.Visible = True
-                        liDividerInvoice.Visible = True
-                        aUpdateInvoiceData.Visible = True
-
+                        btnInvoiceOrder.Visible = True
                         btnPackingList.Visible = True
                         btnJob.Visible = True
                         If convertedStatus = "Yes" Then
@@ -3592,10 +2925,6 @@ Partial Class Order_Detail_Default
                         End If
 
                         If lblOrderPaid.Text = "" Then
-                            aSendInvoice.Visible = True
-                            liDividerInvoiceCustom.Visible = True
-                            btnInvoiceCustom.Visible = True
-
                             btnFinancialAction.Visible = True
                             aRePrice.Visible = True
                             aDiscountPrice.Visible = True
@@ -3612,17 +2941,13 @@ Partial Class Order_Detail_Default
                         btnUpdateStatus.Visible = True
                         aCompleteOrder.Visible = True
 
-                        btnInvoice.Visible = True
                         If lblOrderPaid.Text = "" Then
-                            aSendInvoice.Visible = True
-                            liDividerInvoiceCustom.Visible = True
-                            btnInvoiceCustom.Visible = True
-
                             btnFinancialAction.Visible = True
                             aRePrice.Visible = True
                             aDiscountPrice.Visible = True
                         End If
 
+                        btnInvoiceOrder.Visible = True
                         btnPackingList.Visible = True
                         btnJob.Visible = True
                         If convertedStatus = "Yes" Then
@@ -3641,6 +2966,7 @@ Partial Class Order_Detail_Default
                 End If
                 If lblOrderStatus.Text = "Completed" Then
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
+                        btnInvoiceOrder.Visible = True
                         btnPackingList.Visible = True
                         btnJob.Visible = True
                         If convertedStatus = "Yes" Then
@@ -3709,37 +3035,28 @@ Partial Class Order_Detail_Default
                     aUnsubmitOrder.Visible = True
                     aCancelOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
+                    btnInvoiceOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
                 End If
                 If lblOrderStatus.Text = "Proforma Sent" Then
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    aReceivePayment.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
-
                     btnUpdateStatus.Visible = True
+                    aReceivePayment.Visible = True
                     aCancelOrder.Visible = True
+
+                    btnInvoiceOrder.Visible = True
                 End If
                 If lblOrderStatus.Text = "Payment Received" Then
-                    btnInvoice.Visible = True
+                    btnInvoiceOrder.Visible = True
                 End If
                 If lblOrderStatus.Text = "Pending Payment" Then
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    aReceivePayment.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
-
                     btnUpdateStatus.Visible = True
                     aCancelOrder.Visible = True
+                    aReceivePayment.Visible = True
+
+                    btnInvoiceOrder.Visible = True
                 End If
                 If lblOrderStatus.Text = "New Order" Then
                     btnUpdateStatus.Visible = True
@@ -3748,44 +3065,26 @@ Partial Class Order_Detail_Default
                     aHoldOrder.Visible = True
                     aCancelOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
-
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                    End If
+                    btnInvoiceOrder.Visible = True
                 End If
                 If lblOrderStatus.Text = "In Production" Then
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
-
                     aShipmentSchedule.Visible = True
 
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                    End If
+                    btnInvoiceOrder.Visible = True
                 End If
                 If lblOrderStatus.Text = "On Hold" Then
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
-
                     aShipmentSchedule.Visible = True
 
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                    End If
+                    btnInvoiceOrder.Visible = True
                 End If
                 If lblOrderStatus.Text = "Shipped Out" Then
-                    btnInvoice.Visible = True
+                    btnInvoiceOrder.Visible = True
                     If isReworkOrder = False AndAlso lblOrderType.Text = "Regular" AndAlso customerOnStop = "No" Then
                         aReworkOrder.Visible = True
                     End If
                 End If
                 If lblOrderStatus.Text = "Completed" Then
-                    btnInvoice.Visible = True
+                    btnInvoiceOrder.Visible = True
                 End If
 
                 divInternalNote.Visible = True
@@ -3826,6 +3125,8 @@ Partial Class Order_Detail_Default
                 If lblOrderStatus.Text = "Waiting Proforma" Then
                     btnEditOrder.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
                     aDiscountPrice.Visible = True
@@ -3835,13 +3136,6 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
                     aNewOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
-                    liDividerInvoiceCustom.Visible = True
-                    btnInvoiceCustom.Visible = True
-
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
                     aAddService.Visible = True
@@ -3849,6 +3143,8 @@ Partial Class Order_Detail_Default
                 If lblOrderStatus.Text = "Proforma Sent" Then
                     btnEditOrder.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
                     aDiscountPrice.Visible = True
@@ -3857,17 +3153,12 @@ Partial Class Order_Detail_Default
                     aReceivePayment.Visible = True
                     aCancelOrder.Visible = True
                     aUnsubmitOrder.Visible = True
-
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
-                    liDividerInvoiceCustom.Visible = True
-                    btnInvoiceCustom.Visible = True
                 End If
                 If lblOrderStatus.Text = "Pending Payment" Then
                     btnEditOrder.Visible = True
 
+                    btnInvoiceOrder.Visible = True
+
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
                     aDiscountPrice.Visible = True
@@ -3875,22 +3166,15 @@ Partial Class Order_Detail_Default
                     btnUpdateStatus.Visible = True
                     aCancelOrder.Visible = True
                     aUnsubmitOrder.Visible = True
-
-                    btnInvoice.Visible = True
-                    aSendInvoice.Visible = True
                     aReceivePayment.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceNumber.Visible = True
-                    liDividerInvoiceCustom.Visible = True
-                    btnInvoiceCustom.Visible = True
                 End If
                 If lblOrderStatus.Text = "Payment Received" Then
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
+                    btnInvoiceOrder.Visible = True
                 End If
                 If lblOrderStatus.Text = "New Order" Then
                     btnEditOrder.Visible = True
+
+                    btnInvoiceOrder.Visible = True
 
                     btnUpdateStatus.Visible = True
                     aUnsubmitOrder.Visible = True
@@ -3898,15 +3182,7 @@ Partial Class Order_Detail_Default
                     aHoldOrder.Visible = True
                     aCancelOrder.Visible = True
 
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
-
                     If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
@@ -3917,15 +3193,9 @@ Partial Class Order_Detail_Default
                     End If
                 End If
                 If lblOrderStatus.Text = "In Production" Then
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
+                    btnInvoiceOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
@@ -3936,15 +3206,8 @@ Partial Class Order_Detail_Default
                     End If
                 End If
                 If lblOrderStatus.Text = "On Hold" Then
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
-
+                    btnInvoiceOrder.Visible = True
                     If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
@@ -3955,16 +3218,12 @@ Partial Class Order_Detail_Default
                     End If
                 End If
                 If lblOrderStatus.Text = "Shipped Out" Then
-                    btnInvoice.Visible = True
-
                     btnUpdateStatus.Visible = True
                     aCompleteOrder.Visible = True
 
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
+                    btnInvoiceOrder.Visible = True
 
+                    If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
@@ -3973,7 +3232,7 @@ Partial Class Order_Detail_Default
                     End If
                 End If
                 If lblOrderStatus.Text = "Completed" Then
-                    btnInvoice.Visible = True
+                    btnInvoiceOrder.Visible = True
                 End If
 
                 divInternalNote.Visible = True
@@ -3985,7 +3244,7 @@ Partial Class Order_Detail_Default
             End If
             If Session("RoleName") = "Trader" Then
                 If lblOrderStatus.Text = "Shipped Out" Then
-                    btnInvoiceTrader.Visible = True
+
                 End If
                 If lblOrderStatus.Text = "Completed" Then
                 End If
@@ -4141,6 +3400,12 @@ Partial Class Order_Detail_Default
             End If
             If Session("RoleName") = "Export" Then
                 aFile.Visible = True
+                divInternalNote.Visible = True
+                divOrderType.Visible = True
+                If lblOrderType.Text = "Rework" Then
+                    spanShowOriginalOrder.Visible = True
+                End If
+                divOrderFactory.Visible = True
 
                 If lblCompanyId.Text = "3" Then btnSuratJalan.Visible = True
 
@@ -4153,15 +3418,9 @@ Partial Class Order_Detail_Default
                 End If
 
                 If lblOrderStatus.Text = "New Order" Then
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
+                    btnInvoiceOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
@@ -4172,81 +3431,50 @@ Partial Class Order_Detail_Default
                 If lblOrderStatus.Text = "In Production" Then
                     btnUpdateStatus.Visible = True
                     aShipmentOrder.Visible = True
-
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
-
                     aShipmentSchedule.Visible = True
 
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
+                    btnInvoiceOrder.Visible = True
+                    btnPackingList.Visible = True
 
+                    If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
 
                         aAddService.Visible = True
                     End If
-
-                    btnPackingList.Visible = True
                 End If
                 If lblOrderStatus.Text = "On Hold" Then
                     btnUpdateStatus.Visible = True
                     aShipmentOrder.Visible = True
-
-                    btnInvoice.Visible = True
-                    liDividerInvoice.Visible = True
-                    aUpdateInvoiceData.Visible = True
-
                     aShipmentSchedule.Visible = True
 
-                    If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
+                    btnInvoiceOrder.Visible = True
+                    btnPackingList.Visible = True
 
+                    If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
 
                         aAddService.Visible = True
                     End If
-
-                    btnPackingList.Visible = True
                 End If
                 If lblOrderStatus.Text = "Shipped Out" Then
                     btnUpdateStatus.Visible = True
                     aCompleteOrder.Visible = True
 
-                    btnInvoice.Visible = True
+                    btnInvoiceOrder.Visible = True
+                    btnPackingList.Visible = True
 
                     If lblOrderPaid.Text = "" Then
-                        aSendInvoice.Visible = True
-                        liDividerInvoiceCustom.Visible = True
-                        btnInvoiceCustom.Visible = True
-
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
 
                         aAddService.Visible = True
                     End If
-
-                    btnPackingList.Visible = True
-
-                    divShipmentAction.Attributes.Add("onclick", "showShipmentOrder()")
-                    divShipmentAction.Style.Add("cursor", "pointer")
                 End If
-
-                divInternalNote.Visible = True
-                divOrderType.Visible = True
-                If lblOrderType.Text = "Rework" Then
-                    spanShowOriginalOrder.Visible = True
-                End If
-                divOrderFactory.Visible = True
             End If
             If Session("RoleName") = "Customer" Then
                 aDuplicateOrder.Visible = True
@@ -4411,41 +3639,6 @@ Partial Class Order_Detail_Default
             If Session("RoleName") = "Developer" Then
                 MessageError(True, ex.ToString())
             End If
-        End Try
-    End Sub
-
-    Protected Sub BindCollector()
-        ddlCollector.Items.Clear()
-        Try
-            Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@RoleName", Session("RoleName").ToString())
-            }
-            ddlCollector.DataSource = orderClass.GetDataTableSP("sp_Collector_List", params)
-            ddlCollector.DataTextField = "FullName"
-            ddlCollector.DataValueField = "Id"
-            ddlCollector.DataBind()
-
-            If ddlCollector.Items.Count > 0 Then
-                ddlCollector.Items.Insert(0, New ListItem("", ""))
-            End If
-        Catch ex As Exception
-            ddlCollector.Items.Add(New ListItem(ex.ToString(), ""))
-        End Try
-    End Sub
-
-    Protected Sub BindCollectorTrader()
-        ddlCollectorTrader.Items.Clear()
-        Try
-            ddlCollectorTrader.DataSource = orderClass.GetDataTable("SELECT Id, FullName FROM Logins WHERE RoleId='6'")
-            ddlCollectorTrader.DataTextField = "FullName"
-            ddlCollectorTrader.DataValueField = "Id"
-            ddlCollectorTrader.DataBind()
-
-            If ddlCollectorTrader.Items.Count > 0 Then
-                ddlCollectorTrader.Items.Insert(0, New ListItem("", ""))
-            End If
-        Catch ex As Exception
-            ddlCollectorTrader.Items.Add(New ListItem(ex.ToString(), ""))
         End Try
     End Sub
 
@@ -4722,110 +3915,6 @@ Partial Class Order_Detail_Default
         End Try
     End Sub
 
-    Protected Sub BindEmailInvoice()
-        Try
-            txtSendInvoiceTo.Text = orderClass.GetCustomerPrimaryEmail(lblCustomerId.Text)
-
-            Dim dataEmailCustomer As DataTable = orderClass.GetDataTable("SELECT Email FROM CustomerContacts CROSS APPLY STRING_SPLIT(Tags, ',') AS thisArray WHERE CustomerId='" & lblCustomerId.Text & "' AND LTRIM(RTRIM(Email)) <> '' AND Email IS NOT NULL AND thisArray.VALUE='Invoicing' AND [Primary]=0")
-            If dataEmailCustomer.Rows.Count > 0 Then
-                Dim listEmail As New List(Of String)
-
-                For Each row As DataRow In dataEmailCustomer.Rows
-                    listEmail.Add(row("Email").ToString())
-                Next
-
-                txtSendInvoiceCCCustomer.Text = String.Join(vbCrLf, listEmail)
-            End If
-
-            Dim dataCCMailing As DataTable = orderClass.GetDataTable("SELECT * FROM Mailings WHERE CompanyId='" & lblCompanyId.Text & "' AND Name='Send Invoice' AND Status='Active'")
-            If dataCCMailing.Rows.Count > 0 Then
-                Dim listEmail As New List(Of String)
-
-                For Each row As DataRow In dataCCMailing.Rows
-                    Dim emails As String() = row("Cc").ToString().Split(";"c)
-
-                    For Each email As String In emails
-                        If Not String.IsNullOrWhiteSpace(email) Then
-                            listEmail.Add(email.Trim())
-                        End If
-                    Next
-                Next
-
-                txtSendInvoiceCCStaff.Text = String.Join(vbCrLf, listEmail)
-            End If
-
-            Dim operatorEmail As String = orderClass.GetItemData("SELECT ISNULL(STRING_AGG(Logins.Email, ';'), '') FROM Customers OUTER APPLY STRING_SPLIT(Customers.Operator, ',') operatorArray LEFT JOIN Logins ON Logins.Id = TRY_CAST(operatorArray.value AS INT) WHERE Customers.Id='" & lblCustomerId.Text & "';")
-            If Not String.IsNullOrEmpty(operatorEmail) Then
-                Dim listEmail As New List(Of String)
-                If Not String.IsNullOrWhiteSpace(txtSendInvoiceCCStaff.Text) Then
-                    listEmail.AddRange(txtSendInvoiceCCStaff.Text.Split({vbCrLf}, StringSplitOptions.RemoveEmptyEntries))
-                End If
-                Dim operatorEmails = operatorEmail.Split(";"c)
-                For Each email As String In operatorEmails
-                    If Not String.IsNullOrWhiteSpace(email) Then
-                        listEmail.Add(email.Trim())
-                    End If
-                Next
-                listEmail = listEmail.Distinct().ToList()
-                txtSendInvoiceCCStaff.Text = String.Join(vbCrLf, listEmail)
-            End If
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-        End Try
-    End Sub
-
-    Protected Sub BindEmailInvoicePrimary()
-        Try
-            txtSendInvoiceToPrimary.Text = orderClass.GetCustomerPrimaryEmail(lblCustomerPrimaryId.Text)
-
-            Dim dataEmailCustomer As DataTable = orderClass.GetDataTable("SELECT Email FROM CustomerContacts CROSS APPLY STRING_SPLIT(Tags, ',') AS thisArray WHERE CustomerId='" & lblCustomerPrimaryId.Text & "' AND LTRIM(RTRIM(Email)) <> '' AND Email IS NOT NULL AND thisArray.VALUE='Invoicing' AND [Primary]=0")
-            If dataEmailCustomer.Rows.Count > 0 Then
-                Dim listEmail As New List(Of String)
-
-                For Each row As DataRow In dataEmailCustomer.Rows
-                    listEmail.Add(row("Email").ToString())
-                Next
-
-                txtSendInvoiceCCCustomerPrimary.Text = String.Join(vbCrLf, listEmail)
-            End If
-
-            Dim dataCCMailing As DataTable = orderClass.GetDataTable("SELECT * FROM Mailings WHERE CompanyId='" & lblCompanyId.Text & "' AND Name='Send Invoice' AND Status='Active'")
-            If dataCCMailing.Rows.Count > 0 Then
-                Dim listEmail As New List(Of String)
-
-                For Each row As DataRow In dataCCMailing.Rows
-                    Dim emails As String() = row("Cc").ToString().Split(";"c)
-
-                    For Each email As String In emails
-                        If Not String.IsNullOrWhiteSpace(email) Then
-                            listEmail.Add(email.Trim())
-                        End If
-                    Next
-                Next
-
-                txtSendInvoiceCCStaffPrimary.Text = String.Join(vbCrLf, listEmail)
-            End If
-
-            Dim operatorEmail As String = orderClass.GetItemData("SELECT ISNULL(STRING_AGG(Logins.Email, ';'), '') FROM Customers OUTER APPLY STRING_SPLIT(Customers.Operator, ',') operatorArray LEFT JOIN Logins ON Logins.Id = TRY_CAST(operatorArray.value AS INT) WHERE Customers.Id='" & lblCustomerPrimaryId.Text & "';")
-            If Not String.IsNullOrEmpty(operatorEmail) Then
-                Dim listEmail As New List(Of String)
-                If Not String.IsNullOrWhiteSpace(txtSendInvoiceCCStaff.Text) Then
-                    listEmail.AddRange(txtSendInvoiceCCStaff.Text.Split({vbCrLf}, StringSplitOptions.RemoveEmptyEntries))
-                End If
-                Dim operatorEmails = operatorEmail.Split(";"c)
-                For Each email As String In operatorEmails
-                    If Not String.IsNullOrWhiteSpace(email) Then
-                        listEmail.Add(email.Trim())
-                    End If
-                Next
-                listEmail = listEmail.Distinct().ToList()
-                txtSendInvoiceCCStaffPrimary.Text = String.Join(vbCrLf, listEmail)
-            End If
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-        End Try
-    End Sub
-
     Protected Sub BindMoveItem(headerId As String, customerId As String)
         ddlMoveOrderId.Items.Clear()
         Try
@@ -4907,12 +3996,6 @@ Partial Class Order_Detail_Default
         MessageError_AddService(visible, message)
         MessageError_AddNote(visible, message)
 
-        MessageError_SendInvoice(visible, message)
-        MessageError_SendInvoicePrimary(visible, message)
-        MessageError_InvoiceNumber(visible, message)
-        MessageError_InvoiceData(visible, message)
-        MessageError_InvoiceDataTrader(visible, message)
-
         MessageError_CancelOrder(visible, message)
         MessageError_ShipmentOrder(visible, message)
     End Sub
@@ -4960,26 +4043,6 @@ Partial Class Order_Detail_Default
 
     Protected Sub MessageError_CancelOrder(visible As Boolean, message As String)
         divErrorCancelOrder.Visible = visible : msgErrorCancelOrder.InnerText = message
-    End Sub
-
-    Protected Sub MessageError_SendInvoice(visible As Boolean, message As String)
-        divErrorSendInvoice.Visible = visible : msgErrorSendInvoice.InnerText = message
-    End Sub
-
-    Protected Sub MessageError_SendInvoicePrimary(visible As Boolean, message As String)
-        divErrorSendInvoicePrimary.Visible = visible : msgErrorSendInvoicePrimary.InnerText = message
-    End Sub
-
-    Protected Sub MessageError_InvoiceNumber(visible As Boolean, message As String)
-        divErrorInvoiceNumber.Visible = visible : msgErrorInvoiceNumber.InnerText = message
-    End Sub
-
-    Protected Sub MessageError_InvoiceData(visible As Boolean, message As String)
-        divErrorInvoiceData.Visible = visible : msgErrorInvoiceData.InnerText = message
-    End Sub
-
-    Protected Sub MessageError_InvoiceDataTrader(visible As Boolean, message As String)
-        divErrorInvoiceDataTrader.Visible = visible : msgErrorInvoiceDataTrader.InnerText = message
     End Sub
 
     Protected Sub MessageError_ShipmentOrder(visible As Boolean, message As String)

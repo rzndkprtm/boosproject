@@ -1,7 +1,7 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
 
-Partial Class Order_Detail_Packing
+Partial Class Order_Detail_Packing_Default
     Inherits Page
 
     Dim orderClass As New OrderClass
@@ -51,10 +51,10 @@ Partial Class Order_Detail_Packing
             Dim itemIds As String = String.Join(",", selectedIds)
 
             Dim invoiceClass As New InvoiceClass
-            Dim pdfBytes As Byte() = invoiceClass.BindContent("Custom", lblHeaderId.Text, "", itemIds)
-            If lblCompanyId.Text = "3" Then
-                pdfBytes = invoiceClass.BindContent_Local("Custom", lblHeaderId.Text, itemIds)
-            End If
+            Dim pdfBytes As Byte() = invoiceClass.BindContent("Custom", lblHeaderId.Text, itemIds)
+            'If lblCompanyId.Text = "3" Then
+            '    pdfBytes = invoiceClass.BindContent_Local(lblHeaderId.Text, itemIds)
+            'End If
 
             Dim fileName As String = String.Format("INVOICE {0} {1}.pdf", txtInvoiceNumber.Text.ToUpper(), lblCustomerName.Text.ToUpper())
 
@@ -174,7 +174,7 @@ Partial Class Order_Detail_Packing
             End Using
 
             Dim mailingClass As New MailingClass
-            mailingClass.SendInvoice(lblHeaderId.Text, "", Session("LoginId").ToString(), txtSendInvoiceTo.Text, ccCustomer, ccStaff, "Custom", itemIds)
+            mailingClass.SendInvoice(lblHeaderId.Text, "", Session("LoginId").ToString(), txtSendInvoiceTo.Text, ccCustomer, ccStaff, itemIds)
 
             dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Send Invoice"}
             orderClass.Logs(dataLog)

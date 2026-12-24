@@ -28,6 +28,26 @@ Public Class PreviewClass
         End Try
     End Function
 
+    Public Function GetDataRowSP(spName As String, params As List(Of SqlParameter)) As DataRow
+        Try
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand(spName, thisConn)
+                    thisCmd.CommandType = CommandType.StoredProcedure
+                    thisCmd.Parameters.AddRange(params.ToArray())
+                    Using thisAdapter As New SqlDataAdapter(thisCmd)
+                        Dim thisTable As New DataTable()
+                        thisAdapter.Fill(thisTable)
+                        If thisTable.Rows.Count > 0 Then
+                            Return thisTable.Rows(0)
+                        End If
+                    End Using
+                End Using
+            End Using
+        Catch ex As Exception
+        End Try
+        Return Nothing
+    End Function
+
     Public Function GetDataTable(thisString As String) As DataTable
         Try
             Using thisConn As New SqlConnection(myConn)
@@ -147,7 +167,9 @@ Public Class PreviewClass
     End Function
 
     Public Function BindContent(headerId As String) As Byte()
-        Using ms As New MemoryStream()
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
             Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId, Logins.FullName AS CreatedName FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id LEFT JOIN Logins ON OrderHeaders.CreatedBy=Logins.Id WHERE OrderHeaders.Id='" & headerId & "'")
             Dim companyId As String = headerData("CompanyId").ToString()
             Dim companyDetailId As String = headerData("CompanyDetailId").ToString()
@@ -175,7 +197,7 @@ Public Class PreviewClass
             Dim pageTotalItem As String = String.Format("{0} Item", totalItems)
             If totalItems > 1 Then pageTotalItem = String.Format("{0} Items", totalItems)
 
-            Dim doc As New Document(PageSize.A4, 20, 20, 170, 50)
+            doc = New Document(PageSize.A4, 20, 20, 170, 50)
             Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
             Dim pageEvent As New PreviewEvents() With {
@@ -3591,7 +3613,7 @@ Public Class PreviewClass
                     Dim table As New PdfPTable(5)
                     table.WidthPercentage = 100
 
-                    Dim items(5, rollerPartData.Rows.Count - 1) As String
+                    Dim items(12, rollerPartData.Rows.Count - 1) As String
 
                     For i As Integer = 0 To rollerPartData.Rows.Count - 1
                         Dim number As Integer = i + 1
@@ -3599,8 +3621,16 @@ Public Class PreviewClass
                         items(0, i) = "Item : " & number
                         items(1, i) = rollerPartData.Rows(i)("BlindName").ToString()
                         items(2, i) = rollerPartData.Rows(i)("ProductName").ToString()
-                        items(3, i) = rollerPartData.Rows(i)("Width").ToString()
-                        items(4, i) = rollerPartData.Rows(i)("Notes").ToString()
+                        items(3, i) = rollerPartData.Rows(i)("FabricType").ToString()
+                        items(4, i) = rollerPartData.Rows(i)("FabricColour").ToString()
+                        items(5, i) = rollerPartData.Rows(i)("PartTube").ToString()
+                        items(6, i) = rollerPartData.Rows(i)("BottomType").ToString()
+                        items(7, i) = rollerPartData.Rows(i)("BottomColour").ToString()
+                        items(7, i) = rollerPartData.Rows(i)("BottomColour").ToString()
+                        items(8, i) = rollerPartData.Rows(i)("FlatOption").ToString()
+                        items(9, i) = rollerPartData.Rows(i)("Width").ToString()
+                        items(10, i) = rollerPartData.Rows(i)("Drop").ToString()
+                        items(11, i) = rollerPartData.Rows(i)("Notes").ToString()
                     Next
 
                     For i As Integer = 0 To items.GetLength(1) - 1 Step 4
@@ -3609,7 +3639,7 @@ Public Class PreviewClass
                         Dim fontHeader As New Font(Font.FontFamily.TIMES_ROMAN, 8, Font.BOLD)
                         Dim fontContent As New Font(Font.FontFamily.TIMES_ROMAN, 8)
 
-                        Dim headers As String() = {"", "Type", "Product", "Width", "Special Information"}
+                        Dim headers As String() = {"", "Type", "Product", "Fabric Type", "Fabric Colour", "Tube Type", "Bottom Type", "Bottom Colour", "Bottom Option", "Width", "Drop", "Special Information"}
 
                         For row As Integer = 0 To headers.Length - 1
                             Dim cellHeader As New PdfPCell(New Phrase(headers(row), fontHeader))
@@ -4195,8 +4225,19 @@ Public Class PreviewClass
             pageEvent.PageTotalItem = pageTotalItem
 
             doc.Close()
+
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 End Class
 

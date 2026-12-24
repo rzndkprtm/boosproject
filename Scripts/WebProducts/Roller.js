@@ -1950,9 +1950,6 @@ function visibleDetail(blindType, tubeType, controlType, colourType) {
                     divShow.push("divchainstopper", "divcontrollength");
                 }
             }
-            else if (blindName === "Skin Only") {
-                divShow.push("divfabric", "divbottomtype", "divbottomcolour", "divsize");
-            }
             else if (blindName === "Wire Guide") {
                 divShow.push("divfabric", "divcontrolposition", "divbottomtype", "divbottomcolour", "divsize");
                 if (controlName === "Chain") {

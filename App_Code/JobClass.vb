@@ -247,7 +247,9 @@ Public Class JobClass
     End Sub
 
     Public Function BindContent(headerId As String) As Byte()
-        Using ms As New MemoryStream()
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
             Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.State AS State, Companys.Name AS CompanyName, OrderJobs.JobNumber, OrderJobs.WorkOrder, OrderJobs.JobNote, OrderJobs.CreatedDate AS ConvertDate, Logins.FullName AS ConvertBy FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId = Customers.Id LEFT JOIN Companys ON Customers.CompanyId = Companys.Id LEFT JOIN OrderJobs ON OrderHeaders.OrderJobId = OrderJobs.Id LEFT JOIN Logins ON OrderJobs.CreatedBy = Logins.Id WHERE OrderHeaders.Id='" & headerId & "'")
 
             Dim customerName As String = headerData("CustomerName").ToString()
@@ -264,7 +266,7 @@ Public Class JobClass
             Dim convertBy As String = headerData("ConvertBy").ToString()
             Dim convertDate As String = Convert.ToDateTime(headerData("ConvertDate")).ToString("dd MMM yyyy")
 
-            Dim doc As New Document(PageSize.A4, 20, 20, 120, 50)
+            doc = New Document(PageSize.A4, 20, 20, 120, 50)
             Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
             Dim pageEvent As New JobEvents() With {
@@ -391,9 +393,21 @@ Public Class JobClass
                     Next
                 Next
             End If
+
             doc.Close()
+
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 End Class
 

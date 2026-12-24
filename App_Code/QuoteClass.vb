@@ -278,8 +278,13 @@ Public Class QuoteClass
     End Function
 
     Public Function BindContent(headerId As String) As Byte()
-        Using ms As New MemoryStream()
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
             Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            If headerData Is Nothing Then
+                Return Nothing
+            End If
 
             Dim orderId As String = headerData("OrderId").ToString()
             Dim customerId As String = headerData("CustomerId").ToString()
@@ -362,7 +367,7 @@ Public Class QuoteClass
                 finalTotalText = finaltotal.ToString("N2", idID)
             End If
 
-            Dim doc As New Document(PageSize.A4, 36, 36, 110, 180)
+            doc = New Document(PageSize.A4, 36, 36, 110, 180)
             Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
             writer.PageEvent = New QuoteEvents(companyId, finalTotalText)
@@ -712,15 +717,27 @@ Public Class QuoteClass
             doc.Close()
 
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 
     Public Function BindContentCustomer(headerId As String) As Byte()
-        Using ms As New MemoryStream()
-            Dim doc As New Document(PageSize.A4, 36, 36, 110, 180)
-            Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
-
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
             Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            If headerData Is Nothing Then
+                Return Nothing
+            End If
 
             Dim orderId As String = headerData("OrderId").ToString()
             Dim customerId As String = headerData("CustomerId").ToString()
@@ -1420,21 +1437,36 @@ Public Class QuoteClass
             table.AddCell(CreateCellTotal(String.Empty))
             table.AddCell(CreateCellTotal(finalTotalText, isBold:=True))
 
+            doc = New Document(PageSize.A4, 36, 36, 110, 180)
+            Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
+
             writer.PageEvent = New QuoteCustomerEvents(companyId, customerLogo, finalTotalText, customerTerms)
 
             doc.Add(table)
             doc.Close()
 
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 
     Public Function BindContentBuilder(headerId As String) As Byte()
-        Using ms As New MemoryStream()
-            Dim doc As New Document(PageSize.A4, 36, 36, 110, 180)
-            Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
-
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
             Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+            If headerData Is Nothing Then
+                Return Nothing
+            End If
 
             Dim orderId As String = headerData("OrderId").ToString()
             Dim customerId As String = headerData("CustomerId").ToString()
@@ -2030,13 +2062,26 @@ Public Class QuoteClass
             table.AddCell(CreateCellTotal("TOTAL", isBold:=True))
             table.AddCell(CreateCellTotal(finalTotalText, isBold:=True))
 
+            doc = New Document(PageSize.A4, 36, 36, 110, 180)
+            Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
+
             writer.PageEvent = New QuoteBuilderEvents(finalTotalText)
 
             doc.Add(table)
             doc.Close()
 
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 End Class
 

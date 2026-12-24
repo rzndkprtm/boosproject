@@ -58,6 +58,8 @@ async function initMain() {
         visiblePageDetail("", "");
         controlForm(false);
         bindBlindType(designId);
+        bindFabricType(designId);
+        bindBottomType(designId);
         loaderPage(itemAction);
     } else if (["edit", "view", "copy"].includes(itemAction)) {
         await bindItemOrder(itemId, companyDetailId, orderStatus, roleAccess, itemAction);
@@ -78,6 +80,10 @@ async function bindItemOrder(itemId, companyDetailId, orderStatus, roleAccess, a
 
         fillSelect("#blindtype", data.BlindTypes);
         fillSelect("#colourtype", data.ColourTypes);
+        fillSelect("#fabrictype", data.Fabrics);
+        fillSelect("#fabriccolour", data.FabricColours);
+        fillSelect("#bottomtype", data.Bottoms);
+        fillSelect("#bottomcolour", data.BottomColours);
 
         setFormValues(data.ItemData);
 
@@ -85,6 +91,8 @@ async function bindItemOrder(itemId, companyDetailId, orderStatus, roleAccess, a
         document.getElementById("divorder").style.display = "";
 
         visiblePageDetail(data.ItemData.BlindType, data.ItemData.ProductId);
+        teksBottomColour(data.ItemData.BottomId);
+        visibleFlatBottom(data.ItemData.BottomId);
     } catch (error) {
         document.getElementById("divloader").style.display = "none";
     }
@@ -305,33 +313,61 @@ function getBlindName(blindType) {
         });
     });
 }
+function getProductName(colourType) {
+    if (!colourType) return;
+
+    const type = "ProductName";
+    return new Promise((resolve, reject) => {
+        $.ajax({
+            type: "POST",
+            url: "/Order/Method.aspx/StringData",
+            data: JSON.stringify({ type: type, dataId: colourType }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                resolve(response.d);
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
+function getBottomName(bottomType) {
+    if (!bottomType) return Promise.resolve("");
+
+    const type = "BottomName";
+    return new Promise((resolve, reject) => {
+        $.ajax({
+            type: "POST",
+            url: "/Order/Method.aspx/StringData",
+            data: JSON.stringify({ type: type, dataId: bottomType }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                resolve(response.d);
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
 function getFormAction(itemAction) {
     const pageAction = document.getElementById("pageaction");
     const submitButton = document.getElementById("submit");
 
-    const pageActionMap = {
-        create: "Add Item",
-        edit: "Edit Item",
-        view: "View Item",
-        copy: "Copy Item"
-    };
+    const pageActionMap = { create: "Add Item", edit: "Edit Item", view: "View Item", copy: "Copy Item" };
 
     if (pageAction) {
         pageAction.innerText = pageActionMap[itemAction] || "";
     }
-
     if (submitButton) {
         submitButton.innerText = getSubmitButtonText(itemAction);
     }
 }
 function getSubmitButtonText(itemAction) {
-    const actionMap = {
-        create: "Save Item",
-        edit: "Update Item",
-        view: "Update Item",
-        copy: "Save Item (Copy)"
-    };
-
+    const actionMap = { create: "Save Item", edit: "Update Item", view: "Update Item", copy: "Save Item (Copy)" };
     return actionMap[itemAction] || "Submit";
 }
 
@@ -457,13 +493,232 @@ function bindColourType(blindtype) {
         });
     });
 }
+function bindFabricType(designType) {
+    return new Promise((resolve, reject) => {
+        const fabrictype = document.getElementById("fabrictype");
+        fabrictype.innerHTML = "";
+
+        if (!designType) {
+            const selectedValue = fabrictype.value || "";
+            Promise.resolve(
+                bindFabricColour(selectedValue)
+            ).then(resolve).catch(reject);
+            return;
+        }
+
+        const listData = { type: "FabricTypeByDesign", designtype: designType, companydetailid: companyDetailId, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+
+        $.ajax({
+            type: "POST",
+            url: "/Order/Method.aspx/ListData",
+            data: JSON.stringify({ data: listData }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (Array.isArray(response.d)) {
+                    fabrictype.innerHTML = "";
+
+                    if (response.d.length > 1) {
+                        const defaultOption = document.createElement("option");
+                        defaultOption.text = "";
+                        defaultOption.value = "";
+                        fabrictype.add(defaultOption);
+                    }
+
+                    response.d.forEach(function (item) {
+                        const option = document.createElement("option");
+                        option.value = item.Value;
+                        option.text = item.Text;
+                        fabrictype.add(option);
+                    });
+
+                    if (response.d.length === 1) {
+                        fabrictype.selectedIndex = 0;
+                    }
+
+                    const selectedValue = fabrictype.value || "";
+                    Promise.resolve(
+                        bindFabricColour(selectedValue)
+                    ).then(resolve).catch(reject);
+                } else {
+                    const selectedValue = fabrictype.value || "";
+                    Promise.resolve(
+                        bindFabricColour(selectedValue)
+                    ).then(resolve).catch(reject);
+                }
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
+function bindFabricColour(fabricType) {
+    return new Promise((resolve, reject) => {
+        const fabriccolour = document.getElementById("fabriccolour");
+        fabriccolour.innerHTML = "";
+
+        if (!fabricType) {
+            resolve();
+            return;
+        }
+
+        const listData = { type: "FabricColour", fabrictype: fabricType, companydetailid: companyDetailId, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+
+        $.ajax({
+            type: "POST",
+            url: "/Order/Method.aspx/ListData",
+            data: JSON.stringify({ data: listData }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (Array.isArray(response.d)) {
+                    fabriccolour.innerHTML = "";
+
+                    if (response.d.length > 1) {
+                        const defaultOption = document.createElement("option");
+                        defaultOption.text = "";
+                        defaultOption.value = "";
+                        fabriccolour.add(defaultOption);
+                    }
+
+                    response.d.forEach(function (item) {
+                        const option = document.createElement("option");
+                        option.value = item.Value;
+                        option.text = item.Text;
+                        fabriccolour.add(option);
+                    });
+
+                    if (response.d.length === 1) {
+                        fabriccolour.selectedIndex = 0;
+                    }
+                }
+                resolve();
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
+function bindBottomType(designType) {
+    return new Promise((resolve, reject) => {
+        const bottomtype = document.getElementById("bottomtype");
+        bottomtype.innerHTML = "";
+
+        if (!designType) {
+            const selectedValue = bottomtype.value || "";
+            Promise.resolve(
+                bindBottomColour(selectedValue),
+                visibleFlatBottom(selectedValue)
+            ).then(resolve).catch(reject);
+            return;
+        }
+
+        const listData = { type: "BottomType", designtype: designType, companydetailid: companyDetailId, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+
+        $.ajax({
+            type: "POST",
+            url: "/Order/Method.aspx/ListData",
+            data: JSON.stringify({ data: listData }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (Array.isArray(response.d)) {
+                    bottomtype.innerHTML = "";
+
+                    if (response.d.length > 1) {
+                        const defaultOption = document.createElement("option");
+                        defaultOption.text = "";
+                        defaultOption.value = "";
+                        bottomtype.add(defaultOption);
+                    }
+
+                    response.d.forEach(function (item) {
+                        const option = document.createElement("option");
+                        option.value = item.Value;
+                        option.text = item.Text;
+                        bottomtype.add(option);
+                    });
+
+                    if (response.d.length === 1) {
+                        bottomtype.selectedIndex = 0;
+                    }
+
+                    const selectedValue = bottomtype.value || "";
+                    Promise.resolve(
+                        bindBottomColour(selectedValue),
+                        visibleFlatBottom(selectedValue)
+                    ).then(resolve).catch(reject);
+                } else {
+                    const selectedValue = bottomtype.value || "";
+                    Promise.resolve(
+                        bindBottomColour(selectedValue),
+                        visibleFlatBottom(selectedValue)
+                    ).then(resolve).catch(reject);
+                }
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
+function bindBottomColour(bottomType) {
+    return new Promise((resolve, reject) => {
+        const bottomcolour = document.getElementById("bottomcolour");
+        bottomcolour.innerHTML = "";
+
+        if (!bottomType) {
+            resolve();
+            return;
+        }
+
+        let listData = { type: "BottomColour", bottomtype: bottomType, orderstatus: orderStatus, rolename: roleAccess, action: itemAction };
+
+        $.ajax({
+            type: "POST",
+            url: "/Order/Method.aspx/ListData",
+            data: JSON.stringify({ data: listData }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (Array.isArray(response.d)) {
+                    bottomcolour.innerHTML = "";
+
+                    if (response.d.length > 1) {
+                        const defaultOption = document.createElement("option");
+                        defaultOption.text = "";
+                        defaultOption.value = "";
+                        bottomcolour.add(defaultOption);
+                    }
+
+                    response.d.forEach(function (item) {
+                        const option = document.createElement("option");
+                        option.value = item.Value;
+                        option.text = item.Text;
+                        bottomcolour.add(option);
+                    });
+
+                    if (response.d.length === 1) {
+                        bottomcolour.selectedIndex = 0;
+                    }
+                }
+                resolve();
+            },
+            error: function (error) {
+                reject(error);
+            }
+        });
+    });
+}
 
 function visiblePageDetail(blindType, colourType) {
     return new Promise((resolve, reject) => {
         const detail = document.getElementById("divdetail");
         const markup = document.getElementById("divmarkup");
 
-        const divsToHide = ["divwidth"].map(id => document.getElementById(id));
+        const divsToHide = ["divfabric", "divparttube", "divbottomrail", "divbottomposition", "divwidth", "divdrop"].map(id => document.getElementById(id));
 
         const toggleDisplay = (el, show) => {
             if (el) el.style.display = show ? "" : "none";
@@ -480,11 +735,22 @@ function visiblePageDetail(blindType, colourType) {
 
         toggleDisplay(detail, true);
 
-        getBlindName(blindType).then(blindName => {
-            let divShow = [];
+        Promise.all([
+            getBlindName(blindType),
+            getProductName(colourType)
+        ]).then(([blindName, productName]) => {
+            const divShow = [];
 
             if (blindName === "Bottom Rail") {
                 divShow.push("divwidth");
+            } else if (blindName === "Skin Only") {
+                divShow.push("divfabric", "divwidth", "divdrop");
+                if (productName === "Skin Only + Tube") {
+                    divShow.push("divparttube");
+                }
+                if (productName === "Skin Only + Tube + Bottom Rail") {
+                    divShow.push("divparttube", "divbottomrail");
+                }
             }
 
             divShow.forEach(id => toggleDisplay(document.getElementById(id), true));
@@ -495,7 +761,28 @@ function visiblePageDetail(blindType, colourType) {
 
             resolve();
         }).catch(error => {
-            reject(error);
+            resolve();
+        });
+    });
+}
+function visibleFlatBottom(bottomType) {
+    return new Promise((resolve, reject) => {
+        let thisDiv = document.getElementById("divbottomoption");
+
+        if (!thisDiv) {
+            reject();
+            return;
+        }
+
+        thisDiv.style.display = "none";
+
+        getBottomName(bottomType).then(bottomName => {
+            if (bottomName === "Flat") {
+                thisDiv.style.display = "";
+            }
+            resolve();
+        }).catch(error => {
+            resolve();
         });
     });
 }
@@ -539,7 +826,7 @@ function controlForm(status, isEditItem, isCopyItem) {
 
     document.getElementById("submit").style.display = status ? "none" : "";
 
-    const inputs = ["blindtype", "colourtype", "qty", "width", "notes", "markup"];
+    const inputs = ["blindtype", "colourtype", "qty", "fabrictype", "fabriccolour", "parttube", "bottomtype", "bottomcolour", "bottomoption", "width", "drop", "notes", "markup"];
 
     inputs.forEach(id => {
         const inputElement = document.getElementById(id);
@@ -559,7 +846,14 @@ function setFormValues(itemData) {
         blindtype: "BlindType",
         colourtype: "ProductId",
         qty: "Qty",
+        fabrictype: "FabricId",
+        fabriccolour: "FabricColourId",
+        parttube: "PartTube",
+        bottomtype: "BottomId",
+        bottomcolour: "BottomColourId",
+        bottomoption: "FlatOption",
         width: "Width",
+        drop: "Drop",
         notes: "Notes",
         markup: "MarkUp"
     };
@@ -595,7 +889,7 @@ function fillSelect(selector, list, selected = null) {
 function submitProcess() {
     toggleButtonState(true, "Processing...");
 
-    const fields = ["blindtype", "colourtype", "qty", "width", "notes", "markup"];
+    const fields = ["blindtype", "colourtype", "qty", "fabrictype", "fabriccolour", "parttube", "bottomtype", "bottomcolour", "bottomoption", "width", "drop", "notes", "markup"];
 
     const formData = {
         headerid: headerId,
@@ -645,6 +939,23 @@ function updateLinkDetail(myId) {
 
     link.href = `/order/detail?orderid=${myId}`;
 }
+function teksBottomColour(bottomType) {
+    return new Promise((resolve) => {
+        let lblBottomColour = document.getElementById("lblbottomcolour");
+
+        if (lblBottomColour) {
+            getBottomName(bottomType).then(bottomName => {
+                if (bottomName === "Trim") {
+                    lblBottomColour.innerText = "Trim Style";
+                } else {
+                    lblBottomColour.innerText = "Bottom Colour";
+                }
+            }).catch(error => { resolve(); });
+        }
+
+        resolve();
+    });
+}
 
 $("#blindtype").on("change", function () {
     bindColourType($(this).val());
@@ -652,6 +963,15 @@ $("#blindtype").on("change", function () {
 $("#colourtype").on("change", function () {
     const blindtype = document.getElementById("blindtype").value;
     visiblePageDetail(blindtype, $(this).val());
+});
+$("#fabrictype").on("change", function () {
+    bindFabricColour($(this).val());
+});
+$("#bottomtype").on("change", function () {
+    bindBottomColour($(this).val());
+
+    teksBottomColour($(this).val());
+    visibleFlatBottom($(this).val());
 });
 $("#submit").on("click", submitProcess);
 $("#cancel").on("click", () => window.location.href = `/order/detail?orderid=${headerId}`);

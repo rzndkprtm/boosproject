@@ -99,12 +99,79 @@
                                                     <input type="number" id="qty" class="form-control" autocomplete="off" placeholder="Quantity" value="1" />
                                                 </div>
                                             </div>
-                                            <div class="row" id="divwidth">
+                                            <div id="divfabric">
+                                                <div class="row mt-3">
+                                                    <div class="col-12 col-sm-12 col-lg-3">
+                                                        <label>Fabric Type</label>
+                                                    </div>
+                                                    <div class="col-12 col-sm-12 col-lg-5 form-group">
+                                                        <select id="fabrictype" class="form-select"></select>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-12 col-sm-12 col-lg-3">
+                                                        <label>Fabric Colour</label>
+                                                    </div>
+                                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                                        <select id="fabriccolour" class="form-select"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row mt-3" id="divparttube">
+                                                <div class="col-12 col-sm-12 col-lg-3">
+                                                    <label>Tube Type</label>
+                                                </div>
+                                                <div class="col-12 col-sm-12 col-lg-3 form-group">
+                                                    <select id="parttube" class="form-select">
+                                                        <option value=""></option>
+                                                        <option value="Standard">Standard</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div id="divbottomrail">
+                                                <div class="row mt-3">
+                                                    <div class="col-12 col-sm-12 col-lg-3">
+                                                        <label>Bottom Type</label>
+                                                    </div>
+                                                    <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                                        <select id="bottomtype" class="form-select"></select>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-12 col-sm-12 col-lg-3">
+                                                        <label id="lblbottomcolour">Bottom Colour</label>
+                                                    </div>
+                                                    <div class="col-12 col-sm-12 col-lg-3 form-group">
+                                                        <select id="bottomcolour" class="form-select"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3" id="divbottomoption">
+                                                <div class="col-12 col-sm-12 col-lg-3">
+                                                    <label>Flat Bottom</label>
+                                                </div>
+                                                <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                                    <select id="bottomoption" class="form-select">
+                                                        <option value=""></option>
+                                                        <option value="Fabric on Back">Fabric on Back</option>
+                                                        <option value="Fabric on Front">Fabric on Front</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="row mt-3" id="divwidth">
                                                 <div class="col-12 col-sm-12 col-lg-3">
                                                     <label>Width</label>
                                                 </div>
                                                 <div class="col-12 col-sm-12 col-lg-4 form-group">
                                                     <input type="number" id="width" class="form-control" autocomplete="off" placeholder="Width" />
+                                                </div>
+                                            </div>
+                                            <div class="row" id="divdrop">
+                                                <div class="col-12 col-sm-12 col-lg-3">
+                                                    <label>Drop</label>
+                                                </div>
+                                                <div class="col-12 col-sm-12 col-lg-4 form-group">
+                                                    <input type="number" id="drop" class="form-control" autocomplete="off" placeholder="Drop" />
                                                 </div>
                                             </div>
                                             <div class="row mt-3">
@@ -193,5 +260,5 @@
             </div>
         </div>
     </div>
-    <script src="/Scripts/WebParts/Roller.js?v=1.0.0"></script>
+    <script src="/Scripts/WebParts/Roller.js?v=1.0.1"></script>
 </asp:Content>

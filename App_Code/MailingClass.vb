@@ -1847,7 +1847,7 @@ Public Class MailingClass
         End Try
     End Sub
 
-    Public Sub SendInvoice(headerId As String, customerId As String, actionBy As String, toCust As String, ccCust As String, ccStaff As String, type As String, itemdId As String)
+    Public Sub SendInvoice(headerId As String, customerId As String, actionBy As String, toCust As String, ccCust As String, ccStaff As String, itemdId As String)
         Try
             If String.IsNullOrEmpty(headerId) Then Exit Sub
 
@@ -1855,7 +1855,7 @@ Public Class MailingClass
             Dim invoiceClass As New InvoiceClass
 
             Dim pdfOrder As Byte() = previewClass.BindContent(headerId)
-            Dim pdfInvoice As Byte() = invoiceClass.BindContent(type, headerId, customerId, itemdId)
+            Dim pdfInvoice As Byte() = invoiceClass.BindContent(headerId, customerId, itemdId)
 
             Dim orderData As DataRow = GetDataRow("SELECT OrderId, OrderNumber, OrderName, Status, InvoiceNumber FROM OrderHeaders WHERE Id='" & headerId & "'")
             If orderData Is Nothing Then Exit Sub

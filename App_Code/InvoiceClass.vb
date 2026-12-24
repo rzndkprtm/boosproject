@@ -304,9 +304,14 @@ Public Class InvoiceClass
         End Try
     End Function
 
-    Public Function BindContent(type As String, headerId As String, customerId As String, itemIds As String) As Byte()
-        Using ms As New MemoryStream()
+    Public Function BindContent(headerId As String, customerId As String, itemIds As String) As Byte()
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
             Dim headerData As DataRow = GetDataRow("SELECT OrderId, OrderNumber, OrderName, InvoiceNumber, InvoiceDate, DueDate FROM OrderHeaders WHERE Id='" & headerId & "'")
+            If headerData Is Nothing Then
+                Return Nothing
+            End If
 
             Dim orderId As String = headerData("OrderId").ToString()
             Dim orderNumber As String = headerData("OrderNumber").ToString()
@@ -341,10 +346,7 @@ Public Class InvoiceClass
             Dim invoiceFrom As String = GetItemData("SELECT CONCAT(Name, CHAR(13), CHAR(10), 'Attention : ', Attention, CHAR(13), CHAR(10), CHAR(13), CHAR(10), Address) AS FullAddress FROM Companys WHERE Id='" & companyId & "'")
             Dim reference As String = String.Format("{0} - {1}", orderNumber, orderName)
 
-            Dim sumPrice As Decimal = GetItemData_Decimal("SELECT SUM(SellPrice) AS SumPrice FROM OrderCostings WHERE HeaderId='" & headerId & "' AND Type='Final'")
-            If type = "Custom" Then
-                sumPrice = GetItemData_Decimal("SELECT SUM(SellPrice) AS SumPrice FROM OrderCostings WHERE HeaderId='" & headerId & "' AND ItemId IN (" & itemIds & ") AND Type='Final'")
-            End If
+            Dim sumPrice As Decimal = GetItemData_Decimal("SELECT SUM(SellPrice) AS SumPrice FROM OrderCostings WHERE HeaderId='" & headerId & "' AND ItemId IN (" & itemIds & ") AND Type='Final'")
             Dim gst As Decimal = sumPrice * 10 / 100
             Dim finaltotal As Decimal = sumPrice + gst
 
@@ -352,7 +354,7 @@ Public Class InvoiceClass
             Dim gstText As String = gst.ToString("N2", enUS)
             Dim finalTotalText As String = finaltotal.ToString("N2", enUS)
 
-            Dim doc As New Document(PageSize.A4, 36, 36, 110, 180)
+            doc = New Document(PageSize.A4, 36, 36, 110, 180)
             Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
             writer.PageEvent = New InvoiceEvents(finalTotalText)
@@ -435,8 +437,7 @@ Public Class InvoiceClass
 
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@HeaderId", headerId),
-                New SqlParameter("@Type", type),
-                New SqlParameter("@ItemId", If(String.IsNullOrEmpty(itemIds), CType(DBNull.Value, Object), itemIds))
+                New SqlParameter("@ItemId", itemIds)
             }
             Dim detailData As DataTable = GetDataTableSP("sp_OrderDetails_List_Invoice", params)
             For i As Integer = 0 To detailData.Rows.Count - 1
@@ -695,49 +696,62 @@ Public Class InvoiceClass
             doc.Close()
 
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 
-    Public Function BindContent_Local(type As String, headerId As String, itemIds As String) As Byte()
-        Using ms As New MemoryStream()
-            Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+    Public Function BindContent_Local(headerId As String, customerId As String, itemIds As String) As Byte()
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
+            Dim headerData As DataRow = GetDataRow("SELECT OrderId, OrderNumber, OrderName, InvoiceNumber, InvoiceDate, DueDate FROM OrderHeaders WHERE Id='" & headerId & "'")
+            If headerData Is Nothing Then
+                Return Nothing
+            End If
 
             Dim orderId As String = headerData("OrderId").ToString()
-            Dim customerId As String = headerData("CustomerId").ToString()
-            Dim customerName As String = headerData("CustomerName").ToString()
             Dim orderNumber As String = headerData("OrderNumber").ToString()
             Dim orderName As String = headerData("OrderName").ToString()
             Dim invoiceNumber As String = headerData("InvoiceNumber").ToString()
 
-            Dim invoiceDate As String = String.Empty
+            Dim issueDate As String = String.Empty
+            Dim dueDate As String = String.Empty
 
             If Not String.IsNullOrEmpty(headerData("InvoiceDate").ToString()) Then
                 If Not IsDBNull(headerData("InvoiceDate")) Then
                     Dim invDate As Date = Convert.ToDateTime(headerData("InvoiceDate"))
-                    invoiceDate = invDate.ToString("dd MMM yyyy")
+                    issueDate = invDate.ToString("dd MMM yyyy")
+                End If
+                If Not IsDBNull(headerData("DueDate")) Then
+                    Dim dueDt As Date = Convert.ToDateTime(headerData("DueDate"))
+                    dueDate = dueDt.ToString("dd MMM yyyy")
                 End If
             End If
 
-            Dim fullAddress As String = String.Empty
-            Dim customerAddress As DataRow = GetDataRow("SELECT * FROM CustomerAddress WHERE CustomerId='" & customerId & "' AND Type='Billing' AND [Primary]=1")
+            Dim customerData As DataRow = GetDataRow("SELECT Name, CompanyId FROM Customers WHERE Id='" & customerId & "'")
+
+            Dim customerName As String = customerData("Name").ToString()
+            Dim companyId As String = customerData("CompanyId").ToString()
+
+            Dim customerAddress As DataRow = GetDataRow("SELECT CONCAT(ISNULL(CustomerAddress.Address, ''), CHAR(13), CHAR(10), ISNULL(CustomerAddress.Suburb, ''), ', ', ISNULL(CustomerAddress.State, ''), ', ', ISNULL(CustomerAddress.PostCode, ''), CHAR(13), CHAR(10), 'Indonesia') AS InvoiceTo FROM Customers LEFT JOIN CustomerAddress ON CustomerAddress.CustomerId = Customers.Id AND CustomerAddress.Type = 'Billing' AND CustomerAddress.[Primary] = 1 WHERE Customers.Id ='" & customerId & "'")
+            Dim invoiceTo As String = String.Empty
             If customerAddress IsNot Nothing Then
-                Dim address As String = customerAddress("Address").ToString()
-                Dim suburb As String = customerAddress("Suburb").ToString()
-                Dim state As String = customerAddress("State").ToString()
-                Dim postCode As String = customerAddress("PostCode").ToString()
-                Dim country As String = "Indonesia"
-
-                fullAddress = address
-                fullAddress &= vbCrLf
-                fullAddress &= String.Format("{0}, {1}, {2}", suburb, state, postCode)
+                invoiceTo = customerAddress("InvoiceTo").ToString()
             End If
-
             Dim customerAbn As String = GetItemData("SELECT ABNNumber FROM CustomerBusiness WHERE CustomerId='" & customerId & "' AND [Primary]=1")
+            Dim invoiceFrom As String = GetItemData("SELECT CONCAT(Name, CHAR(13), CHAR(10), 'Attention : ', Attention, CHAR(13), CHAR(10), CHAR(13), CHAR(10), Address) AS FullAddress FROM Companys WHERE Id='" & companyId & "'")
+            Dim reference As String = String.Format("{0} - {1}", orderNumber, orderName)
 
-            Dim subTotal As Decimal = GetItemData_Decimal("SELECT SUM(SellPrice) AS SumPrice FROM OrderCostings WHERE HeaderId='" & headerId & "' AND Type='Final'")
-            If type = "Custom" Then
-                subTotal = GetItemData_Decimal("SELECT SUM(SellPrice) AS SumPrice FROM OrderCostings WHERE HeaderId='" & headerId & "' AND ItemId IN (" & itemIds & ") AND Type='Final'")
-            End If
+            Dim subTotal As Decimal = GetItemData_Decimal("SELECT SUM(SellPrice) AS SumPrice FROM OrderCostings WHERE HeaderId='" & headerId & "' AND ItemId IN (" & itemIds & ") AND Type='Final'")
             Dim dpp As Decimal = subTotal * 11 / 12
             Dim ppn As Decimal = dpp * 12 / 100
             Dim finaltotal As Decimal = subTotal + ppn
@@ -747,7 +761,7 @@ Public Class InvoiceClass
             Dim ppnText As String = ppn.ToString("N2", idID)
             Dim finalTotalText As String = finaltotal.ToString("N2", idID)
 
-            Dim doc As New Document(PageSize.A4, 36, 36, 80, 50)
+            doc = New Document(PageSize.A4, 36, 36, 80, 50)
             Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
             writer.PageEvent = New InvoiceLocalEvents()
@@ -775,8 +789,7 @@ Public Class InvoiceClass
 
             Dim params As New List(Of SqlParameter) From {
                 New SqlParameter("@HeaderId", headerId),
-                New SqlParameter("@Type", type),
-                New SqlParameter("@ItemId", If(String.IsNullOrEmpty(itemIds), CType(DBNull.Value, Object), itemIds))
+                New SqlParameter("@ItemId", itemIds)
             }
             Dim detailData As DataTable = GetDataTableSP("sp_OrderDetails_List_Invoice", params)
             For i As Integer = 0 To detailData.Rows.Count - 1
@@ -1157,7 +1170,7 @@ Public Class InvoiceClass
 
             leftTable.AddCell(CreateCell("Alamat", True, Element.ALIGN_TOP))
             leftTable.AddCell(CreateCell(":", False, Element.ALIGN_TOP))
-            leftTable.AddCell(CreateCell(fullAddress, False, Element.ALIGN_TOP))
+            leftTable.AddCell(CreateCell(invoiceTo, False, Element.ALIGN_TOP))
 
             leftTable.AddCell(CreateCell("", True, Element.ALIGN_TOP))
             leftTable.AddCell(CreateCell("", False, Element.ALIGN_TOP))
@@ -1194,7 +1207,7 @@ Public Class InvoiceClass
 
             rightTable.AddCell(CreateCell("Tgl Faktur", True, Element.ALIGN_TOP))
             rightTable.AddCell(CreateCell(":", False, Element.ALIGN_TOP))
-            rightTable.AddCell(CreateCell(invoiceDate, False, Element.ALIGN_TOP))
+            rightTable.AddCell(CreateCell(issueDate, False, Element.ALIGN_TOP))
 
             rightTable.AddCell(CreateCell("Tgl Pengiriman", True, Element.ALIGN_TOP))
             rightTable.AddCell(CreateCell(":", False, Element.ALIGN_TOP))
@@ -1218,12 +1231,27 @@ Public Class InvoiceClass
             doc.Close()
 
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 
-    Public Function BindContent_Trader(headerId As String) As Byte()
-        Using ms As New MemoryStream()
+    Public Function BindContent_Trader(headerId As String, itemIds As String) As Byte()
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
             Dim headerData As DataRow = GetDataRow("SELECT OrderSales.*, OrderHeaders.OrderId AS OrderId, OrderHeaders.OrderNumber AS OrderNumber, OrderHeaders.OrderName AS OrderName FROM OrderSales LEFT JOIN OrderHeaders ON OrderSales.HeaderId=OrderHeaders.Id WHERE OrderSales.HeaderId='" & headerId & "' AND OrderSales.Type='Buy'")
+            If headerData Is Nothing Then
+                Return Nothing
+            End If
 
             Dim orderId As String = headerData("OrderId").ToString()
             Dim orderNumber As String = headerData("OrderNumber").ToString()
@@ -1275,7 +1303,7 @@ Public Class InvoiceClass
             Dim gstText As String = gst.ToString("N2", enUS)
             Dim finalTotalText As String = finaltotal.ToString("N2", enUS)
 
-            Dim doc As New Document(PageSize.A4, 36, 36, 110, 180)
+            doc = New Document(PageSize.A4, 36, 36, 110, 180)
             Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
             writer.PageEvent = New InvoiceTraderEvents(finalTotalText)
@@ -1357,7 +1385,8 @@ Public Class InvoiceClass
             table.AddCell(CreateCellDetail("Unit Price", True, Element.ALIGN_RIGHT))
 
             Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@HeaderId", headerId)
+                New SqlParameter("@HeaderId", headerId),
+                New SqlParameter("@ItemId", itemIds)
             }
             Dim detailData As DataTable = GetDataTableSP("sp_OrderDetails_List_Invoice", params)
             For i As Integer = 0 To detailData.Rows.Count - 1
@@ -1616,10 +1645,20 @@ Public Class InvoiceClass
             doc.Close()
 
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 
-    Public Function BindXero(headerId As String, customerId As String) As String
+    Public Function BindXero(headerId As String, customerId As String, itemIds As String) As String
         Try
             If String.IsNullOrEmpty(headerId) Then Return String.Empty
 
@@ -1662,7 +1701,8 @@ Public Class InvoiceClass
             sb.AppendLine("*ContactName,EmailAddress,POAddressLine1,POAddressLine2,POAddressLine3,POAddressLine4,POCity,PORegion,POPostalCode,POCountry,*InvoiceNumber,Reference,*InvoiceDate,*DueDate,InventoryItemCode,*Description,*Quantity,*UnitAmount,Discount,*AccountCode,*TaxType,TrackingName1,TrackingOption1,TrackingName2,TrackingOption2,Currency,BrandingTheme")
 
             Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@HeaderId", headerId)
+                New SqlParameter("@HeaderId", headerId),
+                New SqlParameter("@ItemId", itemIds)
             }
             Dim detailData As DataTable = GetDataTableSP("sp_OrderDetails_List_Invoice", params)
             For i As Integer = 0 To detailData.Rows.Count - 1

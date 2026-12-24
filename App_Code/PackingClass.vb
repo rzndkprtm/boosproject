@@ -5,7 +5,7 @@ Imports System.IO
 Imports iTextSharp.text
 Imports iTextSharp.text.pdf
 
-Public Class PackingListClass
+Public Class PackingClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
     Dim enUS As CultureInfo = New CultureInfo("en-US")
     Dim idID As New CultureInfo("id-ID")
@@ -206,7 +206,7 @@ Public Class PackingListClass
 
             Return cell
         Catch ex As Exception
-            Dim font As New Font(Font.FontFamily.TIMES_ROMAN, 10, If(isBold, Font.BOLD, Font.NORMAL))
+            Dim font As New Font(font.FontFamily.TIMES_ROMAN, 10, If(isBold, font.BOLD, font.NORMAL))
             Dim cell As New PdfPCell(New Phrase(If(text, String.Empty), font))
 
             cell.Border = Rectangle.BOTTOM_BORDER
