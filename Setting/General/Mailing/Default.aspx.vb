@@ -57,19 +57,19 @@ Partial Class Setting_General_Mailing_Default
     Protected Sub btnCopy_Click(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
         Try
-            Dim thisId As String = txtCopyId.Text
+            Dim mailingId As String = txtCopyId.Text
             Dim newId As String = settingClass.CreateId("SELECT TOP 1 Id FROM Mailings ORDER BY Id DESC")
 
             Using thisConn As New SqlConnection(myConn)
                 Using thisCmd As SqlCommand = New SqlCommand("INSERT INTO Mailings SELECT @NewId, CompanyId, Name + ' - Copy', Server, Host, Port, NetworkCredentials, DefaultCredentials, EnableSSL, Account, Password, Alias, Subject, [To], Cc, Bcc, Description, 'Inactive' FROM Mailings WHERE Id=@Id", thisConn)
+                    thisCmd.Parameters.AddWithValue("@Id", mailingId)
                     thisCmd.Parameters.AddWithValue("@NewId", newId)
-                    thisCmd.Parameters.AddWithValue("@Id", thisId)
                     thisConn.Open()
                     thisCmd.ExecuteNonQuery()
                 End Using
             End Using
 
-            dataLog = {"Mailings", newId, Session("LoginId").ToString(), "Mailing Created | Duplicated of " & thisId}
+            dataLog = {"Mailings", newId, Session("LoginId").ToString(), "Mailing Created | Duplicated of " & mailingId}
             settingClass.Logs(dataLog)
 
             Session("SearchMailing") = txtSearch.Text
@@ -85,17 +85,17 @@ Partial Class Setting_General_Mailing_Default
     Protected Sub btnDelete_Click(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
         Try
-            Dim thisId As String = txtDeleteId.Text
+            Dim mailingId As String = txtDeleteId.Text
 
             Using thisConn As New SqlConnection(myConn)
                 Using thisCmd As New SqlCommand("UPDATE Mailings SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
-                    thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = CInt(thisId)
+                    thisCmd.Parameters.Add("@Id", SqlDbType.Int).Value = CInt(mailingId)
                     thisConn.Open()
                     thisCmd.ExecuteNonQuery()
                 End Using
             End Using
 
-            dataLog = {"Mailings", thisId, Session("LoginId").ToString(), "Mailing Deleted"}
+            dataLog = {"Mailings", mailingId, Session("LoginId").ToString(), "Mailing Deleted"}
             settingClass.Logs(dataLog)
 
             Session("SearchMailing") = txtSearch.Text

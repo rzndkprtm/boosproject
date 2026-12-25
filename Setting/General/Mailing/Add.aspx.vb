@@ -57,12 +57,14 @@ Partial Class Setting_General_Mailing_Add
             End If
         Catch ex As Exception
             MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
         End Try
     End Sub
 
     Protected Sub btnCancel_Click(sender As Object, e As EventArgs)
         Response.Redirect("~/setting/general/mailing", False)
-        Exit Sub
     End Sub
 
     Protected Sub BindCompany()
@@ -77,7 +79,7 @@ Partial Class Setting_General_Mailing_Add
                 ddlCompanyId.Items.Insert(0, New ListItem("", ""))
             End If
         Catch ex As Exception
-            MessageError(True, ex.ToString())
+            ddlCompanyId.Items.Clear()
         End Try
     End Sub
 

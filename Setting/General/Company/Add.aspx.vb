@@ -53,7 +53,7 @@ Partial Class Setting_General_Company_Add
                 Dim dataLog As Object() = {"Companys", thisId, Session("LoginId").ToString(), "Company Created"}
                 settingClass.Logs(dataLog)
 
-                Dim url As String = String.Format("~/setting/general/company/detail?cid={0}", thisId)
+                Dim url As String = String.Format("~/setting/general/company/detail?companyid={0}", thisId)
                 Response.Redirect(url, False)
             End If
         Catch ex As Exception

@@ -1,12 +1,11 @@
-﻿Imports System.Data.SqlClient
+﻿Imports System.Data
+Imports System.Data.SqlClient
 
 Partial Class Setting_General_Company_Default
     Inherits Page
 
     Dim settingClass As New SettingClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim url As String = String.Empty
-    Dim dataLog As Object() = Nothing
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -59,15 +58,33 @@ Partial Class Setting_General_Company_Default
             Dim companyId As String = txtDeleteId.Text
 
             Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("UPDATE Logins SET Status='Deleted', UserName=CASE WHEN UserName LIKE '%(DELETED)%' THEN UserName ELSE UserName + ' (DELETED)' END, FullName=CASE WHEN FullName LIKE '%(DELETED)%' THEN FullName ELSE FullName + ' (DELETED)' END WHERE Id=@Id; DELETE FROM Sessions WHERE LoginId=@Id", thisConn)
+                Using thisCmd As New SqlCommand("UPDATE Companys SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
                     thisCmd.Parameters.AddWithValue("@Id", companyId)
                     thisConn.Open()
                     thisCmd.ExecuteNonQuery()
                 End Using
             End Using
 
-            dataLog = {"Companys", companyId, Session("LoginId").ToString(), "Company Deleted"}
+            Dim dataLog As Object() = {"Companys", companyId, Session("LoginId").ToString(), "Company Deleted"}
             settingClass.Logs(dataLog)
+
+            Dim thisData As DataTable = settingClass.GetDataTable("SELECT Id FROM CompanyDetails WHERE CompanyId='" & companyId & "' AND Status<>'Deleted'")
+            If Not thisData.Rows.Count = 0 Then
+                For i As Integer = 0 To thisData.Rows.Count - 1
+                    Dim companyDetailId As String = thisData.Rows(i)("Id").ToString()
+
+                    Using thisConn As New SqlConnection(myConn)
+                        Using thisCmd As New SqlCommand("UPDATE CompanyDetails SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", companyDetailId)
+                            thisConn.Open()
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+                    End Using
+
+                    dataLog = {"CompanyDetails", companyDetailId, Session("LoginId").ToString(), "Company Detail Deleted"}
+                    settingClass.Logs(dataLog)
+                Next
+            End If
 
             Session("SearchCompany") = txtSearch.Text
             Response.Redirect("~/setting/general/company", False)

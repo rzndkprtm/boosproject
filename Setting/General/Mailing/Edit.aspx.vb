@@ -6,7 +6,6 @@ Partial Class Setting_General_Mailing_Edit
 
     Dim settingClass As New SettingClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim dataLog As Object() = Nothing
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -15,13 +14,12 @@ Partial Class Setting_General_Mailing_Edit
             Exit Sub
         End If
 
-        If String.IsNullOrEmpty(Request.QueryString("mailid")) Then
+        If String.IsNullOrEmpty(Request.QueryString("mailingid")) Then
             Response.Redirect("~/setting/general/mailing", False)
             Exit Sub
         End If
 
-        lblId.Text = Request.QueryString("mailid").ToString()
-
+        lblId.Text = Request.QueryString("mailingid").ToString()
         If Not IsPostBack Then
             MessageError(False, String.Empty)
             BindData(lblId.Text)
@@ -57,18 +55,21 @@ Partial Class Setting_General_Mailing_Edit
                     End Using
                 End Using
 
-                dataLog = {"Mailings", lblId.Text, Session("LoginId").ToString(), "Mailing Updated"}
+                Dim dataLog As Object() = {"Mailings", lblId.Text, Session("LoginId").ToString(), "Mailing Updated"}
                 settingClass.Logs(dataLog)
+
                 Response.Redirect("~/setting/general/mailing", False)
             End If
         Catch ex As Exception
             MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
         End Try
     End Sub
 
     Protected Sub btnCancel_Click(sender As Object, e As EventArgs)
         Response.Redirect("~/setting/general/mailing", False)
-        Exit Sub
     End Sub
 
     Protected Sub BindData(mailingId As String)
@@ -86,11 +87,9 @@ Partial Class Setting_General_Mailing_Edit
             txtServer.Text = myData("Server").ToString()
             txtHost.Text = myData("Host").ToString()
             txtPort.Text = myData("Port").ToString()
-
             ddlNetworkCredentials.SelectedValue = Convert.ToInt32(myData("NetworkCredentials"))
             ddlDefaultCredentials.SelectedValue = Convert.ToInt32(myData("DefaultCredentials"))
             ddlEnableSSL.SelectedValue = Convert.ToInt32(myData("EnableSSL"))
-
             txtAccount.Text = myData("Account").ToString()
             txtPassword.Text = myData("Password").ToString()
             txtAlias.Text = myData("Alias").ToString()
@@ -102,6 +101,9 @@ Partial Class Setting_General_Mailing_Edit
             ddlStatus.SelectedValue = myData("Status").ToString()
         Catch ex As Exception
             MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
         End Try
     End Sub
 
@@ -117,7 +119,7 @@ Partial Class Setting_General_Mailing_Edit
                 ddlCompanyId.Items.Insert(0, New ListItem("", ""))
             End If
         Catch ex As Exception
-            MessageError(True, ex.ToString())
+            ddlCompanyId.Items.Clear()
         End Try
     End Sub
 

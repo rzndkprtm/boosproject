@@ -99,8 +99,8 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center">
-                            <h4 class="card-title mb-0">List Detail</h4>
-                            <asp:Button runat="server" ID="btnAddDetail" CssClass="btn btn-primary" Text="Add New" OnClick="btnAddDetail_Click" />
+                            <h4 class="card-title mb-0">List Sub Company</h4>
+                            <asp:Button runat="server" ID="btnAddDetail" CssClass="btn btn-secondary" Text="Add New" OnClick="btnAddDetail_Click" />
                         </div>
                     </div>
                     <div class="card-body">

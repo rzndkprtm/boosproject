@@ -1,4 +1,7 @@
-﻿Imports System.Data
+﻿Imports System
+Imports System.ComponentModel.Design
+Imports System.Data
+Imports System.Data.SqlClient
 
 Partial Class Setting_General_Company_Detail_Default
     Inherits Page
@@ -36,16 +39,34 @@ Partial Class Setting_General_Company_Detail_Default
     Protected Sub btnDelete_Click(sender As Object, e As EventArgs)
         MessageError(False, String.Empty)
         Try
-            'Using thisConn As New SqlConnection(myConn)
-            '    Using thisCmd As New SqlCommand("UPDATE Companys SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
-            '        thisCmd.Parameters.AddWithValue("@Id", lblId.Text)
-            '        thisConn.Open()
-            '        thisCmd.ExecuteNonQuery()
-            '    End Using
-            'End Using
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("UPDATE Companys SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                    thisCmd.Parameters.AddWithValue("@Id", lblId.Text)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
 
-            'dataLog = {"Companys", lblId.Text, Session("LoginId").ToString(), "Company Deleted"}
-            'settingClass.Logs(dataLog)
+            Dim dataLog As Object() = {"Companys", lblId.Text, Session("LoginId").ToString(), "Company Deleted"}
+            settingClass.Logs(dataLog)
+
+            Dim thisData As DataTable = settingClass.GetDataTable("SELECT Id FROM CompanyDetails WHERE CompanyId='" & lblId.Text & "' AND Status<>'Deleted'")
+            If Not thisData.Rows.Count = 0 Then
+                For i As Integer = 0 To thisData.Rows.Count - 1
+                    Dim companyDetailId As String = thisData.Rows(i)("Id").ToString()
+
+                    Using thisConn As New SqlConnection(myConn)
+                        Using thisCmd As New SqlCommand("UPDATE CompanyDetails SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                            thisCmd.Parameters.AddWithValue("@Id", companyDetailId)
+                            thisConn.Open()
+                            thisCmd.ExecuteNonQuery()
+                        End Using
+                    End Using
+
+                    dataLog = {"CompanyDetails", companyDetailId, Session("LoginId").ToString(), "Company Detail Deleted"}
+                    settingClass.Logs(dataLog)
+                Next
+            End If
 
             Response.Redirect("~/setting/general/company", False)
         Catch ex As Exception
@@ -54,11 +75,6 @@ Partial Class Setting_General_Company_Detail_Default
                 MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
             End If
         End Try
-    End Sub
-
-    Protected Sub btnAddDetail_Click(sender As Object, e As EventArgs)
-        url = String.Format("~/setting/general/company/detail/add?companyid={0}", lblId.Text)
-        Response.Redirect(url, False)
     End Sub
 
     Protected Sub rptPager_ItemCommand(sender As Object, e As RepeaterCommandEventArgs)
@@ -79,8 +95,35 @@ Partial Class Setting_General_Company_Detail_Default
         BindDataDetail(lblId.Text)
     End Sub
 
-    Protected Sub btnDeleteDetail_Click(sender As Object, e As EventArgs)
+    Protected Sub btnAddDetail_Click(sender As Object, e As EventArgs)
+        url = String.Format("~/setting/general/company/detail/add?companyid={0}", lblId.Text)
+        Response.Redirect(url, False)
+    End Sub
 
+    Protected Sub btnDeleteDetail_Click(sender As Object, e As EventArgs)
+        MessageError(False, String.Empty)
+        Try
+            Dim companyDetailId As String = txtDeleteDetailId.Text
+
+            Using thisConn As New SqlConnection(myConn)
+                Using thisCmd As New SqlCommand("UPDATE CompanyDetails SET Status='Deleted', Name=CASE WHEN Name LIKE '%(DELETED)%' THEN Name ELSE Name + ' (DELETED)' END WHERE Id=@Id", thisConn)
+                    thisCmd.Parameters.AddWithValue("@Id", companyDetailId)
+                    thisConn.Open()
+                    thisCmd.ExecuteNonQuery()
+                End Using
+            End Using
+
+            dataLog = {"CompanyDetails", companyDetailId, Session("LoginId").ToString(), "Company Detail Deleted"}
+            settingClass.Logs(dataLog)
+
+            url = String.Format("~/setting/general/company/detail?companyid={0}", lblId.Text)
+            Response.Redirect(url, False)
+        Catch ex As Exception
+            MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
+        End Try
     End Sub
 
     Protected Sub BindData(companyId As String)
