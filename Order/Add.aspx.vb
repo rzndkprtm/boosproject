@@ -7,7 +7,6 @@ Partial Class Order_Add
 
     Dim orderClass As New OrderClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim url As String = String.Empty
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -166,7 +165,7 @@ Partial Class Order_Add
                 Dim dataLog As Object() = {"OrderHeaders", thisId, Session("LoginId").ToString(), "Order Created"}
                 orderClass.Logs(dataLog)
 
-                url = String.Format("~/order/detail?orderid={0}", thisId)
+                Dim url As String = String.Format("~/order/detail?orderid={0}", thisId)
                 Response.Redirect(url, False)
             End If
         Catch ex As Exception

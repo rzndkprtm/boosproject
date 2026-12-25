@@ -169,7 +169,7 @@
                                                 <asp:Panel runat="server" DefaultButton="btnSearch" Width="100%">
                                                     <div class="input-group">
                                                         <span class="input-group-text">Search :</span>
-                                                        <asp:TextBox runat="server" ID="txtSearch" CssClass="form-control" placeholder="Search..." autocomplete="off" />
+                                                        <asp:TextBox runat="server" ID="txtSearch" CssClass="form-control" placeholder="Enter search keywords" autocomplete="off" />
                                                         <asp:Button runat="server" ID="btnSearch" Text="Search" CssClass="btn btn-primary" OnClick="btnSearch_Click" />
                                                     </div>
                                                 </asp:Panel>

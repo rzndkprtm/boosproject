@@ -5,7 +5,6 @@ Partial Class Order_Booking_Default
 
     Dim bookingClass As New BookingClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim dataLog As Object() = Nothing
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -66,7 +65,7 @@ Partial Class Order_Booking_Default
                 End Using
             End Using
 
-            dataLog = {"Bookings", thisId, Session("LoginId").ToString(), "Booking Deleted"}
+            Dim dataLog As Object() = {"Bookings", thisId, Session("LoginId").ToString(), "Booking Deleted"}
             bookingClass.Logs(dataLog)
 
             Dim mailingClass As New MailingClass

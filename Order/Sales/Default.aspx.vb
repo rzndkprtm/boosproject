@@ -7,8 +7,6 @@ Partial Class Order_Sales_Default
 
     Dim salesClass As New OrderClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim url As String = String.Empty
-    Dim dataLog As Object() = Nothing
     Dim enUS As CultureInfo = New CultureInfo("en-US")
     Dim idID As New CultureInfo("id-ID")
 

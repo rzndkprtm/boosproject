@@ -8,7 +8,6 @@ Partial Class Order_Upload
 
     Dim orderClass As New OrderClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim url As String = String.Empty
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -3586,7 +3585,7 @@ Partial Class Order_Upload
                         End If
 
                         If msgError.InnerText = "" Then
-                            url = String.Format("~/order/detail?orderid={0}", headerId)
+                            Dim url As String = String.Format("~/order/detail?orderid={0}", headerId)
                             Response.Redirect(url, False)
                         End If
                     End Using

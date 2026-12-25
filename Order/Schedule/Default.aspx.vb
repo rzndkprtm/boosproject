@@ -5,8 +5,6 @@ Partial Class Order_Schedule_Default
 
     Dim settingClass As New SettingClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim url As String = String.Empty
-    Dim dataLog As Object() = Nothing
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -66,7 +64,7 @@ Partial Class Order_Schedule_Default
                 End Using
             End Using
 
-            dataLog = {"ShipmentSchedules", companyId, Session("LoginId").ToString(), "Shipment Schedule Deleted"}
+            Dim dataLog As Object() = {"ShipmentSchedules", companyId, Session("LoginId").ToString(), "Shipment Schedule Deleted"}
             settingClass.Logs(dataLog)
 
             Session("SearchSchedule") = txtSearch.Text
