@@ -79,9 +79,7 @@
                                         <h5 class="card-title mb-1">List Journal</h5>
                                         <small class="text-muted">View and manage journal records.</small>
                                     </div>
-                                    <span class="badge bg-light-primary text-primary px-3 py-2">
-                                        Journal Records
-                                    </span>
+                                    <span class="badge bg-light-primary text-primary px-3 py-2">Journal Records</span>
                                 </div>
                             </div>
                             <div class="card-body">

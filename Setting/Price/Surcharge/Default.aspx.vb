@@ -6,7 +6,6 @@ Partial Class Setting_Price_Surcharge_Default
 
     Dim settingClass As New SettingClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim url As String = String.Empty
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -179,8 +178,7 @@ Partial Class Setting_Price_Surcharge_Default
             Session("DesignSurcharge") = ddlDesignType.SelectedValue
             Session("PriceGroupSurcharge") = ddlPriceGroup.SelectedValue
 
-            url = String.Format("~/setting/price/surcharge/edit?surchargeid={0}", newId)
-
+            Dim url As String = String.Format("~/setting/price/surcharge/edit?surchargeid={0}", newId)
             Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
