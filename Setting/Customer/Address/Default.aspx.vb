@@ -1,6 +1,5 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
-Imports System.Security.Policy
 
 Partial Class Setting_Customer_Address_Default
     Inherits Page
@@ -218,9 +217,7 @@ Partial Class Setting_Customer_Address_Default
 
     Protected Function VisiblePrimary(type As String, primary As Boolean) As Boolean
         If Not String.IsNullOrEmpty(type) Then
-            If primary = False Then
-                Return True
-            End If
+            If primary = False Then Return True
             Return False
         End If
         Return False

@@ -1444,6 +1444,7 @@
         <asp:Label runat="server" ID="lblCompanyId"></asp:Label>
         <asp:Label runat="server" ID="lblCompanyDetailId"></asp:Label>
     </div>
+    <asp:HiddenField ID="selected_tab" runat="server" />
     <script type="text/javascript">
         $(document).ready(function () {
             var selectedTab = $("#<%=selected_tab.ClientID%>");
@@ -1712,5 +1713,4 @@
         });
         window.history.replaceState(null, null, window.location.href);
     </script>
-    <asp:HiddenField ID="selected_tab" runat="server" />
 </asp:Content>

@@ -1,7 +1,4 @@
-﻿
-Imports Org.BouncyCastle.Asn1.Cmp
-
-Partial Class Setting_Customer_Multiple
+﻿Partial Class Setting_Customer_Multiple
     Inherits Page
 
     Dim settingClass As New SettingClass

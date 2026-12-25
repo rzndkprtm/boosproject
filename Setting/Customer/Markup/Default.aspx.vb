@@ -2,7 +2,6 @@
 Imports System.Data.SqlClient
 Imports System.Globalization
 Imports System.Web.Services
-Imports System.Windows
 
 Partial Class Setting_Customer_Markup_Default
     Inherits Page
