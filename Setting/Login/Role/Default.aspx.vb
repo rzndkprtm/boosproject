@@ -5,7 +5,6 @@ Partial Class Setting_Login_Role_Default
 
     Dim settingClass As New SettingClass
     Dim myConn As String = ConfigurationManager.ConnectionStrings("DefaultConnection").ConnectionString
-    Dim dataLog As Object() = Nothing
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         Dim pageAccess As Boolean = LoginAccess("Load")
@@ -65,7 +64,7 @@ Partial Class Setting_Login_Role_Default
                 End Using
             End Using
 
-            dataLog = {"LoginRoles", thisId, Session("LoginId").ToString(), "Role Access Deleted"}
+            Dim dataLog As Object() = {"LoginRoles", thisId, Session("LoginId").ToString(), "Role Access Deleted"}
             settingClass.Logs(dataLog)
 
             Session("SearchRole") = txtSearch.Text
