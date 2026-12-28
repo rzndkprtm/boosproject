@@ -1203,29 +1203,9 @@ Partial Class Order_Detail_Default
         Response.Redirect(url, False)
     End Sub
 
-    Protected Sub btnDownloadPL_Click(sender As Object, e As EventArgs)
-        MessageError(False, String.Empty)
-        Try
-            Dim packingClass As New PackingClass
-            Dim pdfBytes As Byte() = packingClass.BindContent_Local(lblHeaderId.Text)
-
-            Dim fileName As String = String.Format("PACKING LIST {0} {1}.pdf", lblOrderId.Text.ToUpper(), lblCustomerName.Text.ToUpper())
-
-            Response.Clear()
-            Response.ContentType = "application/pdf"
-            Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName & "")
-            Response.BinaryWrite(pdfBytes)
-            Response.Flush()
-            Response.End()
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-                If Session("RoleName") = "Customer" Then
-                    MessageError(True, "PLEASE CONTACT YOUR CUSTOMER SERVICE !")
-                End If
-            End If
-        End Try
+    Protected Sub btnPackingList_Click(sender As Object, e As EventArgs)
+        url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
+        Response.Redirect(url, False)
     End Sub
 
     Protected Sub btnBuilderDetail_Click(sender As Object, e As EventArgs)
