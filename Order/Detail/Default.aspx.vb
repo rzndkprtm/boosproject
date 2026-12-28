@@ -914,7 +914,7 @@ Partial Class Order_Detail_Default
 
             If msgErrorCancelOrder.InnerText = "" Then
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Canceled', CanceledDate=GETDATE(), ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, PackingNumber=NULL, Download='No' WHERE Id=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Canceled', StatusDescription=@StatusDescription, CanceledDate=GETDATE(), ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, PackingNumber=NULL, Download='No' WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", lblHeaderId.Text)
                         thisCmd.Parameters.AddWithValue("@StatusDescription", txtCancelDescription.Text.Trim())
                         thisConn.Open()
@@ -2437,6 +2437,9 @@ Partial Class Order_Detail_Default
                     If isReworkOrder = False Then aReworkOrder.Visible = True
                 End If
 
+                divOpenCustomer.Attributes.Add("onclick", "openCustomerDetail()")
+                divOpenCustomer.Style.Add("cursor", "pointer")
+
                 divDateAction.Attributes.Add("onclick", "showOrderDate()")
                 divDateAction.Style.Add("cursor", "pointer")
 
@@ -2720,6 +2723,9 @@ Partial Class Order_Detail_Default
                 End If
                 divOrderFactory.Visible = True
 
+                divOpenCustomer.Attributes.Add("onclick", "openCustomerDetail()")
+                divOpenCustomer.Style.Add("cursor", "pointer")
+
                 divDateAction.Attributes.Add("onclick", "showOrderDate()")
                 divDateAction.Style.Add("cursor", "pointer")
             End If
@@ -2988,6 +2994,11 @@ Partial Class Order_Detail_Default
                     spanShowOriginalOrder.Visible = True
                 End If
                 divOrderFactory.Visible = True
+
+                If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
+                    divOpenCustomer.Attributes.Add("onclick", "openCustomerDetail()")
+                    divOpenCustomer.Style.Add("cursor", "pointer")
+                End If
             End If
             If Session("RoleName") = "Sales" Then
                 aDuplicateOrder.Visible = True
@@ -3093,6 +3104,9 @@ Partial Class Order_Detail_Default
                     spanShowOriginalOrder.Visible = True
                 End If
                 divOrderFactory.Visible = True
+
+                divOpenCustomer.Attributes.Add("onclick", "openCustomerDetail()")
+                divOpenCustomer.Style.Add("cursor", "pointer")
             End If
             If Session("RoleName") = "Account" Then
                 aFile.Visible = True
@@ -3241,6 +3255,9 @@ Partial Class Order_Detail_Default
                     spanShowOriginalOrder.Visible = True
                 End If
                 divOrderFactory.Visible = True
+
+                divOpenCustomer.Attributes.Add("onclick", "openCustomerDetail()")
+                divOpenCustomer.Style.Add("cursor", "pointer")
             End If
             If Session("RoleName") = "Trader" Then
                 If lblOrderStatus.Text = "Shipped Out" Then

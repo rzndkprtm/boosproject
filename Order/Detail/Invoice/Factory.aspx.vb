@@ -134,7 +134,7 @@ Partial Class Order_Detail_Invoice_Factory
     End Sub
 
     Protected Sub btnDone_Click(sender As Object, e As EventArgs)
-        Dim url As String = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
+        Dim url As String = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
         Response.Redirect(url, False)
     End Sub
 

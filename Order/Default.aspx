@@ -206,7 +206,13 @@
                                                     </asp:TemplateField>
                                                     <asp:BoundField DataField="OrderNumber" HeaderText="Order Number" ItemStyle-Wrap="true" />
                                                     <asp:BoundField DataField="OrderName" HeaderText="Order Name" ItemStyle-Wrap="true" />
-                                                    <asp:BoundField DataField="Status" HeaderText="Status" ItemStyle-Wrap="true" />
+                                                    <asp:TemplateField HeaderText="Status" ItemStyle-Wrap="true" ItemStyle-Width="130px">
+                                                        <ItemTemplate>
+                                                            <span class='<%# GetStatusBadge(Eval("Status").ToString()) %>'>
+                                                                <%# Eval("Status") %>
+                                                            </span>
+                                                        </ItemTemplate>
+                                                    </asp:TemplateField>
                                                     <asp:BoundField DataField="CreatedDate" HeaderText="Created" DataFormatString="{0:dd MMM yyyy}" />
                                                     <asp:BoundField DataField="SubmittedDate" HeaderText="Submitted" DataFormatString="{0:dd MMM yyyy}" />
                                                     <asp:BoundField DataField="ProductionDate" HeaderText="Production" DataFormatString="{0:dd MMM yyyy}" />

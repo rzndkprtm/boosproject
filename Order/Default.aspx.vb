@@ -684,7 +684,7 @@ Partial Class Order_Default
                 Dim companyId As String = orderClass.GetCompanyIdByOrder(thisId)
 
                 Using thisConn As New SqlConnection(myConn)
-                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Canceled', StatusDescription=@StatusDescription, CanceledDate=GETDATE(), ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, PackingNumber=NULL WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id", thisConn)
+                    Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderHeaders SET Status='Canceled', StatusDescription=@StatusDescription, CanceledDate=GETDATE(), ShipmentNumber=NULL, ShipmentDate=NULL, ContainerNumber=NULL, ContainerETA=NULL, Courier=NULL, InvoiceNumber=NULL, Collector=NULL, InvoiceDate=NULL, DueDate=NULL, Payment=0, PaymentDate=NULL, PackingNumber=NULL, Download='No' WHERE Id=@Id; DELETE FROM OrderSales WHERE HeaderId=@Id", thisConn)
                         thisCmd.Parameters.AddWithValue("@Id", thisId)
                         thisCmd.Parameters.AddWithValue("@StatusDescription", txtCancelDescription.Text.Trim())
                         thisConn.Open()
@@ -1287,6 +1287,35 @@ Partial Class Order_Default
     Protected Function VisibleLog() As Boolean
         If Session("RoleName") = "Developer" OrElse Session("RoleName") = "IT" OrElse Session("RoleName") = "Factory Office" Then Return True
         Return False
+    End Function
+
+    Protected Function GetStatusBadge(status As String) As String
+        Select Case status
+            Case "Unsubmitted"
+                Return "badge bg-secondary"
+            Case "Waiting Proforma"
+                Return "badge bg-warning text-dark"
+            Case "Proforma Sent"
+                Return "badge bg-info text-dark"
+            Case "Payment Received"
+                Return "badge bg-success"
+            Case "Pending Payment"
+                Return "badge bg-danger"
+            Case "New Order"
+                Return "badge bg-primary"
+            Case "In Production"
+                Return "badge bg-primary"
+            Case "On Hold"
+                Return "badge bg-warning text-dark"
+            Case "Shipped Out"
+                Return "badge bg-success"
+            Case "Completed"
+                Return "badge bg-dark"
+            Case "Canceled"
+                Return "badge bg-danger"
+            Case Else
+                Return "badge bg-secondary"
+        End Select
     End Function
 
     Protected Function LoginAccess(action As String) As Boolean

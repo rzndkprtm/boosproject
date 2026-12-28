@@ -148,7 +148,7 @@
                     <div class="card-body">
                         <div class="mb-4 pb-3 border-bottom">
                             <div class="d-flex justify-content-between align-items-start">
-                                <div>
+                                <div runat="server" id="divOpenCustomer">
                                     <h2 class="fw-bold mb-1">
                                         <asp:Label runat="server" ID="lblCustomerName"></asp:Label>
                                     </h2>
@@ -1906,6 +1906,12 @@
         function showLogFromElement(el) {
             var id = el.getAttribute("data-id");
             showLog('OrderHeaders', id);
+        }
+        function openCustomerDetail() {
+            var customerId = '<%= lblCustomerId.Text %>';
+            var url = '<%= ResolveUrl("~/setting/customer/detail") %>?customerid=' + encodeURIComponent(customerId);
+
+            window.open(url, '_blank');
         }
         function showOriginalOrder(id) {
             $("#originalOrderError").addClass("d-none").html("");

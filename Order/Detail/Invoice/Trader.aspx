@@ -60,20 +60,6 @@
         </section>
         <section class="row">
             <div class="col-12">
-                <div class="d-flex justify-content-end align-items-center gap-2 mb-3 flex-wrap">
-                    <a href="javascript:void(0);" runat="server" id="aDownloadInvoice" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoice">Download Invoice</a>
-                    <a href="javascript:void(0);" runat="server" id="aPreviewInvoice" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#modalPreviewInvoice">Preview Invoice</a>
-                </div>
-                <div class="price-type-section" runat="server" id="divPriceType">
-                    <label for="<%= ddlPriceType.ClientID %>">
-                        <i class="bi bi-currency-dollar me-1"></i>Price Type
-                    </label>
-                    <asp:DropDownList runat="server" ID="ddlPriceType" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlPriceType_SelectedIndexChanged">
-                        <asp:ListItem Value="Sell" Text="Sell"></asp:ListItem>
-                        <asp:ListItem Value="Buy" Text="Buy" Selected="True"></asp:ListItem>
-                        <asp:ListItem Value="Factory" Text="Factory"></asp:ListItem>
-                    </asp:DropDownList>
-                </div>
                 <div class="order-info-card">
                     <div class="order-info-title">
                         <i class="bi bi-info-circle me-2 text-primary"></i>Order Information
@@ -113,6 +99,16 @@
                         </div>
                     </div>
                 </div>
+                <div class="price-type-section" runat="server" id="divPriceType">
+                    <label for="<%= ddlPriceType.ClientID %>">
+                        <i class="bi bi-currency-dollar me-1"></i>Price Type
+                    </label>
+                    <asp:DropDownList runat="server" ID="ddlPriceType" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlPriceType_SelectedIndexChanged">
+                        <asp:ListItem Value="Sell" Text="Sell"></asp:ListItem>
+                        <asp:ListItem Value="Buy" Text="Buy" Selected="True"></asp:ListItem>
+                        <asp:ListItem Value="Factory" Text="Factory"></asp:ListItem>
+                    </asp:DropDownList>
+                </div>
                 <div class="card invoice-card">
                     <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
@@ -121,7 +117,18 @@
                                 <small class="text-muted">Enter the invoice number and select the items to include.</small>
                             </div>
                             <div>
-                                <a href="javascript:void(0);" runat="server" id="aUpdateInvoiceData" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#modalUpdateInvoice">Update Data Invoice</a>
+                                <button class="btn btn-primary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a href="javascript:void(0);" runat="server" id="aDownloadInvoice" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadInvoice">Download Invoice</a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0);" runat="server" id="aPreviewInvoice" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalPreviewInvoice">Preview Invoice</a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0);" runat="server" id="aUpdateInvoiceData" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalUpdateInvoice">Update Data Invoice</a>
+                                    </li>
+                                </ul>
                                 <asp:Button runat="server" ID="btnDone" CssClass="btn btn-success" Text="Finish" OnClick="btnDone_Click" />
                             </div>
                         </div>
