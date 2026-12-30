@@ -55,7 +55,7 @@ Partial Class Setting_Job_Order_Detail
     Protected Sub BindData(orderJobId As String, jobSheetId As String)
         gvList.DataSource = Nothing : gvList.DataBind()
         Try
-            Dim thisData As DataRow = jobClass.GetDataRow("SELECT OrderJobs.*, CASE WHEN OrderJobs.Active=1 THEN 'Yes' ELSE 'No' END AS DataActive, OrderHeaders.OrderId AS OrderId, Logins.FullName AS ConvertBy FROM OrderJobs LEFT JOIN OrderHeaders ON OrderJobs.HeaderId=OrderHeaders.Id LEFT JOIN Logins ON OrderJobs.CreatedBy=Logins.Id where OrderJobs.Id='" & orderJobId & "'")
+            Dim thisData As DataRow = jobClass.GetDataRow("SELECT OrderJobs.*, OrderHeaders.OrderId AS OrderId, Logins.FullName AS ConvertBy FROM OrderJobs LEFT JOIN OrderHeaders ON OrderJobs.HeaderId=OrderHeaders.Id LEFT JOIN Logins ON OrderJobs.CreatedBy=Logins.Id where OrderJobs.Id='" & orderJobId & "'")
             If thisData Is Nothing Then
                 Response.Redirect("~/setting/job/order", False)
                 Exit Sub
@@ -65,7 +65,7 @@ Partial Class Setting_Job_Order_Detail
             lblJobNumber.Text = thisData("JobNumber").ToString()
             lblWorkOrder.Text = thisData("WorkOrder").ToString()
             lblJobNote.Text = thisData("JobNote").ToString()
-            lblActive.Text = thisData("DataActive").ToString()
+            lblActive.Text = thisData("Status").ToString()
             lblConverted.Text = "Convert By : " & thisData("ConvertBy").ToString() & " on " & Convert.ToDateTime(thisData("CreatedDate")).ToString("dd MMM yyyy HH:mm")
 
             If Not String.IsNullOrWhiteSpace(orderJobId) AndAlso Not String.IsNullOrWhiteSpace(jobSheetId) Then

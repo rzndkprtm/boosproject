@@ -78,6 +78,7 @@
     </div>
     <div runat="server" visible="false">
         <asp:Label runat="server" ID="lblHeaderId"></asp:Label>
+        <asp:Label runat="server" ID="lblCompanyDetailId"></asp:Label>
     </div>
     <script type="text/javascript">
         window.history.replaceState(null, null, window.location.href);

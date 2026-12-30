@@ -60,8 +60,6 @@ Partial Class Order_Detail_View
         End Try
     End Sub
 
-
-
     Protected Sub Invoice(headerId As String, customerId As String, itemIds As String)
         Try
             Dim invoiceClass As New InvoiceClass

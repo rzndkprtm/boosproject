@@ -60,10 +60,40 @@ Partial Class Order_Detail_Job_Convert
                 dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Convert Order"}
                 orderClass.Logs(dataLog)
 
+                lblCompanyDetailId.Text = orderClass.GetCompanyDetailIdByOrder(lblHeaderId.Text)
+
                 Dim detailData As DataTable = orderClass.GetDataTable("SELECT OrderDetails.Id, OrderDetails.TotalItems, Products.JobSheetId FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.HeaderId='" & lblHeaderId.Text & "' AND OrderDetails.Active=1")
                 If detailData.Rows.Count > 0 Then
                     For i As Integer = 0 To detailData.Rows.Count - 1
+                        Dim itemId As String = detailData.Rows(i).Item("Id").ToString()
+                        Dim totalItems As Integer = CInt(detailData.Rows(i).Item("TotalItems"))
+                        Dim jobSheetId As String = detailData.Rows(i).Item("JobSheetId").ToString()
 
+                        Dim jobSheetStatus As String = orderClass.GetItemData("SELECT Status FROM JobSheets WHERE Id='" & jobSheetId & "'")
+
+                        If String.IsNullOrEmpty(jobSheetId) Then Continue For
+                        If String.IsNullOrEmpty(jobSheetStatus) OrElse jobSheetStatus = "Inactive" OrElse jobSheetStatus = "Deleted" Then Continue For
+
+                        For j As Integer = 1 To totalItems
+                            Dim formulaColumn As String = "Formula1"
+                            If j = 2 Then formulaColumn = "Formula2"
+                            If j = 3 Then formulaColumn = "Formula3"
+                            If j = 4 Then formulaColumn = "Formula4"
+                            If j = 5 Then formulaColumn = "Formula5"
+                            If j = 6 Then formulaColumn = "Formula6"
+                            If j = 7 Then formulaColumn = "Formula7"
+                            If j = 8 Then formulaColumn = "Formula8"
+
+                            Dim params As New List(Of SqlParameter) From {
+                                New SqlParameter("@OrderJobId", orderJobId),
+                                New SqlParameter("@ItemId", itemId),
+                                New SqlParameter("@ItemNumber", orderClass.CreateItemNumberJob(orderJobId, jobSheetId)),
+                                New SqlParameter("@JobSheetId", jobSheetId),
+                                New SqlParameter("@FormulaColumn", formulaColumn),
+                                New SqlParameter("@CompanyDetailId", lblCompanyDetailId.Text)
+                            }
+                            orderClass.ExecuteSP("sp_OrderJobDetails_Insert", params)
+                        Next
                     Next
                 End If
 
