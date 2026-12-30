@@ -285,12 +285,13 @@ Public Class PackingClass
         End Try
     End Function
 
-    Public Function BindContent(headerId As String) As Byte()
-        Using ms As New MemoryStream()
+    Public Function BindContent(headerId As String, customerId As String, itemIds As String) As Byte()
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
             Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId, Customers.DebtorCode AS DebtorCode FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
 
             Dim orderId As String = headerData("OrderId").ToString()
-            Dim customerId As String = headerData("CustomerId").ToString()
             Dim debtorCode As String = headerData("DebtorCode").ToString()
             Dim customerName As String = headerData("CustomerName").ToString()
             Dim orderNumber As String = headerData("OrderNumber").ToString()
@@ -324,7 +325,7 @@ Public Class PackingClass
 
             Dim customerAbn As String = GetItemData("SELECT ABNNumber FROM CustomerBusiness WHERE CustomerId='" & customerId & "' AND [Primary]=1")
 
-            Dim doc As New Document(PageSize.A4, 36, 36, 80, 50)
+            doc = New Document(PageSize.A4, 36, 36, 80, 50)
             Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
             writer.PageEvent = New PackingLocalEvents()
@@ -354,7 +355,8 @@ Public Class PackingClass
             Dim commodityList As New List(Of String)
 
             Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@HeaderId", headerId)
+                New SqlParameter("@HeaderId", headerId),
+                New SqlParameter("@ItemId", itemIds)
             }
             Dim detailData As DataTable = GetDataTableSP("sp_OrderDetails_List_Invoice", params)
             For i As Integer = 0 To detailData.Rows.Count - 1
@@ -375,6 +377,11 @@ Public Class PackingClass
 
                 Dim namaBarang As String = String.Empty
 
+                If designName = "Aluminium Blind" Then
+                    itemDescription = String.Format("{0} {1}", invoiceName, size)
+                    namaBarang = "Aluminium Venetian Blind"
+                End If
+
                 If designName = "Service" Then
                     itemDescription = String.Format("{0}", invoiceName)
                     If Not String.IsNullOrEmpty(itemNote) Then
@@ -383,10 +390,7 @@ Public Class PackingClass
                     End If
                 End If
 
-                If designName = "Aluminium Blind" Then
-                    itemDescription = String.Format("{0} {1}", invoiceName, size)
-                    namaBarang = "Aluminium Venetian Blind"
-                End If
+
 
                 If designName = "Privacy Venetian" Then
                     itemDescription = String.Format("{0} {1}", invoiceName, size)
@@ -542,20 +546,20 @@ Public Class PackingClass
 
             Dim totalQtyText As String = String.Format("{0} Set", totalQty.ToString())
 
-            totalTable.AddCell(CreateCellTotal_Local("Total Qty (Set)"))
-            totalTable.AddCell(CreateCellTotal_Local(totalQtyText, alignH:=Element.ALIGN_RIGHT))
+            totalTable.AddCell(CreateCellTotal("Total Qty (Set)"))
+            totalTable.AddCell(CreateCellTotal(totalQtyText))
 
-            totalTable.AddCell(CreateCellTotal_Local("Total Cartoon"))
-            totalTable.AddCell(CreateCellTotal_Local(totalQtyText, alignH:=Element.ALIGN_RIGHT))
+            totalTable.AddCell(CreateCellTotal("Total Cartoon"))
+            totalTable.AddCell(CreateCellTotal(totalQtyText))
 
-            totalTable.AddCell(CreateCellTotal_Local("Total Net Weight Qty"))
-            totalTable.AddCell(CreateCellTotal_Local(totalQtyText, alignH:=Element.ALIGN_RIGHT))
+            totalTable.AddCell(CreateCellTotal("Total Net Weight Qty"))
+            totalTable.AddCell(CreateCellTotal(totalQtyText))
 
-            totalTable.AddCell(CreateCellTotal_Local("Total Gross Weight Qty"))
-            totalTable.AddCell(CreateCellTotal_Local(totalQtyText, alignH:=Element.ALIGN_RIGHT))
+            totalTable.AddCell(CreateCellTotal("Total Gross Weight Qty"))
+            totalTable.AddCell(CreateCellTotal(totalQtyText))
 
-            totalTable.AddCell(CreateCellTotal_Local("Total Volume", isBold:=True))
-            totalTable.AddCell(CreateCellTotal_Local(totalQtyText, alignH:=Element.ALIGN_RIGHT))
+            totalTable.AddCell(CreateCellTotal("Total Volume", isBold:=True))
+            totalTable.AddCell(CreateCellTotal(totalQtyText))
 
             Dim totalCell As New PdfPCell(totalTable)
             totalCell.Border = Rectangle.NO_BORDER
@@ -669,48 +673,63 @@ Public Class PackingClass
             doc.Close()
 
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 
-    Public Function BindContent_Local(headerId As String) As Byte()
-        Using ms As New MemoryStream()
-            Dim headerData As DataRow = GetDataRow("SELECT OrderHeaders.*, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId, Customers.CompanyDetailId AS CompanyDetailId FROM OrderHeaders LEFT JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderHeaders.Id='" & headerId & "'")
+    Public Function BindContent_Local(headerId As String, customerId As String, itemIds As String) As Byte()
+        Dim ms As New MemoryStream()
+        Dim doc As Document = Nothing
+        Try
+            Dim headerData As DataRow = GetDataRow("SELECT OrderId, OrderNumber, OrderName, InvoiceNumber, InvoiceDate, DueDate, PackingNumber FROM OrderHeaders WHERE Id='" & headerId & "'")
+            If headerData Is Nothing Then
+                Return Nothing
+            End If
 
             Dim orderId As String = headerData("OrderId").ToString()
-            Dim customerId As String = headerData("CustomerId").ToString()
-            Dim customerName As String = headerData("CustomerName").ToString()
             Dim orderNumber As String = headerData("OrderNumber").ToString()
             Dim orderName As String = headerData("OrderName").ToString()
             Dim invoiceNumber As String = headerData("InvoiceNumber").ToString()
+            Dim packingNumber As String = headerData("PackingNumber").ToString()
 
-            Dim invoiceDate As String = String.Empty
+            Dim issueDate As String = String.Empty
+            Dim dueDate As String = String.Empty
 
             If Not String.IsNullOrEmpty(headerData("InvoiceDate").ToString()) Then
                 If Not IsDBNull(headerData("InvoiceDate")) Then
                     Dim invDate As Date = Convert.ToDateTime(headerData("InvoiceDate"))
-                    invoiceDate = invDate.ToString("dd MMM yyyy")
+                    issueDate = invDate.ToString("dd MMM yyyy")
+                End If
+                If Not IsDBNull(headerData("DueDate")) Then
+                    Dim dueDt As Date = Convert.ToDateTime(headerData("DueDate"))
+                    dueDate = dueDt.ToString("dd MMM yyyy")
                 End If
             End If
 
-            Dim fullAddress As String = String.Empty
-            Dim customerAddress As DataRow = GetDataRow("SELECT * FROM CustomerAddress WHERE CustomerId='" & customerId & "' AND [Primary]=1")
+            Dim customerData As DataRow = GetDataRow("SELECT Name, CompanyId FROM Customers WHERE Id='" & customerId & "'")
+
+            Dim customerName As String = customerData("Name").ToString()
+            Dim companyId As String = customerData("CompanyId").ToString()
+
+            Dim customerAddress As DataRow = GetDataRow("SELECT CONCAT(ISNULL(CustomerAddress.Address, ''), CHAR(13), CHAR(10), ISNULL(CustomerAddress.Suburb, ''), ', ', ISNULL(CustomerAddress.State, ''), ', ', ISNULL(CustomerAddress.PostCode, ''), CHAR(13), CHAR(10), 'Indonesia') AS InvoiceTo FROM Customers LEFT JOIN CustomerAddress ON CustomerAddress.CustomerId = Customers.Id AND CustomerAddress.Type = 'Billing' AND CustomerAddress.[Primary] = 1 WHERE Customers.Id ='" & customerId & "'")
+            Dim invoiceTo As String = String.Empty
             If customerAddress IsNot Nothing Then
-                Dim address As String = customerAddress("Address").ToString()
-                Dim suburb As String = customerAddress("Suburb").ToString()
-                Dim state As String = customerAddress("State").ToString()
-                Dim postCode As String = customerAddress("PostCode").ToString()
-                Dim country As String = "Indonesia"
-
-                fullAddress = address
-                fullAddress &= vbCrLf
-                fullAddress &= String.Format("{0}, {1}, {2}", suburb, state, postCode)
-                fullAddress &= vbCrLf
-                fullAddress &= country
+                invoiceTo = customerAddress("InvoiceTo").ToString()
             End If
-
             Dim customerAbn As String = GetItemData("SELECT ABNNumber FROM CustomerBusiness WHERE CustomerId='" & customerId & "' AND [Primary]=1")
+            Dim invoiceFrom As String = GetItemData("SELECT CONCAT(Name, CHAR(13), CHAR(10), 'Attention : ', Attention, CHAR(13), CHAR(10), CHAR(13), CHAR(10), Address) AS FullAddress FROM Companys WHERE Id='" & companyId & "'")
+            Dim reference As String = String.Format("{0} - {1}", orderNumber, orderName)
 
-            Dim doc As New Document(PageSize.A4, 36, 36, 80, 50)
+            doc = New Document(PageSize.A4, 36, 36, 80, 50)
             Dim writer As PdfWriter = PdfWriter.GetInstance(doc, ms)
 
             writer.PageEvent = New PackingLocalEvents()
@@ -740,7 +759,8 @@ Public Class PackingClass
             Dim commodityList As New List(Of String)
 
             Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@HeaderId", headerId)
+                New SqlParameter("@HeaderId", headerId),
+                New SqlParameter("@ItemId", itemIds)
             }
             Dim detailData As DataTable = GetDataTableSP("sp_OrderDetails_List_Invoice", params)
             For i As Integer = 0 To detailData.Rows.Count - 1
@@ -755,45 +775,17 @@ Public Class PackingClass
                 Dim size As String = String.Format("({0}x{1})", width, drop)
                 Dim trackType As String = detailData.Rows(i)("TrackType").ToString()
                 Dim trackColour As String = detailData.Rows(i)("TrackColour").ToString()
+                Dim frameColour As String = detailData.Rows(i)("FrameColour").ToString()
                 Dim itemNote As String = detailData.Rows(i)("Notes").ToString()
                 Dim invoiceName As String = detailData.Rows(i)("InvoiceName").ToString()
                 Dim itemDescription As String = invoiceName
 
                 Dim namaBarang As String = String.Empty
 
-                If designName = "Service" Then
-                    itemDescription = String.Format("{0}", invoiceName)
-                    If Not String.IsNullOrEmpty(itemNote) Then
-                        itemDescription &= vbCrLf
-                        itemDescription &= itemNote
-                    End If
-                End If
-
                 If designName = "Aluminium Blind" Then
                     itemDescription = String.Format("{0} {1}", invoiceName, size)
                     namaBarang = "Aluminium Venetian Blind"
                 End If
-
-                If designName = "Privacy Venetian" Then
-                    itemDescription = String.Format("{0} {1}", invoiceName, size)
-                    namaBarang = "Smart Privacy"
-                End If
-
-                If designName = "Venetian Blind" Then
-                    itemDescription = String.Format("{0} {1}", invoiceName, size)
-                    If blindName = "Econo 50mm" OrElse blindName = "Econo 63mm" Then
-                        namaBarang = "Ecowood Blind"
-                    End If
-                    If blindName = "Basswood 50mm" OrElse blindName = "Basswood 63mm" Then
-                        namaBarang = "Basswood Blind"
-                    End If
-                End If
-
-                If designName = "Skyline Shutter Express" Then
-                    itemDescription = String.Format("{0} {1}", invoiceName, size)
-                    namaBarang = "PVC Shutter"
-                End If
-
                 If designName = "Cellular Shades" Then
                     Dim fabricColourName As String = GetFabricColourName(fabricColourId)
                     itemDescription = String.Format("{0} {1}", invoiceName, size)
@@ -809,31 +801,6 @@ Public Class PackingClass
 
                     namaBarang = designName
                 End If
-
-                If designName = "Design Shades" Then
-                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
-                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
-                    namaBarang = designName
-                End If
-
-                If designName = "Roman Blind" Then
-                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
-                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
-                    namaBarang = designName
-                End If
-
-                If designName = "Soft Roman" Then
-                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
-                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
-                    namaBarang = "Roman Blind"
-                End If
-
-                If designName = "Roller Blind" Then
-                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
-                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
-                    namaBarang = designName
-                End If
-
                 If designName = "Curtain" Then
                     Dim fabricColourName As String = GetFabricColourName(fabricColourId)
                     itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
@@ -847,12 +814,32 @@ Public Class PackingClass
                     End If
                     namaBarang = "Roman Tailored"
                 End If
-
+                If designName = "Design Shades" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
+                    namaBarang = designName
+                End If
+                If designName = "Door" Then
+                    itemDescription = String.Format("{0} {1} {2}", itemDescription, frameColour, size)
+                    namaBarang = designName
+                End If
+                If designName = "Evolve Shutter Express" Then
+                    itemDescription = String.Format("{0} {1}", invoiceName, size)
+                    namaBarang = "PVC Shutter"
+                End If
+                If designName = "Evolve Shutter Ocean" Then
+                    itemDescription = String.Format("{0} {1}", invoiceName, size)
+                    namaBarang = "PVC Shutter"
+                End If
                 If designName = "Linea Valance" Then
                     itemDescription = String.Format("{0} ({1}mm)", invoiceName, width)
                     namaBarang = designName
                 End If
-
+                If designName = "Outdoor" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
+                    namaBarang = designName
+                End If
                 If designName = "Panel Glide" Then
                     Dim fabricColourName As String = GetFabricColourName(fabricColourId)
                     itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
@@ -861,13 +848,63 @@ Public Class PackingClass
                     End If
                     namaBarang = designName
                 End If
-
                 If designName = "Pelmet" Then
                     Dim fabricColourName As String = GetFabricColourName(fabricColourId)
                     itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
                     namaBarang = "Roller Pelmet"
                 End If
-
+                If designName = "Privacy Venetian" Then
+                    itemDescription = String.Format("{0} {1}", invoiceName, size)
+                    namaBarang = "Smart Privacy"
+                End If
+                If designName = "Roller Blind" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
+                    namaBarang = designName
+                End If
+                If designName = "Roman Blind" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
+                    namaBarang = designName
+                End If
+                If designName = "Saphora Drape" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
+                    namaBarang = "Vertical"
+                End If
+                If designName = "Service" Then
+                    itemDescription = String.Format("{0}", invoiceName)
+                    If Not String.IsNullOrEmpty(itemNote) Then
+                        itemDescription &= vbCrLf
+                        itemDescription &= itemNote
+                    End If
+                End If
+                If designName = "Skyline Shutter Express" Then
+                    itemDescription = String.Format("{0} {1}", invoiceName, size)
+                    namaBarang = "PVC Shutter"
+                End If
+                If designName = "Skyline Shutter Ocean" Then
+                    itemDescription = String.Format("{0} {1}", invoiceName, size)
+                    namaBarang = "PVC Shutter"
+                End If
+                If designName = "Soft Roman" Then
+                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
+                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
+                    namaBarang = "Roman Blind"
+                End If
+                If designName = "Venetian Blind" Then
+                    itemDescription = String.Format("{0} {1}", invoiceName, size)
+                    If blindName = "Econo 50mm" OrElse blindName = "Econo 63mm" Then
+                        namaBarang = "Ecowood Blind"
+                    End If
+                    If blindName = "Basswood 50mm" OrElse blindName = "Basswood 63mm" Then
+                        namaBarang = "Basswood Blind"
+                    End If
+                End If
+                If designName = "Window" Then
+                    itemDescription = String.Format("{0} {1} {2}", itemDescription, frameColour, size)
+                    namaBarang = designName
+                End If
                 If designName = "Vertical" Then
                     Dim fabricColourName As String = GetFabricColourName(fabricColourId)
                     fabricColourName = fabricColourName.Replace("127mm ", "").Replace("89mm ", "").Trim()
@@ -876,12 +913,6 @@ Public Class PackingClass
                         itemDescription = String.Format("{0} ({1})", invoiceName, width)
                     End If
                     namaBarang = designName
-                End If
-
-                If designName = "Saphora Drape" Then
-                    Dim fabricColourName As String = GetFabricColourName(fabricColourId)
-                    itemDescription = String.Format("{0} {1} {2}", invoiceName, fabricColourName, size)
-                    namaBarang = "Vertical"
                 End If
 
                 Dim kodeBarang As String = String.Empty
@@ -999,7 +1030,7 @@ Public Class PackingClass
 
             leftTable.AddCell(CreateCell("Alamat", True, Element.ALIGN_TOP))
             leftTable.AddCell(CreateCell(":", False, Element.ALIGN_TOP))
-            leftTable.AddCell(CreateCell(fullAddress, False, Element.ALIGN_TOP))
+            leftTable.AddCell(CreateCell(invoiceTo, False, Element.ALIGN_TOP))
 
             leftTable.AddCell(CreateCell("", True, Element.ALIGN_TOP))
             leftTable.AddCell(CreateCell("", False, Element.ALIGN_TOP))
@@ -1028,11 +1059,11 @@ Public Class PackingClass
 
             rightTable.AddCell(CreateCell("Nomor PL", True, Element.ALIGN_TOP))
             rightTable.AddCell(CreateCell(":", False, Element.ALIGN_TOP))
-            rightTable.AddCell(CreateCell(invoiceNumber, False, Element.ALIGN_TOP))
+            rightTable.AddCell(CreateCell(packingNumber, False, Element.ALIGN_TOP))
 
             rightTable.AddCell(CreateCell("Tanggal PL", True, Element.ALIGN_TOP))
             rightTable.AddCell(CreateCell(":", False, Element.ALIGN_TOP))
-            rightTable.AddCell(CreateCell(invoiceDate, False, Element.ALIGN_TOP))
+            rightTable.AddCell(CreateCell(issueDate, False, Element.ALIGN_TOP))
 
             rightTable.AddCell(CreateCell("Tgl Pengiriman", True, Element.ALIGN_TOP))
             rightTable.AddCell(CreateCell(":", False, Element.ALIGN_TOP))
@@ -1055,7 +1086,17 @@ Public Class PackingClass
             doc.Close()
 
             Return ms.ToArray()
-        End Using
+        Catch ex As Exception
+            Return Nothing
+        Finally
+            If doc IsNot Nothing Then
+                If doc.IsOpen() Then
+                    doc.Close()
+                End If
+                doc = Nothing
+            End If
+            ms.Dispose()
+        End Try
     End Function
 End Class
 

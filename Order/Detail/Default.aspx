@@ -108,28 +108,8 @@
                     </li>
                 </ul>
                 <asp:Button runat="server" ID="btnInvoiceOrder" CssClass="btn btn-primary me-1" Text="Invoice" OnClick="btnInvoiceOrder_Click" />
-                <asp:Button runat="server" ID="btnPackingList" CssClass="btn btn-secondary me-1" Text="Packing List" OnClick="btnPackingList_Click" />
-                <button class="btn btn-primary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" runat="server" id="btnJob">Job</button>
-                <ul class="dropdown-menu">
-                    <li>
-                        <a href="javascript:void(0);" runat="server" id="aConvertOrder" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalConvertOrder">Convert</a>
-                    </li>
-                    <li>
-                        <a href="javascript:void(0);" runat="server" id="aReConvertJob" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalReConvertOrder">Re-Convert</a>
-                    </li>
-                    <li>
-                        <a href="javascript:void(0);" runat="server" id="aDataJob" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDataJob">Data Job</a>
-                    </li>
-                    <li>
-                        <a href="javascript:void(0);" runat="server" id="aUpdateJob" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalUpdateJobData">Update Job Data</a>
-                    </li>
-                    <li>
-                        <asp:Button runat="server" ID="btnPreviewJob" CssClass="dropdown-item" Text="Preview" />
-                    </li>
-                    <li>
-                        <asp:Button runat="server" ID="btnDownloadJob" CssClass="dropdown-item" Text="Download" OnClick="btnDownloadJob_Click" />
-                    </li>
-                </ul>
+                <asp:Button runat="server" ID="btnPackingOrder" CssClass="btn btn-secondary me-1" Text="Packing List" OnClick="btnPackingOrder_Click" />
+                <asp:Button runat="server" ID="btnJobOrder" CssClass="btn btn-info me-1" Text="Job" OnClick="btnJobOrder_Click" />
                 <a href="javascript:void(0);" runat="server" id="aBuilderData" class="btn btn-primary me-1" data-bs-toggle="modal" data-bs-target="#modalBuilderDetail">Builder Data</a>
                 <a href="javascript:void(0);" runat="server" id="aFile" class="btn btn-dark me-1" data-bs-toggle="modal" data-bs-target="#modalFileOrder">Files</a>
                 <a href="javascript:void(0);" runat="server" id="aLog" class="btn btn-secondary me-1" onclick="showLogFromElement(this)">Log</a>
@@ -1072,140 +1052,6 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="modalConvertOrder" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Convert Order</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12 form-group">
-                            <label class="form-label">Job Number</label>
-                            <asp:TextBox runat="server" ID="txtConvertNumber" CssClass="form-control" placeholder="Job Number ..." autocomplete="off"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 form-group">
-                            <label class="form-label">WO Number</label>
-                            <asp:TextBox runat="server" ID="txtConvertWorkNumber" CssClass="form-control" placeholder="WO Number ..." autocomplete="off"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 form-group">
-                            <label class="form-label">Note</label>
-                            <asp:TextBox runat="server" ID="txtConvertNote" CssClass="form-control" placeholder="Note ..." autocomplete="off"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row" runat="server" id="divErrorConvertOrder">
-                        <div class="col-12">
-                            <div class="alert alert-danger">
-                                <span runat="server" id="msgErrorConvertOrder"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnConvertOrder" CssClass="btn btn-primary" Text="Confirm" OnClick="btnConvertOrder_Click" OnClientClick="return showWaiting();" />
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade text-center" id="modalReConvertOrder" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
-            <div class="modal-content">
-                <div class="modal-header bg-info">
-                    <h5 class="modal-title white">Re-Convert Order</h5>
-                </div>
-                <div class="modal-body text-center py-4">
-                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
-                </div>
-                <div class="modal-footer">
-                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnReConvertOrder" CssClass="btn btn-info" Text="Confirm" OnClick="btnReConvertOrder_Click" OnClientClick="return showWaiting();" />
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade" id="modalDataJob" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
-            <div class="modal-content">
-                <div class="modal-header ">
-                    <h5 class="modal-title">Data Job</h5>
-                </div>
-                <div class="modal-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover mb-0">
-                             <thead>
-                                 <tr>
-                                     <th>Job Number</th>
-                                     <th>Work Number</th>
-                                     <th>Job Note</th>
-                                     <th>Converted By</th>
-                                     <th>Converted Date</th>
-                                 </tr>
-                             </thead>
-                             <tbody>
-                                 <tr>
-                                     <td><span runat="server" id="spanJobNumber"></span></td>
-                                     <td><span runat="server" id="spanWorkOrder"></span></td>
-                                     <td><span runat="server" id="spanJobNote"></span></td>
-                                     <td><span runat="server" id="spanJobCreatedBy"></span></td>
-                                     <td><span runat="server" id="spanJobCreatedDate"></span></td>
-                                 </tr>
-                             </tbody>
-                         </table>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Close</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal fade" id="modalUpdateJobData" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Update Job Data</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12 form-group">
-                            <label class="form-label">Job Number</label>
-                            <asp:TextBox runat="server" ID="txtJobNumber" CssClass="form-control" placeholder="Job Number ..." autocomplete="off"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 form-group">
-                            <label class="form-label">WO Number</label>
-                            <asp:TextBox runat="server" ID="txtUpdateWorkNumber" CssClass="form-control" placeholder="WO Number ..." autocomplete="off"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 form-group">
-                            <label class="form-label">Note</label>
-                            <asp:TextBox runat="server" ID="txtUpdateNote" CssClass="form-control" placeholder="Note ..." autocomplete="off"></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="row" runat="server" id="divErrorUpdateJobData">
-                        <div class="col-12">
-                            <div class="alert alert-danger">
-                                <span runat="server" id="msgErrorUpdateJobData"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
-                    <asp:Button runat="server" ID="btnUpdateJobData" CssClass="btn btn-primary" Text="Submit" OnClick="btnUpdateJobData_Click" OnClientClick="return showWaiting();" />
-                </div>
-            </div>
-        </div>
-    </div>
     <div class="modal modal-blur fade" id="modalBuilderDetail" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
@@ -1864,7 +1710,6 @@
             "modalUnsubmitOrder", "modalReceivePayment", "modalNewOrder", "modalProductionOrder", "modalHoldOrder", "modalShipmentOrder", "modalCompleteOrder", "modalCancelOrder",
             "modalReworkOrder",
             "modalDetailQuote", "modalDownloadQuote", "modalSendQuote",
-            "modalConvertOrder", "modalReConvertOrder", "modalDataJob", "modalUpdateJobData",
             "modalBuilderDetail", "modalFileOrder", "modalLog",
             "modalDeliveryOrder", "modalOriginalOrder",
             "modalAddNote", "modalHistoryNote",
@@ -2098,12 +1943,6 @@
         }
         function showReworkOrder() {
             $("#modalReworkOrder").modal("show");
-        }
-        function showConvertOrder() {
-            $("#modalConvertOrder").modal("show");
-        }
-        function showUpdateJobData() {
-            $("#modalUpdateJobData").modal("show");
         }
         function showOrderDate() {
             $("#modalOrderDate").modal("show");

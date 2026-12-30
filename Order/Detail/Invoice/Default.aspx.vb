@@ -11,20 +11,22 @@ Partial Class Order_Detail_Invoice_Default
     Dim dataLog As Object() = Nothing
     Dim enUS As CultureInfo = New CultureInfo("en-US")
     Dim idID As New CultureInfo("id-ID")
+    Dim url As String = String.Empty
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
-        Dim pageAccess As Boolean = LoginAccess("Load")
-        If pageAccess = False Then
-            Response.Redirect("~/order", False)
-            Exit Sub
-        End If
-
         If String.IsNullOrEmpty(Request.QueryString("orderid")) Then
             Response.Redirect("~/order", False)
             Exit Sub
         End If
-
         lblHeaderId.Text = Request.QueryString("orderid").ToString()
+
+        Dim pageAccess As Boolean = LoginAccess("Load")
+        If pageAccess = False Then
+            url = String.Format("~/order/detail/?orderid={0}", lblHeaderId.Text)
+            Response.Redirect(url, False)
+            Exit Sub
+        End If
+
         If Not IsPostBack Then
             MessageError(False, String.Empty)
             MessageError_UpdateInvoice(False, String.Empty)
@@ -33,7 +35,7 @@ Partial Class Order_Detail_Invoice_Default
     End Sub
 
     Protected Sub ddlPriceType_SelectedIndexChanged(sender As Object, e As EventArgs)
-        Dim url As String = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
+        url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
         If ddlPriceType.SelectedValue = "Buy" Then
             url = String.Format("~/order/detail/invoice/trader?orderid={0}", lblHeaderId.Text)
         End If
@@ -196,7 +198,7 @@ Partial Class Order_Detail_Invoice_Default
             dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Send Invoice"}
             orderClass.Logs(dataLog)
 
-            Dim url As String = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
+            url = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
             Response.Redirect(url, False)
         Catch ex As Exception
             MessageError(True, ex.ToString())
@@ -248,7 +250,7 @@ Partial Class Order_Detail_Invoice_Default
                 dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Data"}
                 orderClass.Logs(dataLog)
 
-                Dim url As String = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
+                url = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
                 Response.Redirect(url, False)
             End If
         Catch ex As Exception
@@ -261,7 +263,7 @@ Partial Class Order_Detail_Invoice_Default
     End Sub
 
     Protected Sub btnDone_Click(sender As Object, e As EventArgs)
-        Dim url As String = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
+        url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
         Response.Redirect(url, False)
     End Sub
 
@@ -287,7 +289,8 @@ Partial Class Order_Detail_Invoice_Default
             }
             Dim headerData As DataRow = orderClass.GetDataRowSP("sp_OrderHeaders_ViewById", params)
             If headerData Is Nothing Then
-                Response.Redirect("~/order", False)
+                url = String.Format("~/order/detail/?orderid={0}", headerId)
+                Response.Redirect(url, False)
                 Exit Sub
             End If
 
@@ -298,7 +301,7 @@ Partial Class Order_Detail_Invoice_Default
             lblOrderName.Text = headerData("OrderName").ToString()
             lblOrderStatus.Text = headerData("Status").ToString()
             If lblOrderStatus.Text = "Unsubmitted" OrElse lblOrderStatus.Text = "Quoted" OrElse lblOrderStatus.Text = "Canceled" Then
-                Dim url As String = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
+                url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
                 Response.Redirect(url, False)
                 Exit Sub
             End If
@@ -529,7 +532,7 @@ Partial Class Order_Detail_Invoice_Default
 
             Dim sessionId As String = HttpContext.Current.Session("LoginId")
 
-            Dim dataLog As Object() = {"OrderHeaders", headerId, sessionId, "Send Invoice"}
+            Dim dataLog As Object() = {"OrderHeaders", headerId, sessionId, "Update Invoice Number"}
             orderClass.Logs(dataLog)
 
             Return New With {.success = True, .message = "Invoice number updated successfully."}

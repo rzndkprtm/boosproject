@@ -1,0 +1,287 @@
+﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Packing.aspx.vb" Inherits="Order_Detail_Packing" MasterPageFile="~/Site.master" MaintainScrollPositionOnPostback="true" Debug="true" Title="Order Packing List" %>
+
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <style>
+        .order-info-card { background: #fff; border: 1px solid #e9ecef; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+        .order-info-title { font-size: 1rem; font-weight: 600; color: #344054; margin-bottom: 1rem; }
+        .order-info-item { padding: 0.25rem 0; }
+        .order-info-label { display: block; font-size: 0.78rem; font-weight: 600; color: #98a2b3; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.35rem; }
+        .order-info-value { display: block; font-size: 0.95rem; font-weight: 600; color: #344054; word-break: break-word; }
+        .packing-card { border: 1px solid #e9ecef; border-radius: 10px; overflow: hidden; }
+        .packing-card .card-header { background-color: #fff; border-bottom: 1px solid #e9ecef; padding: 1.25rem 1.5rem; }
+        .packing-card .card-title { margin-bottom: 0; font-size: 1.1rem; font-weight: 600; }
+        .packing-card .card-body { padding: 1.5rem; }
+        .packing-form-section { background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+        .packing-form-section .form-label { font-weight: 600; margin-bottom: 0.5rem; color: #344054; }
+        .packing-table { margin-bottom: 0; vertical-align: middle; }
+        .packing-table th { background-color: #f8f9fa; color: #344054; font-size: 0.85rem; font-weight: 600; white-space: nowrap; padding: 0.85rem 1rem; border-bottom: 1px solid #dee2e6; }
+        .packing-table td { padding: 0.8rem 1rem; vertical-align: middle; }
+        .packing-table tbody tr:hover { background-color: #f8faff; }
+        .packing-table input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; vertical-align: middle; }
+        .packing-empty { text-align: center; color: #98a2b3; padding: 1.5rem !important; }
+        .packing-divider { border: 0; border-top: 1px solid #e9ecef; margin: 1.75rem 0; opacity: 1; }
+        .price-type-section { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin-bottom: 1rem; }
+        .price-type-section label { font-size: 0.85rem; font-weight: 600; color: #344054; margin-bottom: 0; white-space: nowrap; }
+        .price-type-section select { width: 160px; }        
+        @media (max-width: 576px) {
+            .order-info-card { padding: 1rem; }
+            .packing-card .card-header, .packing-card .card-body { padding: 1rem; }
+        }
+        @media (max-width: 576px) { .price-type-section { justify-content: space-between; } .price-type-section select { width: 140px; } }
+    </style>
+    <div class="page-heading">
+        <div class="page-title">
+            <div class="row align-items-center">
+                <div class="col-12 col-md-6 order-md-1 order-last">
+                    <h3><%: Page.Title %></h3>
+                    <p class="text-subtitle text-muted mb-0">Manage and generate order packing lists.</p>
+                </div>
+                <div class="col-12 col-md-6 order-md-2 order-first">
+                    <nav aria-label="breadcrumb" class="breadcrumb-header float-start float-lg-end">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a runat="server" href="~/">Home</a></li>
+                            <li class="breadcrumb-item"><a runat="server" href="~/order">Order</a></li>
+                            <li class="breadcrumb-item"><a href='<%= ResolveUrl("~/order/detail?orderid=" & lblHeaderId.Text) %>'>Detail</a></li>
+                            <li class="breadcrumb-item active" aria-current="page"><%: Page.Title %></li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="page-content">
+        <section class="row mb-3" runat="server" id="divError">
+            <div class="col-12">
+                <div class="alert alert-danger mb-0" role="alert">
+                    <span runat="server" id="msgError"></span>
+                </div>
+            </div>
+        </section>
+        <section class="row">
+            <div class="col-12">
+                <div class="order-info-card">
+                    <div class="order-info-title">
+                        <i class="bi bi-info-circle me-2 text-primary"></i>Order Information
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6 col-lg-2">
+                            <div class="order-info-item">
+                                <span class="order-info-label">Order ID</span>
+                                <span class="order-info-value">
+                                    <asp:Label runat="server" ID="lblOrderId"></asp:Label>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-4">
+                            <div class="order-info-item">
+                                <span class="order-info-label">Customer Name</span>
+                                <span class="order-info-value">
+                                    <asp:Label runat="server" ID="lblCustomerName"></asp:Label>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="order-info-item">
+                                <span class="order-info-label">Order Number</span>
+                                <span class="order-info-value">
+                                    <asp:Label runat="server" ID="lblOrderNumber"></asp:Label>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="order-info-item">
+                                <span class="order-info-label">Order Name</span>
+                                <span class="order-info-value">
+                                    <asp:Label runat="server" ID="lblOrderName"></asp:Label>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card packing-card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div>
+                                <h4 class="card-title">Packing Form</h4>
+                                <small class="text-muted">Enter the packing number and select the items to include.</small>
+                            </div>
+                            <div>
+                                <button class="btn btn-primary dropdown-toggle me-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a href="javascript:void(0);" runat="server" id="aDownloadInvoice" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalDownloadPacking">Download PL</a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0);" runat="server" id="aPreviewInvoice" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalPreviewPacking">Preview PL</a>
+                                    </li>
+                                </ul>
+                                <asp:Button runat="server" ID="btnDone" CssClass="btn btn-success" Text="Finish" OnClick="btnDone_Click" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="packing-form-section mt-3">
+                            <div class="row">
+                                <div class="col-12 col-sm-12 col-lg-7">
+                                    <label class="form-label" for="<%= txtPackingNumber.ClientID %>">Packing Number</label>
+                                    <div class="input-group">
+                                        <asp:TextBox runat="server" ID="txtPackingNumber" CssClass="form-control" placeholder="Enter packing number..." autocomplete="off" ReadOnly="false"></asp:TextBox>
+                                        <div runat="server" id="divApply">
+                                            <button type="button" class="btn btn-primary" onclick="ApplyPackingNumber()">Apply</button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <small class="text-muted">Enter the packing number to be used for this document.</small>
+                                        <small id="packingNumberStatus" class="ms-2"></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="packing-divider" />
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div>
+                                <h6 class="mb-1 fw-bold">Packing Items</h6>
+                                <small class="text-muted">Select the items you want to include in the packing list.</small>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <asp:GridView runat="server" ID="gvList" CssClass="table table-bordered table-hover packing-table" AutoGenerateColumns="false" EmptyDataText="DATA NOT FOUND :)" ShowHeaderWhenEmpty="true" EmptyDataRowStyle-HorizontalAlign="Center" EmptyDataRowStyle-CssClass="packing-empty" DataKeyNames="Id" OnRowDataBound="gvList_RowDataBound">
+                                <Columns>
+                                    <asp:TemplateField HeaderText="SELECT" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="75px" ItemStyle-Width="75px">
+                                        <ItemTemplate>
+                                            <asp:CheckBox ID="chkSelect" runat="server" Checked="true" />
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="NO" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="65px" ItemStyle-Width="65px">
+                                        <ItemTemplate>
+                                            <%# Container.DataItemIndex + 1 %>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="Id" HeaderText="ID" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="100px" />
+                                    <asp:TemplateField HeaderText="DESCRIPTION">
+                                        <ItemTemplate>
+                                            <%# BindProductDescription(Eval("Id")) %>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                </Columns>
+                            </asp:GridView>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="modal fade text-left" id="modalDownloadPacking" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-info">
+                    <h4 class="modal-title white">Download Packing List</h4>
+                </div>
+                <div class="modal-body text-center py-4">
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnDownloadPacking" CssClass="btn btn-info" Text="Download" OnClick="btnDownloadPacking_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade text-left" id="modalPreviewPacking" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-info">
+                    <h5 class="modal-title white">Preview Packing List</h5>
+                </div>
+                <div class="modal-body text-center py-4">
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnPreviewPacking" CssClass="btn btn-info" Text="Preview" OnClick="btnPreviewPacking_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade text-center" id="modalWaiting" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div runat="server" visible="false">
+        <asp:Label runat="server" ID="lblHeaderId"></asp:Label>
+        <asp:Label runat="server" ID="lblPackingNumber"></asp:Label>
+        <asp:Label runat="server" ID="lblOrderStatus"></asp:Label>
+        <asp:Label runat="server" ID="lblCustomerId"></asp:Label>
+        <asp:Label runat="server" ID="lblCompanyId"></asp:Label>
+    </div>
+    <script type="text/javascript">
+        function ApplyPackingNumber() {
+            var packingNumber = document.getElementById('<%= txtPackingNumber.ClientID %>').value.trim();
+            var headerId = new URLSearchParams(window.location.search).get('orderid');
+            var status = document.getElementById('packingNumberStatus');
+            var btn = document.querySelector('button[onclick="ApplyPackingNumber()"]');
+
+            if (!headerId) {
+                status.innerHTML = '<span class="text-danger">Invalid order ID.</span>';
+                return;
+            }
+            if (packingNumber === '') {
+                status.innerHTML = '<span class="text-danger">Packing number is required.</span>';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = 'Applying...';
+            status.innerHTML = '';
+
+            fetch('<%= ResolveUrl("~/order/detail/packing.aspx") %>/UpdatePackingNumber', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json; charset=utf-8'},
+                body: JSON.stringify({ headerId: headerId, packingNumber: packingNumber })
+            }).then(async response => {
+                var responseText = await response.text();
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status + ': ' + responseText);
+                }
+                return JSON.parse(responseText);
+            }).then(result => {
+                if (result.d.success) {
+                    status.innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Updated successfully.</span>';
+                } else {
+                    status.innerHTML = '<span class="text-danger">' + result.d.message + '</span>';
+                }
+            }).catch(error => {
+                console.error('Packing Update Error:', error);
+                status.innerHTML = '<span class="text-danger">Update failed. Please try again.</span>';
+            }).finally(() => {
+                btn.disabled = false;
+                btn.innerText = 'Apply';
+            });
+        }
+        function showWaiting(hideModal = null) {
+            $("#modalWaiting").modal("show");
+            setTimeout(function () {
+                $("#modalWaiting").modal("hide");
+                if (hideModal) {
+                    $(`#${hideModal}`).modal("hide");
+                }
+            }, 1000);
+
+            return true;
+        }
+        ["modalDownloadPacking", "modalPreviewPacking", "modalWaiting"].forEach(id => {
+            document.getElementById(id).addEventListener("hide.bs.modal", () => {
+                document.activeElement.blur();
+                document.body.focus();
+            });
+        });
+        window.history.replaceState(null, null, window.location.href);
+    </script>
+</asp:Content>

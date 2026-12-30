@@ -11,20 +11,22 @@ Partial Class Order_Detail_Invoice_Factory
     Dim dataLog As Object() = Nothing
     Dim enUS As CultureInfo = New CultureInfo("en-US")
     Dim idID As New CultureInfo("id-ID")
+    Dim url As String = String.Empty
 
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
-        Dim pageAccess As Boolean = LoginAccess("Load")
-        If pageAccess = False Then
-            Response.Redirect("~/order", False)
-            Exit Sub
-        End If
-
         If String.IsNullOrEmpty(Request.QueryString("orderid")) Then
             Response.Redirect("~/order", False)
             Exit Sub
         End If
-
         lblHeaderId.Text = Request.QueryString("orderid").ToString()
+
+        Dim pageAccess As Boolean = LoginAccess("Load")
+        If pageAccess = False Then
+            url = String.Format("~/order/detail/?orderid={0}", lblHeaderId.Text)
+            Response.Redirect(Url, False)
+            Exit Sub
+        End If
+
         If Not IsPostBack Then
             MessageError(False, String.Empty)
             MessageError_UpdateInvoice(False, String.Empty)
@@ -33,7 +35,7 @@ Partial Class Order_Detail_Invoice_Factory
     End Sub
 
     Protected Sub ddlPriceType_SelectedIndexChanged(sender As Object, e As EventArgs)
-        Dim url As String = String.Format("~/order/detail/invoice/factory?orderid={0}", lblHeaderId.Text)
+        url = String.Format("~/order/detail/invoice/factory?orderid={0}", lblHeaderId.Text)
         If ddlPriceType.SelectedValue = "Sell" Then
             url = String.Format("~/order/detail/invoice?orderid={0}", lblHeaderId.Text)
         End If
@@ -122,7 +124,7 @@ Partial Class Order_Detail_Invoice_Factory
             dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Invoice Data (Factory)"}
             orderClass.Logs(dataLog)
 
-            Dim url As String = String.Format("~/order/detail/invoice/factory?orderid={0}", lblHeaderId.Text)
+            url = String.Format("~/order/detail/invoice/factory?orderid={0}", lblHeaderId.Text)
             Response.Redirect(url, False)
         Catch ex As Exception
             MessageError_UpdateInvoice(True, ex.ToString())
@@ -134,7 +136,7 @@ Partial Class Order_Detail_Invoice_Factory
     End Sub
 
     Protected Sub btnDone_Click(sender As Object, e As EventArgs)
-        Dim url As String = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
+        url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
         Response.Redirect(url, False)
     End Sub
 
@@ -151,7 +153,8 @@ Partial Class Order_Detail_Invoice_Factory
         Try
             Dim headerData As DataRow = orderClass.GetDataRow("SELECT OrderSales.*, CASE WHEN OrderSales.Payment = 1 THEN 'Paid' ELSE '' END AS OrderPaid, OrderHeaders.OrderId AS OrderId, OrderHeaders.CustomerId AS CustomerId, OrderHeaders.OrderNumber AS OrderNumber, OrderHeaders.OrderName AS OrderName, OrderHeaders.Status AS OrderStatus, Customers.Name AS CustomerName, Customers.CompanyId AS CompanyId FROM OrderSales INNER JOIN OrderHeaders ON OrderSales.HeaderId=OrderHeaders.Id INNER JOIN Customers ON OrderHeaders.CustomerId=Customers.Id WHERE OrderSales.HeaderId='" & headerId & "' AND OrderSales.Type='Factory'")
             If headerData Is Nothing Then
-                Response.Redirect("~/order", False)
+                url = String.Format("~/order/detail/?orderid={0}", headerId)
+                Response.Redirect(url, False)
                 Exit Sub
             End If
 

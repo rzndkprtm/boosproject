@@ -33,8 +33,6 @@ Partial Class Order_Detail_Default
             btnPreview.OnClientClick = "window.open('view?action=jobsheet&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
             btnSuratJalan.OnClientClick = "window.open('view?action=suratjalan&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
 
-            btnPreviewJob.OnClientClick = "window.open('view?action=joborder&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
-
             Dim quoteString As String = "window.open('view?action=quote&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
             If lblOrderType.Text = "Builder" Then
                 quoteString = "window.open('view?action=quotebuilder&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
@@ -1203,8 +1201,13 @@ Partial Class Order_Detail_Default
         Response.Redirect(url, False)
     End Sub
 
-    Protected Sub btnPackingList_Click(sender As Object, e As EventArgs)
-        url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
+    Protected Sub btnPackingOrder_Click(sender As Object, e As EventArgs)
+        url = String.Format("~/order/detail/packing?orderid={0}", lblHeaderId.Text)
+        Response.Redirect(url, False)
+    End Sub
+
+    Protected Sub btnJobOrder_Click(sender As Object, e As EventArgs)
+        url = String.Format("~/order/detail/job/?orderid={0}", lblHeaderId.Text)
         Response.Redirect(url, False)
     End Sub
 
@@ -1234,204 +1237,6 @@ Partial Class Order_Detail_Default
                 MessageError_BuilderDetail(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
             End If
             ClientScript.RegisterStartupScript(Me.GetType(), "showBuilderDetail", thisScript, True)
-        End Try
-    End Sub
-
-    Protected Sub btnConvertOrder_Click(sender As Object, e As EventArgs)
-        MessageError_ConvertOrder(False, String.Empty)
-        Dim thisScript As String = "window.onload = function() { showConvertOrder(); };"
-        Try
-            If gvListItem.Rows.Count = 0 Then
-                MessageError_ConvertOrder(True, "PLEASE ADD MINIMAL 1 ITEM ORDER !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showConvertOrder", thisScript, True)
-                Exit Sub
-            End If
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_ConvertOrder(True, "SORRY, UNDER CONSTRUCTION !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showConvertOrder", thisScript, True)
-                Exit Sub
-            End If
-            If txtConvertNumber.Text = "" Then
-                MessageError_ConvertOrder(True, "JOB NUMBER IS REQUIRED !")
-                ClientScript.RegisterStartupScript(Me.GetType(), "showConvertOrder", thisScript, True)
-                Exit Sub
-            End If
-
-            Dim orderJobId As String = orderClass.CreateOrderJobId()
-            Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("sp_OrderJobs_Insert", thisConn)
-                    thisCmd.CommandType = CommandType.StoredProcedure
-
-                    thisCmd.Parameters.AddWithValue("@OrderJobId", orderJobId)
-                    thisCmd.Parameters.AddWithValue("@JobNumber", txtConvertNumber.Text)
-                    thisCmd.Parameters.AddWithValue("@WorkOrder", txtConvertWorkNumber.Text)
-                    thisCmd.Parameters.AddWithValue("@JobNote", txtConvertNote.Text)
-                    thisCmd.Parameters.AddWithValue("@HeaderId", lblHeaderId.Text)
-                    thisCmd.Parameters.AddWithValue("@CreatedBy", Session("LoginId").ToString())
-
-                    thisConn.Open()
-                    thisCmd.ExecuteNonQuery()
-                End Using
-            End Using
-
-            Dim detailData As DataTable = orderClass.GetDataTable("SELECT OrderDetails.Id, OrderDetails.TotalItems, Products.JobSheetId FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.HeaderId='" & lblHeaderId.Text & "' AND OrderDetails.Active=1")
-            If detailData.Rows.Count > 0 Then
-                For i As Integer = 0 To detailData.Rows.Count - 1
-                    Dim itemId As String = detailData.Rows(i).Item("Id").ToString()
-                    Dim totalItems As Integer = CInt(detailData.Rows(i).Item("TotalItems"))
-                    Dim jobSheetId As String = detailData.Rows(i).Item("JobSheetId").ToString()
-
-                    Dim jobSheetStatus As String = orderClass.GetItemData("SELECT Status FROM JobSheets WHERE Id='" & jobSheetId & "'")
-
-                    If String.IsNullOrEmpty(jobSheetId) Then Continue For
-                    If String.IsNullOrEmpty(jobSheetStatus) OrElse jobSheetStatus = "Inactive" OrElse jobSheetStatus = "Deleted" Then Continue For
-
-                    For j As Integer = 1 To totalItems
-                        Dim formulaColumn As String = "Formula1"
-                        If j = 2 Then formulaColumn = "Formula2"
-                        If j = 3 Then formulaColumn = "Formula3"
-                        If j = 4 Then formulaColumn = "Formula4"
-                        If j = 5 Then formulaColumn = "Formula5"
-                        If j = 6 Then formulaColumn = "Formula6"
-                        If j = 7 Then formulaColumn = "Formula7"
-                        If j = 8 Then formulaColumn = "Formula8"
-
-                        Dim params As New List(Of SqlParameter) From {
-                            New SqlParameter("@OrderJobId", orderJobId),
-                            New SqlParameter("@ItemId", itemId),
-                            New SqlParameter("@ItemNumber", orderClass.CreateItemNumberJob(orderJobId, jobSheetId)),
-                            New SqlParameter("@JobSheetId", jobSheetId),
-                            New SqlParameter("@FormulaColumn", formulaColumn),
-                            New SqlParameter("@CompanyDetailId", lblCompanyDetailId.Text)
-                        }
-                        orderClass.ExecuteSP("sp_OrderJobDetails_Insert", params)
-                    Next
-                Next
-            End If
-
-            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Convert Order"}
-            orderClass.Logs(dataLog)
-
-            url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
-            Response.Redirect(url, False)
-        Catch ex As Exception
-            MessageError_ConvertOrder(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_ConvertOrder(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-            ClientScript.RegisterStartupScript(Me.GetType(), "showConvertOrder", thisScript, True)
-        End Try
-    End Sub
-
-    Protected Sub btnReConvertOrder_Click(sender As Object, e As EventArgs)
-        MessageError(False, String.Empty)
-        Try
-            Dim orderJobId As String = orderClass.CreateOrderJobId()
-            Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As New SqlCommand("sp_OrderJobs_Copy", thisConn)
-                    thisCmd.CommandType = CommandType.StoredProcedure
-
-                    thisCmd.Parameters.AddWithValue("@OrderJobId", orderJobId)
-                    thisCmd.Parameters.AddWithValue("@OldOrderJobId", lblOrderJobId.Text)
-                    thisCmd.Parameters.AddWithValue("@HeaderId", lblHeaderId.Text)
-                    thisCmd.Parameters.AddWithValue("@CreatedBy", Session("LoginId").ToString())
-
-                    thisConn.Open()
-                    thisCmd.ExecuteNonQuery()
-                End Using
-            End Using
-
-            Dim detailData As DataTable = orderClass.GetDataTable("SELECT OrderDetails.Id, OrderDetails.TotalItems, Products.JobSheetId FROM OrderDetails LEFT JOIN Products ON OrderDetails.ProductId=Products.Id WHERE OrderDetails.HeaderId='" & lblHeaderId.Text & "' AND OrderDetails.Active=1")
-            If detailData.Rows.Count > 0 Then
-                For i As Integer = 0 To detailData.Rows.Count - 1
-                    Dim itemId As String = detailData.Rows(i).Item("Id").ToString()
-                    Dim totalItems As Integer = CInt(detailData.Rows(i).Item("TotalItems"))
-                    Dim jobSheetId As String = detailData.Rows(i).Item("JobSheetId").ToString()
-
-                    If String.IsNullOrEmpty(jobSheetId) Then Continue For
-
-                    For j As Integer = 1 To totalItems
-                        Dim formulaColumn As String = "Formula1"
-                        If j = 2 Then formulaColumn = "Formula2"
-                        If j = 3 Then formulaColumn = "Formula3"
-                        If j = 4 Then formulaColumn = "Formula4"
-                        If j = 5 Then formulaColumn = "Formula5"
-                        If j = 6 Then formulaColumn = "Formula6"
-                        If j = 7 Then formulaColumn = "Formula7"
-                        If j = 8 Then formulaColumn = "Formula8"
-
-                        Dim params As New List(Of SqlParameter) From {
-                            New SqlParameter("@OrderJobId", orderJobId),
-                            New SqlParameter("@ItemId", itemId),
-                            New SqlParameter("@ItemNumber", orderClass.CreateItemNumberJob(orderJobId, jobSheetId)),
-                            New SqlParameter("@JobSheetId", jobSheetId),
-                            New SqlParameter("@FormulaColumn", formulaColumn),
-                             New SqlParameter("@CompanyDetailId", lblCompanyDetailId.Text)
-                        }
-                        orderClass.ExecuteSP("sp_OrderJobDetails_Insert", params)
-                    Next
-                Next
-            End If
-
-            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Re Convert Order"}
-            orderClass.Logs(dataLog)
-
-            url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
-            Response.Redirect(url, False)
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-        End Try
-    End Sub
-
-    Protected Sub btnUpdateJobData_Click(sender As Object, e As EventArgs)
-        MessageError_UpdateJobData(False, String.Empty)
-        Try
-            Using thisConn As New SqlConnection(myConn)
-                Using thisCmd As SqlCommand = New SqlCommand("UPDATE OrderJobs SET JobNumber=@JobNumber, WorkOrder=@WorkOrder, JobNote=@JobNote WHERE Id=@OrderJobId", thisConn)
-                    thisCmd.Parameters.AddWithValue("@OrderJobId", lblOrderJobId.Text)
-                    thisCmd.Parameters.AddWithValue("@JobNumber", txtJobNumber.Text)
-                    thisCmd.Parameters.AddWithValue("@WorkOrder", txtUpdateWorkNumber.Text)
-                    thisCmd.Parameters.AddWithValue("@JobNote", txtUpdateNote.Text)
-                    thisConn.Open()
-                    thisCmd.ExecuteNonQuery()
-                End Using
-            End Using
-
-            dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Job Data"}
-            orderClass.Logs(dataLog)
-
-            url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
-            Response.Redirect(url, False)
-        Catch ex As Exception
-            MessageError_UpdateJobData(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError_UpdateJobData(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
-        End Try
-    End Sub
-
-    Protected Sub btnDownloadJob_Click(sender As Object, e As EventArgs)
-        MessageError(False, String.Empty)
-        Try
-            Dim jobClass As New JobClass
-            Dim pdfBytes As Byte() = jobClass.BindContent(lblHeaderId.Text)
-
-            Dim fileName As String = String.Format("JOB ORDER {0} {1}.pdf", lblOrderId.Text, lblCustomerName.Text.ToUpper())
-
-            Response.Clear()
-            Response.ContentType = "application/pdf"
-            Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName & "")
-            Response.BinaryWrite(pdfBytes)
-            Response.Flush()
-            Response.End()
-        Catch ex As Exception
-            MessageError(True, ex.ToString())
-            If Not Session("RoleName") = "Developer" Then
-                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
-            End If
         End Try
     End Sub
 
@@ -2002,18 +1807,7 @@ Partial Class Order_Detail_Default
                 txtCourier.Text = headerData("Courier").ToString()
             End If
 
-            ' BIND ORDER JOB
-            Dim convertedStatus As String = headerData("Converted").ToString()
-            spanJobNumber.InnerText = headerData("JobNumber").ToString()
-            spanWorkOrder.InnerText = headerData("WorkOrder").ToString()
-            spanJobNote.InnerText = headerData("JobNote").ToString()
-            spanJobCreatedBy.InnerText = headerData("JobBy").ToString()
-            If Not String.IsNullOrEmpty(headerData("JobDate").ToString()) Then
-                spanJobCreatedDate.InnerText = Convert.ToDateTime(headerData("JobDate")).ToString("dd MMM yyyy HH:mm")
-            End If
-
             ' BIND BUILDER
-
             txtEstimator.Text = headerData("Estimator").ToString()
             txtSupervisor.Text = headerData("Supervisor").ToString()
             If Not String.IsNullOrEmpty(headerData("MeasureDate").ToString()) Then
@@ -2056,15 +1850,8 @@ Partial Class Order_Detail_Default
             aSendQuote.Visible = False
 
             btnInvoiceOrder.Visible = False
-            btnPackingList.Visible = False
-
-            btnJob.Visible = False
-            aDataJob.Visible = False
-            aConvertOrder.Visible = False
-            aReConvertJob.Visible = False
-            aUpdateJob.Visible = False
-            btnPreviewJob.Visible = False
-            btnDownloadJob.Visible = False
+            btnPackingOrder.Visible = False
+            btnJobOrder.Visible = False
 
             aBuilderData.Visible = False
             aFile.Visible = False
@@ -2126,17 +1913,7 @@ Partial Class Order_Detail_Default
                     btnQuoteAction.Visible = True
                     aSendQuote.Visible = True
 
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2155,17 +1932,7 @@ Partial Class Order_Detail_Default
                     btnQuoteAction.Visible = True
                     aSendQuote.Visible = True
 
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2181,18 +1948,7 @@ Partial Class Order_Detail_Default
                     aNewOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2208,18 +1964,7 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2235,18 +1980,8 @@ Partial Class Order_Detail_Default
                     aReceivePayment.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2262,18 +1997,8 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2294,18 +2019,8 @@ Partial Class Order_Detail_Default
                     aProductionOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2323,19 +2038,8 @@ Partial Class Order_Detail_Default
                     aShipmentSchedule.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnPackingList.Visible = True
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2354,22 +2058,11 @@ Partial Class Order_Detail_Default
                     aProductionOrder.Visible = True
                     aCancelOrder.Visible = True
 
-                    btnInvoiceOrder.Visible = True
-
                     aShipmentSchedule.Visible = True
 
-                    btnPackingList.Visible = True
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnInvoiceOrder.Visible = True
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2380,22 +2073,13 @@ Partial Class Order_Detail_Default
                     End If
                 End If
                 If lblOrderStatus.Text = "Shipped Out" Then
-                    btnInvoiceOrder.Visible = True
-
                     btnUpdateStatus.Visible = True
                     aProductionOrder.Visible = True
                     aCompleteOrder.Visible = True
 
-                    btnPackingList.Visible = True
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnInvoiceOrder.Visible = True
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     If isReworkOrder = False Then
                         aReworkOrder.Visible = True
@@ -2403,16 +2087,8 @@ Partial Class Order_Detail_Default
                 End If
                 If lblOrderStatus.Text = "Completed" Then
                     btnInvoiceOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     If isReworkOrder = False Then aReworkOrder.Visible = True
                 End If
@@ -2447,18 +2123,6 @@ Partial Class Order_Detail_Default
 
                     If lblOrderType.Text = "Builder" Then aQuoteOrder.Visible = True
 
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
-
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
                     aDiscountPrice.Visible = True
@@ -2491,6 +2155,8 @@ Partial Class Order_Detail_Default
                     aNewOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
@@ -2509,6 +2175,8 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
@@ -2522,18 +2190,8 @@ Partial Class Order_Detail_Default
                     aHoldOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     aAddProduct.Visible = True
                     aAddPart.Visible = True
@@ -2548,6 +2206,8 @@ Partial Class Order_Detail_Default
                     aReceivePayment.Visible = True
 
                     btnInvoiceOrder.Visible = True
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     btnFinancialAction.Visible = True
                     aRePrice.Visible = True
@@ -2563,18 +2223,8 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
@@ -2596,18 +2246,8 @@ Partial Class Order_Detail_Default
                     aShipmentSchedule.Visible = True
 
                     btnInvoiceOrder.Visible = True
-                    btnPackingList.Visible = True
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
@@ -2629,18 +2269,8 @@ Partial Class Order_Detail_Default
                     aShipmentSchedule.Visible = True
 
                     btnInvoiceOrder.Visible = True
-                    btnPackingList.Visible = True
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
@@ -2657,16 +2287,8 @@ Partial Class Order_Detail_Default
                     aCompleteOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-                    btnPackingList.Visible = True
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnPackingOrder.Visible = True
+                    btnJobOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
@@ -2680,16 +2302,6 @@ Partial Class Order_Detail_Default
                 End If
                 If lblOrderStatus.Text = "Completed" Then
                     btnInvoiceOrder.Visible = True
-                    btnJob.Visible = True
-
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
 
                     If isReworkOrder = False Then
                         aReworkOrder.Visible = True
@@ -2832,18 +2444,8 @@ Partial Class Order_Detail_Default
                         aProductionOrder.Visible = True
 
                         btnInvoiceOrder.Visible = True
-
-                        btnJob.Visible = True
-                        If convertedStatus = "Yes" Then
-                            aDataJob.Visible = True
-                            aReConvertJob.Visible = True
-                            aUpdateJob.Visible = True
-                            btnPreviewJob.Visible = True
-                            btnDownloadJob.Visible = True
-                        End If
-                        If convertedStatus = "No" Then
-                            aConvertOrder.Visible = True
-                        End If
+                        btnPackingOrder.Visible = True
+                        btnJobOrder.Visible = True
 
                         If lblOrderPaid.Text = "" Then
                             btnFinancialAction.Visible = True
@@ -2865,18 +2467,8 @@ Partial Class Order_Detail_Default
                         aShipmentOrder.Visible = True
 
                         btnInvoiceOrder.Visible = True
-                        btnPackingList.Visible = True
-                        btnJob.Visible = True
-                        If convertedStatus = "Yes" Then
-                            aDataJob.Visible = True
-                            aReConvertJob.Visible = True
-                            aUpdateJob.Visible = True
-                            btnPreviewJob.Visible = True
-                            btnDownloadJob.Visible = True
-                        End If
-                        If convertedStatus = "No" Then
-                            aConvertOrder.Visible = True
-                        End If
+                        btnPackingOrder.Visible = True
+                        btnJobOrder.Visible = True
 
                         If lblOrderPaid.Text = "" Then
                             btnFinancialAction.Visible = True
@@ -2897,18 +2489,8 @@ Partial Class Order_Detail_Default
                         aCancelOrder.Visible = True
 
                         btnInvoiceOrder.Visible = True
-                        btnPackingList.Visible = True
-                        btnJob.Visible = True
-                        If convertedStatus = "Yes" Then
-                            aDataJob.Visible = True
-                            aReConvertJob.Visible = True
-                            aUpdateJob.Visible = True
-                            btnPreviewJob.Visible = True
-                            btnDownloadJob.Visible = True
-                        End If
-                        If convertedStatus = "No" Then
-                            aConvertOrder.Visible = True
-                        End If
+                        btnPackingOrder.Visible = True
+                        btnJobOrder.Visible = True
 
                         If lblOrderPaid.Text = "" Then
                             btnFinancialAction.Visible = True
@@ -2934,16 +2516,8 @@ Partial Class Order_Detail_Default
                         End If
 
                         btnInvoiceOrder.Visible = True
-                        btnPackingList.Visible = True
-                        btnJob.Visible = True
-                        If convertedStatus = "Yes" Then
-                            aDataJob.Visible = True
-                            btnPreviewJob.Visible = True
-                            btnDownloadJob.Visible = True
-                        End If
-                        If convertedStatus = "No" Then
-                            aConvertOrder.Visible = True
-                        End If
+                        btnPackingOrder.Visible = True
+                        btnJobOrder.Visible = True
 
                         If isReworkOrder = False AndAlso lblOrderType.Text = "Regular" Then
                             aReworkOrder.Visible = True
@@ -2953,16 +2527,8 @@ Partial Class Order_Detail_Default
                 If lblOrderStatus.Text = "Completed" Then
                     If Session("LevelName") = "Leader" OrElse Session("LevelName") = "Member" Then
                         btnInvoiceOrder.Visible = True
-                        btnPackingList.Visible = True
-                        btnJob.Visible = True
-                        If convertedStatus = "Yes" Then
-                            aDataJob.Visible = True
-                            btnPreviewJob.Visible = True
-                            btnDownloadJob.Visible = True
-                        End If
-                        If convertedStatus = "No" Then
-                            aConvertOrder.Visible = True
-                        End If
+                        btnPackingOrder.Visible = True
+                        btnJobOrder.Visible = True
 
                         If isReworkOrder = False Then aReworkOrder.Visible = True
                     End If
@@ -3278,48 +2844,27 @@ Partial Class Order_Detail_Default
                     btnEditOrder.Visible = True
                     btnQuoteAction.Visible = True
                     aFile.Visible = True
-                    aAddProduct.Visible = True
-                    aAddPart.Visible = True
+
                     If lblOrderType.Text = "Builder" Then
                         btnFinancialAction.Visible = True
                         aRePrice.Visible = True
                         aDiscountPrice.Visible = True
                     End If
+
+                    aAddProduct.Visible = True
+                    aAddPart.Visible = True
+                    aAddService.Visible = True
                 End If
                 If lblOrderStatus.Text = "Payment Received" Then
                     btnUpdateStatus.Visible = True
                     aProductionOrder.Visible = True
                     aHoldOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
                 End If
                 If lblOrderStatus.Text = "New Order" Then
                     btnUpdateStatus.Visible = True
                     aCancelOrder.Visible = True
                     aHoldOrder.Visible = True
                     aProductionOrder.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
                 End If
                 If lblOrderStatus.Text = "In Production" Then
                     btnUpdateStatus.Visible = True
@@ -3328,18 +2873,6 @@ Partial Class Order_Detail_Default
                     aCancelOrder.Visible = True
 
                     aShipmentSchedule.Visible = True
-
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
                 End If
                 If lblOrderStatus.Text = "On Hold" Then
                     btnUpdateStatus.Visible = True
@@ -3348,44 +2881,15 @@ Partial Class Order_Detail_Default
 
                     aShipmentSchedule.Visible = True
 
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        aReConvertJob.Visible = True
-                        aUpdateJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
+                    btnJobOrder.Visible = True
                 End If
                 If lblOrderStatus.Text = "Shipped Out" Then
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
-
                     If isReworkOrder = False AndAlso lblOrderType.Text = "Regular" Then
                         aReworkOrder.Visible = True
                     End If
                 End If
 
                 If lblOrderStatus.Text = "Completed" Then
-                    btnJob.Visible = True
-                    If convertedStatus = "Yes" Then
-                        aDataJob.Visible = True
-                        btnPreviewJob.Visible = True
-                        btnDownloadJob.Visible = True
-                    End If
-                    If convertedStatus = "No" Then
-                        aConvertOrder.Visible = True
-                    End If
                 End If
 
                 divInternalNote.Visible = True
@@ -3416,6 +2920,7 @@ Partial Class Order_Detail_Default
 
                 If lblOrderStatus.Text = "New Order" Then
                     btnInvoiceOrder.Visible = True
+                    btnPackingOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
@@ -3431,7 +2936,7 @@ Partial Class Order_Detail_Default
                     aShipmentSchedule.Visible = True
 
                     btnInvoiceOrder.Visible = True
-                    btnPackingList.Visible = True
+                    btnPackingOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
@@ -3447,7 +2952,7 @@ Partial Class Order_Detail_Default
                     aShipmentSchedule.Visible = True
 
                     btnInvoiceOrder.Visible = True
-                    btnPackingList.Visible = True
+                    btnPackingOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
@@ -3462,7 +2967,7 @@ Partial Class Order_Detail_Default
                     aCompleteOrder.Visible = True
 
                     btnInvoiceOrder.Visible = True
-                    btnPackingList.Visible = True
+                    btnPackingOrder.Visible = True
 
                     If lblOrderPaid.Text = "" Then
                         btnFinancialAction.Visible = True
@@ -3471,6 +2976,10 @@ Partial Class Order_Detail_Default
 
                         aAddService.Visible = True
                     End If
+                End If
+                If lblOrderStatus.Text = "Completed" Then
+                    btnInvoiceOrder.Visible = True
+                    btnPackingOrder.Visible = True
                 End If
             End If
             If Session("RoleName") = "Customer" Then
@@ -3981,9 +3490,6 @@ Partial Class Order_Detail_Default
         MessageError(visible, message)
         MessageError_DuplicateOrder(visible, message)
 
-        MessageError_ConvertOrder(visible, message)
-        MessageError_UpdateJobData(visible, message)
-
         MessageError_BuilderDetail(visible, message)
         MessageError_FileOrder(visible, message)
 
@@ -4004,14 +3510,6 @@ Partial Class Order_Detail_Default
 
     Protected Sub MessageError_DuplicateOrder(visible As Boolean, message As String)
         divErrorDuplicateOrder.Visible = visible : msgErrorDuplicateOrder.InnerHtml = message
-    End Sub
-
-    Protected Sub MessageError_ConvertOrder(visible As Boolean, message As String)
-        divErrorConvertOrder.Visible = visible : msgErrorConvertOrder.InnerHtml = message
-    End Sub
-
-    Protected Sub MessageError_UpdateJobData(visible As Boolean, message As String)
-        divErrorUpdateJobData.Visible = visible : msgErrorUpdateJobData.InnerHtml = message
     End Sub
 
     Protected Sub MessageError_BuilderDetail(visible As Boolean, message As String)
