@@ -67,7 +67,8 @@ Partial Class Setting_Job_Order_Default
     Protected Sub BindData(searchText As String)
         Try
             Dim params As New List(Of SqlParameter) From {
-                New SqlParameter("@SearchText", If(String.IsNullOrEmpty(searchText), CType(DBNull.Value, Object), searchText))
+                New SqlParameter("@SearchText", If(String.IsNullOrEmpty(searchText), CType(DBNull.Value, Object), searchText)),
+                New SqlParameter("@RoleName", Session("RoleName").ToString())
             }
             Dim thisData As DataTable = jobClass.GetDataTableSP("sp_OrderJobs_List", params)
             gvList.DataSource = thisData
