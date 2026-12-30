@@ -60,9 +60,9 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:BoundField DataField="Id" HeaderText="ID" />
+                                            <asp:BoundField DataField="OrderId" HeaderText="Order ID" />
                                             <asp:BoundField DataField="JobNumber" HeaderText="Job Number" />
                                             <asp:BoundField DataField="WorkOrder" HeaderText="Work Order" />
-                                            <asp:BoundField DataField="OrderId" HeaderText="Order ID" />
                                             <asp:BoundField DataField="ConvertBy" HeaderText="Convert By" />
                                             <asp:BoundField DataField="CreatedDate" HeaderText="Created" DataFormatString="{0:dd MMM yyyy HH:mm}" />
                                             <asp:BoundField DataField="Status" HeaderText="Status" />
