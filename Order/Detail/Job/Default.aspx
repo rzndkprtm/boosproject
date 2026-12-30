@@ -134,6 +134,22 @@
             </div>
         </section>
     </div>
+    <div class="modal fade text-center" id="modalDownload" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-info">
+                    <h5 class="modal-title white">Download Job</h5>
+                </div>
+                <div class="modal-body text-center py-4">
+                    Hi <b><%: Session("FullName") %></b>,<br />Are you sure you would like to do this?
+                </div>
+                <div class="modal-footer">
+                    <a href="javascript:void(0);" class="btn btn-light-secondary" data-bs-dismiss="modal">Cancel</a>
+                    <asp:Button runat="server" ID="btnDownload" CssClass="btn btn-info" Text="Confirm" OnClick="btnDownload_Click" OnClientClick="return showWaiting($(this).closest('.modal').attr('id'));" />
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal fade text-center" id="modalConvert" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable" role="document">
             <div class="modal-content">
@@ -213,6 +229,8 @@
     </div>
     <div runat="server" visible="false">
         <asp:Label runat="server" ID="lblHeaderId"></asp:Label>
+        <asp:Label runat="server" ID="lblOrderId"></asp:Label>
+        <asp:Label runat="server" ID="lblCustomerName"></asp:Label>
         <asp:Label runat="server" ID="lblOrderJobId"></asp:Label>
         <asp:Label runat="server" ID="lblCompanyDetailId"></asp:Label>
     </div>
@@ -264,7 +282,7 @@
 
             return true;
         }
-        ["modalConvert", "modalUpdate", "modalWaiting"].forEach(id => {
+        ["modalDownload", "modalConvert", "modalUpdate", "modalWaiting"].forEach(id => {
             document.getElementById(id).addEventListener("hide.bs.modal", () => {
                 document.activeElement.blur();
                 document.body.focus();

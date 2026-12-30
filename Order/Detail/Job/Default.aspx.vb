@@ -31,7 +31,31 @@ Partial Class Order_Detail_Job_Default
             MessageError_Update(False, String.Empty)
             BindData(lblHeaderId.Text)
             BindDataDetail(lblOrderJobId.Text, ddlJobSheet.SelectedValue)
+
+            btnPreview.OnClientClick = "window.open('/order/detail/view?action=jobsheet&boosid=" & lblHeaderId.Text & "','_blank'); return false;"
         End If
+    End Sub
+
+    Protected Sub btnDownload_Click(sender As Object, e As EventArgs)
+        MessageError(False, String.Empty)
+        Try
+            Dim jobClass As New JobClass
+            Dim pdfBytes As Byte() = jobClass.BindContent(lblHeaderId.Text)
+
+            Dim fileName As String = String.Format("JOB ORDER {0} {1}.pdf", lblOrderId.Text, lblCustomerName.Text.ToUpper())
+
+            Response.Clear()
+            Response.ContentType = "application/pdf"
+            Response.AddHeader("Content-Disposition", "attachment; filename=" & fileName & "")
+            Response.BinaryWrite(pdfBytes)
+            Response.Flush()
+            Response.End()
+        Catch ex As Exception
+            MessageError(True, ex.ToString())
+            If Not Session("RoleName") = "Developer" Then
+                MessageError(True, "PLEASE CONTACT IT SUPPORT AT REZA@BIGBLINDS.CO.ID !")
+            End If
+        End Try
     End Sub
 
     Protected Sub btnConvert_Click(sender As Object, e As EventArgs)
@@ -116,7 +140,7 @@ Partial Class Order_Detail_Job_Default
                 dataLog = {"OrderHeaders", lblHeaderId.Text, Session("LoginId"), "Update Job Data"}
                 orderClass.Logs(dataLog)
 
-                url = String.Format("~/order/detail?orderid={0}", lblHeaderId.Text)
+                url = String.Format("~/order/detail/job/?orderid={0}", lblHeaderId.Text)
                 Response.Redirect(url, False)
             End If
         Catch ex As Exception
@@ -214,6 +238,4 @@ Partial Class Order_Detail_Job_Default
             Return False
         End Try
     End Function
-
-
 End Class
