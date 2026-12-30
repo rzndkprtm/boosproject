@@ -44,7 +44,7 @@
         </section>
         <section class="row mb-3">
             <div class="col-lg-12 d-flex flex-wrap justify-content-end gap-1">
-                <a href="javascript:void(0);" class="btn btn-primary me-1" data-bs-toggle="modal" data-bs-target="#modalDeleteOrder">Download</a>
+                <a href="javascript:void(0);" class="btn btn-primary me-1" data-bs-toggle="modal" data-bs-target="#modalDownload">Download</a>
                 <asp:Button runat="server" ID="btnPreview" CssClass="btn btn-secondary me-1" Text="Preview" />
                 <a href="javascript:void(0);" runat="server" id="aConvert" class="btn btn-danger me-1" data-bs-toggle="modal" data-bs-target="#modalConvert">Re-Convert</a>
                 <a href="javascript:void(0);" runat="server" id="aUpdate" class="btn btn-info me-1" data-bs-toggle="modal" data-bs-target="#modalUpdate">Update Job</a>
